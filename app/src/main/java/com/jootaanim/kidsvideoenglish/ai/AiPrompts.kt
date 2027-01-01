@@ -72,6 +72,21 @@ object AiPrompts {
         """.trimIndent()
     }
 
+    /**
+     * v1.1.3: appended to the tutor system prompt after the child has finished Repeat After Me
+     * (two correct repeats). The AI continues the conversation with the next question instead of
+     * correcting the child again.
+     */
+    fun repeatContinuationRule(repeatedSentence: String): String =
+        """
+        The child has just repeated the corrected sentence "$repeatedSentence" twice correctly.
+        Now continue the conversation: in "reply", say the next short line the tutor says to move on —
+        ask one simple next question about today's topic that fits the child's age and level.
+        Do not correct the child again and do not repeat the correction tip.
+        Use the same JSON object format: put only your next line in "reply", its Korean translation in "koreanMeaning",
+        set "needsCorrection" to false, set "original" and "corrected" to "$repeatedSentence", and leave "tipKo" empty.
+        """.trimIndent()
+
     fun summarySystemPrompt(
         ageGroup: AgeGroup = AgeGroup.DEFAULT,
         level: EnglishLevel = EnglishLevel.DEFAULT

@@ -27,22 +27,6 @@
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnContactReview"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_soft"
-            android:clickable="true"
-            android:focusable="true"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="8dp"
-            android:text="@string/header_contact"
-            android:textColor="@color/primary_soft_text"
-            android:textSize="12sp"
-            android:textStyle="bold" />
     </LinearLayout>
 
     <TextView

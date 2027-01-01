@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kids English Friend</string>
-    <string name="header_contact">Contact · About</string>
     <string name="tab_home">Home</string>
     <string name="tab_review">Review</string>
     <string name="tab_settings">Settings</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">Free mode is active</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Settings saved</string>
-    <string name="settings_about_section">App info</string>
+    <string name="settings_about_section">About</string>
     <string name="settings_about_operator">Operator: psdus</string>
     <string name="settings_about_email">Email: psdus0331@gmail.com</string>
-    <string name="settings_about_version">Version: %1$s</string>
     <string name="settings_email_open">Send email</string>
     <string name="settings_email_copy">Copy email</string>
     <string name="settings_email_copied">Email address copied</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">No new free credits (a minimum $5 prepaid top-up is required, valid for 1 year).\n\n① Sign up or sign in to OpenAI Platform\n② Add a card in Billing and top up at least $5\n③ Go to API Keys and tap + Create new secret key\n④ The key is shown only once, so copy it right away and paste it into the API key field in the app\n\nTip\n• Set a monthly limit in Limits → Spend to stay safe.</string>
     <string name="api_guide_open_page">Open key page</string>
     <string name="api_guide_open_failed">Could not open the browser.</string>
+    <string name="settings_section_share">Share &amp; more</string>
+    <string name="settings_share_app">Share this app</string>
+    <string name="settings_share_app_desc">Tell friends about Kids English Friend</string>
+    <string name="share_app_text">%1$s — chat in English with a friendly 3D tutor and review every sentence.\n%2$s</string>
+    <string name="settings_more_apps">More apps by the developer</string>
+    <string name="settings_more_apps_desc">Browse other apps made by the developer</string>
+    <string name="settings_contact">Contact · App info</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="settings_version">Version</string>
+    <string name="contact_page">Contact page</string>
+    <string name="toast_open_failed">No app can open this</string>
+    <string name="toast_cant_open_browser">Could not open the browser</string>
 </resources>

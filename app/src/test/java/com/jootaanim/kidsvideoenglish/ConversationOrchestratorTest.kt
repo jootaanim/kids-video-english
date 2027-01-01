@@ -9,6 +9,8 @@ import com.jootaanim.kidsvideoenglish.ai.ConnectionTestResult
 import com.jootaanim.kidsvideoenglish.ai.ConversationAi
 import com.jootaanim.kidsvideoenglish.ai.ConversationOrchestrator
 import com.jootaanim.kidsvideoenglish.data.ReviewSentence
+import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
+import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
 import com.jootaanim.kidsvideoenglish.engine.TopicId
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import kotlinx.coroutines.CancellationException
@@ -188,5 +190,66 @@ class ConversationOrchestratorTest {
         assertNull(outcome.overview)
         assertNotNull(outcome.sentences)
         assertEquals(1, outcome.sentences.size)
+    }
+
+    @Test
+    fun freeModeContinueAfterRepeat_returnsPendingNextQuestionFromScript() = runTest {
+        val engine = SmartConversationEngine()
+        val expected = engine.nextPrompt(engine.scriptFor(TopicId.SCHOOL, EnglishLevel.DEFAULT), 0)
+        val next = ConversationOrchestrator(ai = null)
+            .continueAfterRepeat(ctx, emptyList(), "I went to school yesterday.", 1)
+        assertEquals(expected.en, next.en)
+        assertEquals(expected.ko, next.ko)
+        assertTrue("Next turn should be a question: ${next.en}", next.en.contains("?"))
+    }
+
+    @Test
+    fun aiModeContinueAfterRepeat_asksAiOnceAndReturnsNextQuestion() = runTest {
+        val ai = FakeAi(
+            turn = AiTurnResult(
+                reply = "Great! Now, what is your favorite subject?",
+                koreanMeaning = "좋아! 이제 가장 좋아하는 과목은 뭐야?",
+                needsCorrection = false,
+                original = "I went to school yesterday.",
+                corrected = "I went to school yesterday.",
+                tipKo = ""
+            )
+        )
+        val next = ConversationOrchestrator(ai = ai).continueAfterRepeat(
+            ctx,
+            listOf(ChatTurn("child", "I went to school yesterday.")),
+            "I went to school yesterday.",
+            1
+        )
+        assertEquals("One AI request per continuation", 1, ai.turnCalls)
+        assertEquals("Great! Now, what is your favorite subject?", next.en)
+        assertEquals("좋아! 이제 가장 좋아하는 과목은 뭐야?", next.ko)
+    }
+
+    @Test
+    fun continueAfterRepeat_aiFailureOrMalformedReply_fallsBackToOfflineQuestionOnce() = runTest {
+        val expected = ConversationOrchestrator(ai = null).nextOfflineQuestion(ctx, 1)
+
+        val failing = FakeAi(throws = RuntimeException("timeout"))
+        val next = ConversationOrchestrator(ai = failing)
+            .continueAfterRepeat(ctx, emptyList(), "I went to school yesterday.", 1)
+        assertEquals(1, failing.turnCalls)
+        assertEquals(expected.en, next.en)
+
+        val empty = FakeAi(turn = null)
+        val next2 = ConversationOrchestrator(ai = empty)
+            .continueAfterRepeat(ctx, emptyList(), "I went to school yesterday.", 1)
+        assertEquals(1, empty.turnCalls)
+        assertEquals(expected.en, next2.en)
+    }
+
+    @Test
+    fun cancellationFromAiDuringContinueAfterRepeatIsRethrown() = runTest {
+        val ai = FakeAi(throws = CancellationException("call ended"))
+        val thrown = runCatching {
+            ConversationOrchestrator(ai = ai)
+                .continueAfterRepeat(ctx, emptyList(), "I went to school yesterday.", 1)
+        }.exceptionOrNull()
+        assertTrue("Expected CancellationException, got $thrown", thrown is CancellationException)
     }
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bạn Tiếng Anh</string>
-    <string name="header_contact">Liên hệ · Thông tin</string>
     <string name="tab_home">Trang chủ</string>
     <string name="tab_review">Ôn tập</string>
     <string name="tab_settings">Cài đặt</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">Đang dùng chế độ miễn phí</string>
     <string name="settings_save">Lưu</string>
     <string name="settings_saved">Đã lưu cài đặt</string>
-    <string name="settings_about_section">Thông tin ứng dụng</string>
+    <string name="settings_about_section">Giới thiệu</string>
     <string name="settings_about_operator">Người vận hành: psdus</string>
     <string name="settings_about_email">Email: psdus0331@gmail.com</string>
-    <string name="settings_about_version">Phiên bản: %1$s</string>
     <string name="settings_email_open">Gửi email</string>
     <string name="settings_email_copy">Sao chép email</string>
     <string name="settings_email_copied">Đã sao chép địa chỉ email</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">Không có tín dụng miễn phí mới (cần nạp trước tối thiểu $5, hiệu lực 1 năm).\n\n① Đăng ký hoặc đăng nhập OpenAI Platform\n② Thêm thẻ trong Billing và nạp tối thiểu $5\n③ Vào API Keys và nhấn + Create new secret key\n④ Khóa chỉ hiện một lần, hãy sao chép ngay và dán vào ô khóa API trong ứng dụng\n\nMẹo\n• Đặt giới hạn hàng tháng trong Limits → Spend để an toàn.</string>
     <string name="api_guide_open_page">Mở trang lấy khóa</string>
     <string name="api_guide_open_failed">Không thể mở trình duyệt.</string>
+    <string name="settings_section_share">Chia sẻ &amp; thêm</string>
+    <string name="settings_share_app">Chia sẻ ứng dụng</string>
+    <string name="settings_share_app_desc">Giới thiệu Bạn Tiếng Anh cho bạn bè</string>
+    <string name="share_app_text">%1$s — trò chuyện tiếng Anh với bạn 3D và ôn lại từng câu.\n%2$s</string>
+    <string name="settings_more_apps">Xem các ứng dụng khác của nhà phát triển</string>
+    <string name="settings_more_apps_desc">Khám phá các ứng dụng khác của nhà phát triển</string>
+    <string name="settings_contact">Liên hệ · Thông tin ứng dụng</string>
+    <string name="settings_privacy">Chính sách quyền riêng tư</string>
+    <string name="privacy_policy">Chính sách quyền riêng tư</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="contact_page">Trang liên hệ</string>
+    <string name="toast_open_failed">Không có ứng dụng nào mở được</string>
+    <string name="toast_cant_open_browser">Không thể mở trình duyệt</string>
 </resources>

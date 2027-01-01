@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sahabat Bahasa Inggris</string>
-    <string name="header_contact">Kontak · Tentang</string>
     <string name="tab_home">Beranda</string>
     <string name="tab_review">Ulasan</string>
     <string name="tab_settings">Pengaturan</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">Mode gratis aktif</string>
     <string name="settings_save">Simpan</string>
     <string name="settings_saved">Pengaturan disimpan</string>
-    <string name="settings_about_section">Info aplikasi</string>
+    <string name="settings_about_section">Tentang</string>
     <string name="settings_about_operator">Operator: psdus</string>
     <string name="settings_about_email">Email: psdus0331@gmail.com</string>
-    <string name="settings_about_version">Versi: %1$s</string>
     <string name="settings_email_open">Kirim email</string>
     <string name="settings_email_copy">Salin email</string>
     <string name="settings_email_copied">Alamat email disalin</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">Tidak ada kredit gratis baru (perlu isi ulang minimal $5, berlaku 1 tahun).\n\n① Daftar atau masuk ke OpenAI Platform\n② Tambahkan kartu di Billing dan isi ulang minimal $5\n③ Buka API Keys dan ketuk + Create new secret key\n④ Kunci hanya tampil sekali, jadi segera salin dan tempel ke kolom kunci API di aplikasi\n\nTips\n• Atur batas bulanan di Limits → Spend agar aman.</string>
     <string name="api_guide_open_page">Buka halaman kunci</string>
     <string name="api_guide_open_failed">Tidak bisa membuka browser.</string>
+    <string name="settings_section_share">Bagikan &amp; lainnya</string>
+    <string name="settings_share_app">Bagikan aplikasi</string>
+    <string name="settings_share_app_desc">Beri tahu teman tentang Sahabat Bahasa Inggris</string>
+    <string name="share_app_text">%1$s — ngobrol bahasa Inggris dengan teman 3D dan ulas tiap kalimat.\n%2$s</string>
+    <string name="settings_more_apps">Lihat aplikasi lain dari pengembang</string>
+    <string name="settings_more_apps_desc">Jelajahi aplikasi lain buatan pengembang</string>
+    <string name="settings_contact">Kontak · Info aplikasi</string>
+    <string name="settings_privacy">Kebijakan Privasi</string>
+    <string name="privacy_policy">Kebijakan Privasi</string>
+    <string name="settings_version">Versi</string>
+    <string name="contact_page">Halaman kontak</string>
+    <string name="toast_open_failed">Tidak ada aplikasi untuk membukanya</string>
+    <string name="toast_cant_open_browser">Tidak dapat membuka browser</string>
 </resources>

@@ -63,6 +63,7 @@ import com.jootaanim.kidsvideoenglish.data.ReviewSummaryBuilder
 import com.jootaanim.kidsvideoenglish.data.SessionRecord
 import com.jootaanim.kidsvideoenglish.data.SessionStore
 import com.jootaanim.kidsvideoenglish.databinding.ActivityMainBinding
+import com.jootaanim.kidsvideoenglish.databinding.DialogContactBinding
 import com.jootaanim.kidsvideoenglish.engine.AgeGroup
 import com.jootaanim.kidsvideoenglish.engine.CorrectionEngine
 import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
@@ -149,6 +150,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var appPrefs: AppPrefs
     private val repeatTracker = RepeatPracticeTracker()
+    /** Test hook: when set, startCall uses this orchestrator instead of building one from settings. */
+    internal var orchestratorOverrideForTest: ConversationOrchestrator? = null
     private var lastTutorKo = ""
     private var lastTipKo = ""
     // v1.1.2: the raw English line currently in the tutor bubble and whether it is a correction
@@ -379,7 +382,6 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------
 
     private fun setupHome() {
-        binding.screenHome.btnContact.setOnClickListener { showContactDialog() }
         binding.screenHome.btnStart.setOnClickListener { startCall() }
         binding.screenHome.btnToggleTopics.setOnClickListener {
             showAllTopics = !showAllTopics
@@ -937,7 +939,7 @@ class MainActivity : AppCompatActivity() {
             childName = childName
         )
         val settings = settingsRepo.load()
-        val builtOrchestrator = ConversationOrchestrator(
+        val builtOrchestrator = orchestratorOverrideForTest ?: ConversationOrchestrator(
             corrector = CorrectionEngine(),
             smart = SmartConversationEngine(),
             ai = AiEngineFactory.create(settings)
@@ -1641,12 +1643,18 @@ class MainActivity : AppCompatActivity() {
         speakTutor(fullLine)
     }
 
-    /** One scored repeat attempt; runs synchronously because it is local text matching. */
+    /** One scored repeat attempt; runs synchronously for success/retry, then continues the conversation on completion. */
     private fun handleRepeatAttempt(text: String) {
+        val result = repeatTracker.submit(text)
+        val message = result.message
+        updateRepeatUi()
+        if (result.outcome == RepeatPracticeTracker.Outcome.COMPLETED) {
+            val praise = message?.takeIf { it.isNotBlank() } ?: RepeatPracticeTracker.completedMessage()
+            callHistory += ChatTurn(ChatTurn.CHILD, text)
+            continueConversationAfterRepeat(praise)
+            return
+        }
         try {
-            val result = repeatTracker.submit(text)
-            val message = result.message
-            updateRepeatUi()
             if (message != null) {
                 callHistory += ChatTurn(ChatTurn.CHILD, text)
                 callHistory += ChatTurn(ChatTurn.TUTOR, message)
@@ -1657,6 +1665,56 @@ class MainActivity : AppCompatActivity() {
         } finally {
             callProcessing = false
             refreshSendButton()
+        }
+    }
+
+    /**
+     * v1.1.3: after the child finishes repeating the corrected sentence twice, the tutor praises
+     * them and immediately continues the conversation with the next question/turn. The child does
+     * not have to start again; auto-mic (when enabled) returns after the tutor finishes speaking,
+     * and manual Send still requires a tap.
+     */
+    private fun continueConversationAfterRepeat(praise: String) {
+        val ctx = callContext
+        val active = orchestrator
+        if (ctx == null || active == null || callEnded) {
+            renderTutorLine(praise, "", forceEnglish = true)
+            speakTutor(praise)
+            callProcessing = false
+            refreshSendButton()
+            return
+        }
+        val repeated = lastCorrected
+        val history = callHistory.toList()
+        val turnIndex = callTurnIndex
+        lifecycleScope.launch {
+            try {
+                val next = active.continueAfterRepeat(ctx, history, repeated, turnIndex)
+                if (callEnded) return@launch
+                val fullLine = listOf(praise, next.en.trim())
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ")
+                callHistory += ChatTurn(ChatTurn.TUTOR, fullLine)
+                // The continuation is a regular tutor turn again, so the English-text toggle applies.
+                renderTutorLine(fullLine, next.ko, forceEnglish = false)
+                scrollCallToBottom()
+                speakTutor(fullLine)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!callEnded) {
+                    val fallback = listOf(praise, active.nextOfflineQuestion(ctx, callTurnIndex).en)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" ")
+                    callHistory += ChatTurn(ChatTurn.TUTOR, fallback)
+                    renderTutorLine(fallback, "", forceEnglish = false)
+                    scrollCallToBottom()
+                    speakTutor(fallback)
+                }
+            } finally {
+                callProcessing = false
+                refreshSendButton()
+            }
         }
     }
 
@@ -1805,7 +1863,6 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------
 
     private fun setupReview() {
-        binding.screenReviewList.btnContactReview.setOnClickListener { showContactDialog() }
         sessionAdapter = SessionListAdapter(
             labelProvider = { session ->
                 val tutor = tutorName(TutorId.fromKey(session.tutorId))
@@ -1879,7 +1936,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSettings() {
         val s = binding.screenSettings
-        s.btnContactSettings.setOnClickListener { showContactDialog() }
         s.rgProvider.setOnCheckedChangeListener { _: RadioGroup, _: Int ->
             if (updatingSettings) return@setOnCheckedChangeListener
             showProviderFields(selectedProvider())
@@ -1889,8 +1945,10 @@ class MainActivity : AppCompatActivity() {
         s.btnDeleteKey.setOnClickListener { deleteSavedKey() }
         s.btnGeminiKeyGuide.setOnClickListener { showApiKeyGuideDialog(AiProvider.GEMINI) }
         s.btnOpenAiKeyGuide.setOnClickListener { showApiKeyGuideDialog(AiProvider.OPENAI) }
-        s.btnEmailOpen.setOnClickListener { openEmail() }
-        s.btnEmailCopy.setOnClickListener { copyEmail() }
+        s.rowShareApp.setOnClickListener { shareApp() }
+        s.rowDeveloperApps.setOnClickListener { openDeveloperApps() }
+        s.rowContact.setOnClickListener { showContactDialog() }
+        s.rowPrivacy.setOnClickListener { openPrivacyPolicy() }
         setupModelPicker()
         s.switchKoreanTranslation.setOnCheckedChangeListener { _, checked ->
             if (updatingSettings) return@setOnCheckedChangeListener
@@ -2148,9 +2206,7 @@ class MainActivity : AppCompatActivity() {
         updatingSettings = false
         refreshSpeechSpeedUi()
         updateApiSttSwitchState()
-        s.tvOperator.text = getString(R.string.settings_about_operator)
-        s.tvEmail.text = getString(R.string.settings_about_email)
-        s.tvVersion.text = getString(R.string.settings_about_version, appVersionName())
+        s.tvVersion.text = "v" + appVersionName()
         showProviderFields(settings.provider)
         refreshReminderUi()
     }
@@ -2389,25 +2445,60 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.1"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.3"
     } catch (e: Exception) {
-        "1.1.1"
+        "1.1.3"
     }
 
     // ---------------------------------------------------------------------
-    // Contact · About
+    // Share · developer apps · contact · app info
     // ---------------------------------------------------------------------
 
+    fun playStoreUrl(): String = "https://play.google.com/store/apps/details?id=$packageName"
+
+    /** Opens the system share sheet (ACTION_SEND, text/plain) with the app name, a short line and the Play link. */
+    private fun shareApp() {
+        try {
+            val appName = getString(R.string.app_name)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, appName)
+                putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app_text, appName, playStoreUrl()))
+            }
+            startActivity(Intent.createChooser(send, getString(R.string.settings_share_app)))
+        } catch (e: ActivityNotFoundException) {
+            showMessage(getString(R.string.toast_open_failed))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.toast_open_failed))
+        }
+    }
+
+    /** Opens the developer's app list page in the browser (ACTION_VIEW). */
+    private fun openDeveloperApps() = openUrl(DEVELOPER_APPS_URL)
+
+    private fun openPrivacyPolicy() = openUrl(PRIVACY_POLICY_URL)
+
+    private fun openContactPage() = openUrl(CONTACT_PAGE_URL)
+
+    private fun openUrl(url: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            showMessage(getString(R.string.toast_cant_open_browser))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.toast_cant_open_browser))
+        }
+    }
+
     private fun showContactDialog() {
-        val message = getString(R.string.contact_message) + "\n\n" +
-            getString(R.string.settings_about_operator) + "\n" +
-            getString(R.string.settings_about_email) + "\n" +
-            getString(R.string.settings_about_version, appVersionName())
+        val dialogBinding = DialogContactBinding.inflate(layoutInflater)
+        dialogBinding.btnDialogMail.setOnClickListener { openEmail() }
+        dialogBinding.btnDialogCopy.setOnClickListener { copyEmail() }
+        dialogBinding.rowContactPage.setOnClickListener { openContactPage() }
+        dialogBinding.rowContactPrivacy.setOnClickListener { openPrivacyPolicy() }
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.header_contact)
-            .setMessage(message)
-            .setPositiveButton(R.string.settings_email_open) { _, _ -> openEmail() }
-            .setNeutralButton(R.string.settings_email_copy) { _, _ -> copyEmail() }
+            .setView(dialogBinding.root)
             .setNegativeButton(R.string.call_correction_close, null)
             .show()
     }
@@ -2463,6 +2554,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val CONTACT_EMAIL = "psdus0331@gmail.com"
         const val CONTACT_OPERATOR = "psdus"
+        const val DEVELOPER_APPS_URL = "https://jootaanim.github.io/"
+        const val PRIVACY_POLICY_URL = "https://jootaanim.github.io/kids-video-english/privacy-policy.html"
+        const val CONTACT_PAGE_URL = "https://jootaanim.github.io/kids-video-english/contact.html"
         /** v1.1.2: short English line played by the Settings "Preview" button with the chosen speed. */
         private const val PREVIEW_SPEECH_TEXT = "Hi! Nice to meet you! Let's talk together."
         const val GEMINI_API_KEY_URL = "https://aistudio.google.com/apikey"

@@ -159,6 +159,43 @@ class ConversationOrchestrator(
     }
 
     /**
+     * v1.1.3: the next tutor line after the child completes "Repeat After Me" (two correct repeats).
+     * AI mode asks the provider for the next conversation question; free mode (or on AI failure)
+     * uses the pending question from the offline topic script so the conversation always continues.
+     * [turnIndex] is the call's turn counter after the original turn was counted (k + 1).
+     */
+    suspend fun continueAfterRepeat(
+        ctx: CallContext,
+        history: List<ChatTurn>,
+        repeatedSentence: String,
+        turnIndex: Int
+    ): Bilingual {
+        val engine = ai
+        if (engine != null) {
+            val continuationPrompt = tutorSystemPrompt(ctx) + "\n" + AiPrompts.repeatContinuationRule(repeatedSentence)
+            val aiResult = try {
+                engine.nextTurn(continuationPrompt, history, repeatedSentence)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            val reply = aiResult?.reply?.trim().orEmpty()
+            if (reply.isNotBlank()) {
+                return Bilingual(reply, aiResult?.koreanMeaning?.trim().orEmpty())
+            }
+        }
+        return nextOfflineQuestion(ctx, turnIndex)
+    }
+
+    /** The question the offline script has waiting for the child after the turn at [turnIndex]. */
+    fun nextOfflineQuestion(ctx: CallContext, turnIndex: Int): Bilingual {
+        val topicForReply = if (ctx.customTopic.isNotBlank()) TopicId.FREE_TALK else ctx.topicId
+        val script = smart.scriptFor(topicForReply, ctx.level)
+        return smart.nextPrompt(script, (turnIndex - 1).coerceAtLeast(0))
+    }
+
+    /**
      * Produces the sentence-by-sentence review. Uses the active AI engine when connected,
      * and fills in the offline meaning lookup otherwise. Never throws except on cancellation.
      */

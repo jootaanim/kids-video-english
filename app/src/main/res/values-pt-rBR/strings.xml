@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Amigos do Inglês</string>
-    <string name="header_contact">Contato · Sobre</string>
     <string name="tab_home">Início</string>
     <string name="tab_review">Revisão</string>
     <string name="tab_settings">Configurações</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">Modo gratuito ativo</string>
     <string name="settings_save">Salvar</string>
     <string name="settings_saved">Configurações salvas</string>
-    <string name="settings_about_section">Sobre o app</string>
+    <string name="settings_about_section">Informações</string>
     <string name="settings_about_operator">Operador: psdus</string>
     <string name="settings_about_email">E-mail: psdus0331@gmail.com</string>
-    <string name="settings_about_version">Versão: %1$s</string>
     <string name="settings_email_open">Enviar e-mail</string>
     <string name="settings_email_copy">Copiar e-mail</string>
     <string name="settings_email_copied">E-mail copiado</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">Não há créditos grátis novos (é necessário recarregar no mínimo $5, válido por 1 ano).\n\n① Cadastre-se ou entre no OpenAI Platform\n② Adicione um cartão em Billing e recarregue pelo menos $5\n③ Vá em API Keys e toque em + Create new secret key\n④ A chave aparece só uma vez: copie logo e cole no campo de chave API do app\n\nDica\n• Defina um limite mensal em Limits → Spend para ficar seguro.</string>
     <string name="api_guide_open_page">Abrir página de chaves</string>
     <string name="api_guide_open_failed">Não foi possível abrir o navegador.</string>
+    <string name="settings_section_share">Compartilhar e mais</string>
+    <string name="settings_share_app">Compartilhar o app</string>
+    <string name="settings_share_app_desc">Conte aos amigos sobre Amigos do Inglês</string>
+    <string name="share_app_text">%1$s — converse em inglês com um amigo 3D e revise cada frase.\n%2$s</string>
+    <string name="settings_more_apps">Ver outros apps do desenvolvedor</string>
+    <string name="settings_more_apps_desc">Veja outros apps feitos pelo desenvolvedor</string>
+    <string name="settings_contact">Contato · Sobre o app</string>
+    <string name="settings_privacy">Política de privacidade</string>
+    <string name="privacy_policy">Política de privacidade</string>
+    <string name="settings_version">Versão</string>
+    <string name="contact_page">Página de contato</string>
+    <string name="toast_open_failed">Nenhum app pode abrir isto</string>
+    <string name="toast_cant_open_browser">Não foi possível abrir o navegador</string>
 </resources>

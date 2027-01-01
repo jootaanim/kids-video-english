@@ -1,7 +1,9 @@
 # 키즈영어친구 (Kids Video English)
 
-Android app project · package `com.jootaanim.kidsvideoenglish` · v1.1.2 (versionCode 4) · 앱 이름 `키즈영어친구`
+Android app project · package `com.jootaanim.kidsvideoenglish` · v1.1.3 (versionCode 5) · 앱 이름 `키즈영어친구`
 
+> **v1.1.3 업데이트**: ① **따라 말하기 2회 완료 후 대화 이어 가기** — 교정 문장을 두 번 따라 말해 마치면 선생님이 `Awesome! You said it twice perfectly!` 칭찬과 함께 바로 다음 대화 질문/턴을 이어 말하고, 자동 마이크 ON이면 말이 끝난 뒤 듣기 상태로 돌아갑니다(수동 보내기는 그대로 `보내기`를 눌러야 전송). 오프라인 모드는 주제 스크립트의 다음 질문을, AI 모드(OpenAI/Gemini)는 `repeatContinuationRule`로 AI에게 다음 질문만 요청하고 실패 시 오프라인 질문으로 폴백합니다. 말하는 속도·동물 친구 목소리·영어 지문 토글(교정 안내는 항상 영어, 이어 가는 질문은 일반 토글 적용)을 그대로 따릅니다. ② 상단 헤더의 문의 버튼(홈·복습·설정)을 제거해 제목만 남김 ③ 설정에 **앱 공유하기**(`Intent.ACTION_SEND` `text/plain` 시스템 공유 시트 · 앱 이름·짧은 소개·Play 스토어 링크) · **개발자의 다른 앱 보기**(`Intent.ACTION_VIEW` → `https://jootaanim.github.io/`) · **문의하기 · 앱 정보**(운영자 `psdus`, `psdus0331@gmail.com` 메일/복사, GitHub Pages 문의 페이지·개인정보처리방침 링크, 버전 v1.1.3) 통합 섹션 추가(앱이 없을 때 `ActivityNotFoundException` 안전 처리).
+>
 > **v1.1.2 업데이트**: ① 동물 친구 4명(Coco·Bori·Ruby·Momo) 목소리를 모두 밝은 여성 보이스 + 어리고 귀여운 아이 톤(피치 1.24~1.46, Ruby 가장 높음·Bori 가장 낮고 포근)으로 조정 ② 설정에 **말하는 속도**(0.8x·0.9x·1.0x·1.1x·1.2x 알약 칩 + 미리 듣기, 모든 TTS 속도에 곱해 적용) ③ 설정에 **통화 중 영어 지문 표시** 스위치(기본 ON, OFF면 일반 대화는 "🔊 귀로 들어 보세요" 안내만, 교정 카드·따라 말하기 교정문은 항상 영어 노출) ④ **API 고정밀 음성인식** 스위치(AI 키 연결 시): 16kHz 모노 AAC 녹음 → OpenAI `whisper-1` multipart 또는 Gemini `inlineData`로 전사, 실패 시 기기 인식기/재시도로 안전 폴백, 임시 녹음 파일 즉시 삭제 ⑤ 기기 음성인식 정확도 개선(후보 5개·en-US 고정·클라우드 우선·무음 대기 2.5초/1.8초/1.5초·LCS/신뢰도 기반 다중 후보 선택기 `RecognitionCandidatePicker`) ⑥ 설정 AI 키 카드에 **Gemini 무료 키 발급** · **OpenAI 키 발급** 안내 버튼/다이얼로그(공식 발급 페이지 열기).
 >
 > **v1.1.1 디자인 리뉴얼 (Nixtio kids gamified UI)**: 오프화이트 캔버스 `#F2F2F2`, 24dp 라운드 화이트 카드, 비비드 오렌지 `#FF5A16` 헤드라인·교정 카드, 비비드 라임 `#C4FA0B` 히어로·배지·소프트 버튼, 딥 블랙 `#111111` 선택 알약 칩·핵심 버튼. 홈 상단 라임 히어로(`WELCOME BACK!`)·8명 가로 스크롤 캐릭터 카드·오렌지 강조 교정/따라 말하기 카드로 구성했습니다.
@@ -28,7 +30,7 @@ Android app project · package `com.jootaanim.kidsvideoenglish` · v1.1.2 (versi
   - 선택 AI 모드: 설정에서 OpenAI 또는 Gemini API 키를 입력하면 자유 대화·섬세한 첨삭·AI 복습 요약 사용. 대화·요약 프롬프트에 현재 나이 그룹과 영어 레벨을 명시해 아이 눈높이에 맞춥니다. 실패/오프라인 시 무료 엔진으로 자동 폴백.
 - **세션 종료 복습 노트**: 문장별 원문/교정문/뜻/꿀팁/선생님 마지막 말, 다시 듣기, 지난 세션 목록·삭제, 세션별 요약. 세션 메타에 나이·레벨 라벨을 함께 저장·표시하며 v1.0.0 세션 JSON과 하위 호환됩니다.
 - **수업 시간 알림**: 설정 탭 카드에서 ON/OFF, 시간 선택(기본 오후 7:00), 요일 칩(기본 월~금)을 고르면 다음 수업 시각을 `AlarmManager`로 예약합니다. Android 13+ `POST_NOTIFICATIONS` 권한 요청(거부 시 안내), 알림 채널·`PendingIntent.FLAG_IMMUTABLE`, 정확 알람 권한이 없으면 `setAndAllowWhileIdle`로 안전 폴백(`USE_EXACT_ALARM` 미사용), 알림 후 다음 요일 자동 재예약, `BootReceiver`로 재부팅 시 재등록.
-- **설정**: 제공자 선택(기본 무료 모드/OpenAI/Gemini), 모델 한 줄 드롭다운 — Gemini는 `gemini-3.5-flash-lite (추천, 기본값)`·`gemini-3.8-flash`·`gemini-3.6-flash`, OpenAI는 `gpt-4o-mini (추천, 기본값)`·`gpt-4.1-mini`·`gpt-4o` + `직접 입력`(고를 때만 텍스트 입력칸 표시). 이전 `gemini-2.0-flash`는 자동 마이그레이션·안내, API 키(암호화 저장, Gemini 신규 `AQ.` 키 호환), 연결 테스트, 키 삭제, 부모님용 보안 안내, 문의하기 · 앱 정보(운영자 psdus, psdus0331@gmail.com 메일/복사).
+- **설정**: 제공자 선택(기본 무료 모드/OpenAI/Gemini), 모델 한 줄 드롭다운 — Gemini는 `gemini-3.5-flash-lite (추천, 기본값)`·`gemini-3.8-flash`·`gemini-3.6-flash`, OpenAI는 `gpt-4o-mini (추천, 기본값)`·`gpt-4.1-mini`·`gpt-4o` + `직접 입력`(고를 때만 텍스트 입력칸 표시). 이전 `gemini-2.0-flash`는 자동 마이그레이션·안내, API 키(암호화 저장, Gemini 신규 `AQ.` 키 호환), 연결 테스트, 키 삭제, 부모님용 보안 안내, **공유 · 더 알아보기**(앱 공유하기 · 개발자의 다른 앱 보기), **안내**(문의하기 · 앱 정보 다이얼로그: 운영자 psdus, psdus0331@gmail.com 메일 보내기/복사, 문의 페이지·개인정보처리방침 링크, 버전 v1.1.3). 상단 헤더에는 문의 버튼을 두지 않습니다.
 - **Gemini 빠른 응답**: `flash-lite`는 기본 MINIMAL thinking을 그대로 쓰고, `gemini-3.8-flash`·`gemini-3.6-flash`는 `generationConfig.thinkingConfig.thinkingLevel = "LOW"`로 응답 지연을 줄입니다(`thinkingBudget`은 함께 보내지 않음, `gemini-2.x` 이하 레거시는 미적용).
 - **수익화**: 무료 + Google AdMob 배너 전용. 인앱 결제·유료 앱·광고 제거 상품 없음. **아동 보호 광고 설정**: `MobileAds.initialize` 직전에 `Ads.applyChildSafeAdConfig()`로 전역 `RequestConfiguration`에 아동 대상(`TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE`), 만 13세 미만 동의(`TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE`), 전체이용가(`MAX_AD_CONTENT_RATING_G`)를 강제해 성인 광고가 나오지 않습니다.
 - **다국어 10종**: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, in, vi.
@@ -74,7 +76,7 @@ python3 tools/scan_apk.py app/build/outputs/apk/debug/app-debug.apk
 - `TEST_TMPDIR` — 테스트 JVM `java.io.tmpdir` (Robolectric 네이티브 라이브러리 추출용, `/tmp`가 작은 환경에서 지정)
 - `ROBOLECTRIC_DEPS_DIR` — 오프라인/사내 캐시: `android-all-instrumented-15-robolectric-12650502-i7.jar` 가 들어 있는 폴더. 지정하면 `robolectric.offline=true`로 실행됩니다.
 
-### 테스트 구성 (총 173개)
+### 테스트 구성 (총 222개)
 - `ForbiddenWordsTest` — 프로젝트 전체(코드·10개 언어 리소스·docs·테스트 자신 포함) 금지 브랜드/호출어 0건, 10개 언어 파일 존재 확인
 - `CorrectionEngineTest` — 교정 규칙 15종
 - `SmartConversationEngineTest` — 무료 엔진 대화 흐름·키워드 반응·선생님 목소리 구분
@@ -101,6 +103,17 @@ python3 tools/scan_apk.py app/build/outputs/apk/debug/app-debug.apk
 - `ModelPickerTest` (Robolectric) — Gemini·OpenAI 한 줄 드롭다운 항목, `직접 입력` 시에만 입력칸 표시, 선택·저장·재실행 복원, 커스텀 모델 복원
 - `ManualSendTest` (Robolectric) — `onResults` 연속 2회 누적(공백 연결)·자동 전송 없음, `보내기` 클릭 시 1회 전송·버퍼 초기화, 무음 타임아웃 버퍼 유지, `지우기`, 직접 입력 전송
 - `AdsChildSafetyTest` (Robolectric) — 아동 대상·만 13세 미만 동의·전체이용가(G) `RequestConfiguration` 적용 확인
+- `RepeatCompletionContinuationTest` (5, Robolectric) — 따라 말하기 2회 완료 후 오프라인 모드 칭찬+다음 질문·추가 전송 없음, AI 모드에서 다음 턴 1회만 요청(중복 없음)·요청 프롬프트와 아이 문장 확인, AI 실패 시 오프라인 질문 폴백, 자동 마이크 ON/OFF, 영어 지문 토글(교정 중 영어 유지 · 이어 가는 질문은 토글 적용)
+- `SettingsShareAboutTest` (6, Robolectric) — 홈·복습·설정 헤더에 문의 버튼 없음, 설정의 앱 공유하기/개발자의 다른 앱 보기/문의하기·앱 정보 섹션과 버전 v1.1.3, 공유 시트(`ACTION_CHOOSER` → `ACTION_SEND` `text/plain`), `ACTION_VIEW`(개발자 페이지·개인정보처리방침), 문의 다이얼로그(운영자·이메일·`mailto:`·클립보드 복사·문의 페이지·개인정보처리방침 링크), 10개 언어 공유 문구 번역
+- `ConversationOrchestratorTest`·`AiPromptLevelTest` 추가 — `continueAfterRepeat` 오프라인/AI/실패 폴백/취소 재전파, `repeatContinuationRule` 문구 검증
+
+## 검증 결과 (2027-01-01, v1.1.3)
+
+- 단위·Robolectric·스크린샷 테스트 **222개 전부 통과 (0 failures / 0 errors / 0 skipped)** — 배치 실행 결과 논리 124개 + Robolectric 배치1 52개 + Robolectric 배치2 43개 + `ScreenshotRenderTest` 3개
+- `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk` (12,776,484 bytes, versionCode 5 / versionName 1.1.3)
+- `python3 tools/scan_apk.py` → debug 996 엔트리 **PASS: 0 forbidden hits**
+- 완성 debug APK 복사본: `/workspace/downloads/kids-video-english-v1.1.3-debug.apk` (12,776,484 bytes, SHA-256 `1b4ef013161d42279518d78c98204c33a9081b7739225270d2573b9ca9036050`)
+- local git 커밋 (푸시 안 함)
 
 ## 보안 메모
 

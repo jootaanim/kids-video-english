@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">키즈영어친구</string>
-    <string name="header_contact">문의하기 · 앱 정보</string>
     <string name="tab_home">홈</string>
     <string name="tab_review">복습</string>
     <string name="tab_settings">설정</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">기본 무료 모드를 사용해요</string>
     <string name="settings_save">저장</string>
     <string name="settings_saved">설정을 저장했어요</string>
-    <string name="settings_about_section">앱 정보</string>
+    <string name="settings_about_section">안내</string>
     <string name="settings_about_operator">운영자 · psdus</string>
     <string name="settings_about_email">이메일 · psdus0331@gmail.com</string>
-    <string name="settings_about_version">버전 · %1$s</string>
     <string name="settings_email_open">이메일 보내기</string>
     <string name="settings_email_copy">이메일 복사</string>
     <string name="settings_email_copied">이메일 주소를 복사했어요</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">신규 무료 크레딧은 없어요 (최소 $5 선불 충전이 필요하고, 1년 동안 유효해요).\n\n① OpenAI Platform에 가입·로그인해요\n② Billing에서 결제 카드를 등록하고 최소 $5를 충전해요\n③ API Keys에서 + Create new secret key를 눌러요\n④ 키는 한 번만 보여 주니 바로 복사해서 앱의 API 키 칸에 붙여 넣어요\n\n참고\n• Limits → Spend에서 월 사용 한도를 걸어 두면 안전해요.</string>
     <string name="api_guide_open_page">발급 페이지 열기</string>
     <string name="api_guide_open_failed">브라우저를 열 수 없어요.</string>
+    <string name="settings_section_share">공유 · 더 알아보기</string>
+    <string name="settings_share_app">앱 공유하기</string>
+    <string name="settings_share_app_desc">친구에게 키즈영어친구를 알려 주세요</string>
+    <string name="share_app_text">%1$s — 3D 친구와 영어로 대화하고 문장별로 복습하는 어린이 화상영어 앱\n%2$s</string>
+    <string name="settings_more_apps">개발자의 다른 앱 보기</string>
+    <string name="settings_more_apps_desc">개발자가 만든 다른 앱을 둘러보세요</string>
+    <string name="settings_contact">문의하기 · 앱 정보</string>
+    <string name="settings_privacy">개인정보처리방침</string>
+    <string name="privacy_policy">개인정보처리방침</string>
+    <string name="settings_version">버전</string>
+    <string name="contact_page">문의 페이지</string>
+    <string name="toast_open_failed">열 수 있는 앱이 없어요</string>
+    <string name="toast_cant_open_browser">브라우저를 열 수 없어요</string>
 </resources>

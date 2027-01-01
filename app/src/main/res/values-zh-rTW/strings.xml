@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">兒童英語朋友</string>
-    <string name="header_contact">聯絡我們・應用程式資訊</string>
     <string name="tab_home">首頁</string>
     <string name="tab_review">複習</string>
     <string name="tab_settings">設定</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">目前使用免費模式</string>
     <string name="settings_save">儲存</string>
     <string name="settings_saved">已儲存設定</string>
-    <string name="settings_about_section">應用程式資訊</string>
+    <string name="settings_about_section">關於</string>
     <string name="settings_about_operator">營運者 · psdus</string>
     <string name="settings_about_email">電子郵件 · psdus0331@gmail.com</string>
-    <string name="settings_about_version">版本 · %1$s</string>
     <string name="settings_email_open">寄送電子郵件</string>
     <string name="settings_email_copy">複製電子郵件</string>
     <string name="settings_email_copied">已複製電子郵件地址</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">沒有新的免費額度（需預先儲值至少 $5，為期 1 年）。\n\n① 註冊或登入 OpenAI Platform\n② 在 Billing 綁定信用卡並儲值至少 $5\n③ 到 API Keys 點選 + Create new secret key\n④ 金鑰只會顯示一次，請立刻複製並貼到應用程式的 API 金鑰欄位\n\n備註\n• 可在 Limits → Spend 設定每月使用上限，更安心。</string>
     <string name="api_guide_open_page">開啟取得頁面</string>
     <string name="api_guide_open_failed">無法開啟瀏覽器。</string>
+    <string name="settings_section_share">分享・更多</string>
+    <string name="settings_share_app">分享應用程式</string>
+    <string name="settings_share_app_desc">告訴朋友這款兒童英語朋友</string>
+    <string name="share_app_text">%1$s — 和 3D 朋友用英語聊天，並可逐句複習的兒童視訊英語應用程式\n%2$s</string>
+    <string name="settings_more_apps">查看開發者的其他應用程式</string>
+    <string name="settings_more_apps_desc">瀏覽開發者的其他作品</string>
+    <string name="settings_contact">聯絡我們・應用程式資訊</string>
+    <string name="settings_privacy">隱私權政策</string>
+    <string name="privacy_policy">隱私權政策</string>
+    <string name="settings_version">版本</string>
+    <string name="contact_page">聯絡頁面</string>
+    <string name="toast_open_failed">沒有可開啟的應用程式</string>
+    <string name="toast_cant_open_browser">無法開啟瀏覽器</string>
 </resources>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">キッズ英語フレンド</string>
-    <string name="header_contact">お問い合わせ・アプリ情報</string>
     <string name="tab_home">ホーム</string>
     <string name="tab_review">復習</string>
     <string name="tab_settings">設定</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">無料モードを使用中</string>
     <string name="settings_save">保存</string>
     <string name="settings_saved">設定を保存しました</string>
-    <string name="settings_about_section">アプリ情報</string>
+    <string name="settings_about_section">情報</string>
     <string name="settings_about_operator">運営者・psdus</string>
     <string name="settings_about_email">メール・psdus0331@gmail.com</string>
-    <string name="settings_about_version">バージョン・%1$s</string>
     <string name="settings_email_open">メールを送る</string>
     <string name="settings_email_copy">メールをコピー</string>
     <string name="settings_email_copied">メールアドレスをコピーしました</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">新規の無料クレジットはありません（最低 $5 の前払いチャージが必要で、1年間有効です）。\n\n① OpenAI Platform に登録・ログイン\n② Billing でカードを登録し、最低 $5 をチャージ\n③ API Keys で + Create new secret key をタップ\n④ キーは一度しか表示されないので、すぐコピーしてアプリのAPIキー欄に貼り付け\n\nメモ\n• Limits → Spend で月の使用上限を設定すると安心です。</string>
     <string name="api_guide_open_page">取得ページを開く</string>
     <string name="api_guide_open_failed">ブラウザを開けませんでした。</string>
+    <string name="settings_section_share">共有・もっと見る</string>
+    <string name="settings_share_app">アプリを共有</string>
+    <string name="settings_share_app_desc">友達にキッズ英語フレンドを紹介</string>
+    <string name="share_app_text">%1$s — 3Dの友だちと英語で話して、文ごとに復習できる子ども向け英会話アプリ\n%2$s</string>
+    <string name="settings_more_apps">開発者の他のアプリを見る</string>
+    <string name="settings_more_apps_desc">開発者が作った他のアプリを見てみましょう</string>
+    <string name="settings_contact">お問い合わせ・アプリ情報</string>
+    <string name="settings_privacy">プライバシーポリシー</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="settings_version">バージョン</string>
+    <string name="contact_page">お問い合わせページ</string>
+    <string name="toast_open_failed">開けるアプリがありません</string>
+    <string name="toast_cant_open_browser">ブラウザを開けませんでした</string>
 </resources>

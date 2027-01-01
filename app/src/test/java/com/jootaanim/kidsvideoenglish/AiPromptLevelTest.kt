@@ -114,4 +114,13 @@ class AiPromptLevelTest {
         assertTrue(AiProvider.GEMINI.defaultModel() == "gemini-3.5-flash-lite")
         assertTrue(AiPrompts.ageGroupPromptLabel(AgeGroup.AGE_10_11).contains("10-11"))
     }
+
+    @Test
+    fun repeatContinuationRuleAsksForNextQuestionWithoutNewCorrection() {
+        val rule = AiPrompts.repeatContinuationRule("I went to school yesterday.")
+        assertTrue(rule.contains("I went to school yesterday."))
+        assertTrue(rule.contains("twice correctly"))
+        assertTrue(rule.contains("next question"))
+        assertTrue(rule.contains("needsCorrection\" to false"))
+    }
 }

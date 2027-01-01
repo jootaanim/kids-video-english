@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Englisch-Freunde</string>
-    <string name="header_contact">Kontakt · Über die App</string>
     <string name="tab_home">Start</string>
     <string name="tab_review">Wiederholen</string>
     <string name="tab_settings">Einstellungen</string>
@@ -101,10 +100,9 @@
     <string name="settings_builtin_selected">Kostenloser Modus aktiv</string>
     <string name="settings_save">Speichern</string>
     <string name="settings_saved">Einstellungen gespeichert</string>
-    <string name="settings_about_section">App-Info</string>
+    <string name="settings_about_section">Info</string>
     <string name="settings_about_operator">Betreiber: psdus</string>
     <string name="settings_about_email">E-Mail: psdus0331@gmail.com</string>
-    <string name="settings_about_version">Version: %1$s</string>
     <string name="settings_email_open">E-Mail senden</string>
     <string name="settings_email_copy">E-Mail kopieren</string>
     <string name="settings_email_copied">E-Mail-Adresse kopiert</string>
@@ -222,4 +220,17 @@
     <string name="api_guide_openai_body">Kein neues Gratisguthaben (mindestens $5 Vorauszahlung nötig, 1 Jahr gültig).\n\n① Bei OpenAI Platform registrieren oder anmelden\n② Unter Billing eine Karte hinzufügen und mindestens $5 aufladen\n③ Unter API Keys auf + Create new secret key tippen\n④ Der Schlüssel wird nur einmal angezeigt – sofort kopieren und in das API-Schlüsselfeld der App einfügen\n\nTipp\n• Setze unter Limits → Spend ein Monatslimit, um sicher zu bleiben.</string>
     <string name="api_guide_open_page">Schlüsselseite öffnen</string>
     <string name="api_guide_open_failed">Der Browser konnte nicht geöffnet werden.</string>
+    <string name="settings_section_share">Teilen &amp; mehr</string>
+    <string name="settings_share_app">App teilen</string>
+    <string name="settings_share_app_desc">Freunden von Englisch-Freunde erzählen</string>
+    <string name="share_app_text">%1$s – sprich mit einem 3D-Freund Englisch und wiederhole jeden Satz.\n%2$s</string>
+    <string name="settings_more_apps">Weitere Apps des Entwicklers</string>
+    <string name="settings_more_apps_desc">Andere Apps des Entwicklers entdecken</string>
+    <string name="settings_contact">Kontakt · App-Info</string>
+    <string name="settings_privacy">Datenschutzerklärung</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="settings_version">Version</string>
+    <string name="contact_page">Kontaktseite</string>
+    <string name="toast_open_failed">Keine App kann dies öffnen</string>
+    <string name="toast_cant_open_browser">Browser konnte nicht geöffnet werden</string>
 </resources>

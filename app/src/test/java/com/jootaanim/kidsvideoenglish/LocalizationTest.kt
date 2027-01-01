@@ -98,7 +98,11 @@ class LocalizationTest {
             "api_guide_gemini_button", "api_guide_openai_button",
             "api_guide_gemini_title", "api_guide_gemini_body",
             "api_guide_openai_title", "api_guide_openai_body",
-            "api_guide_open_page", "api_guide_open_failed"
+            "api_guide_open_page", "api_guide_open_failed",
+            // v1.1.3: settings share / developer apps / contact · app info
+            "settings_section_share", "settings_share_app", "settings_share_app_desc", "share_app_text",
+            "settings_more_apps", "settings_more_apps_desc", "settings_contact", "settings_privacy",
+            "privacy_policy", "settings_version", "contact_page", "toast_open_failed", "toast_cant_open_browser"
         )
         for (locale in locales) {
             val strings = stringsOf(locale)
