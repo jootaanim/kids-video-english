@@ -1,0 +1,113 @@
+package com.jootaanim.kidsvideoenglish
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * v1.1.0: all 10 locale files stay in sync, contain the 24 topic titles, the new age/level,
+ * mic, live caption and reminder strings, and the updated API key / Gemini model hints.
+ */
+class LocalizationTest {
+
+    private val locales = listOf(
+        "values", "values-ko", "values-ja", "values-zh-rTW", "values-es",
+        "values-pt-rBR", "values-de", "values-fr", "values-in", "values-vi"
+    )
+
+    private val stringRegex = Regex("<string name=\"([^\"]+)\">(.*?)</string>")
+
+    private fun projectRoot(): File {
+        val prop = System.getProperty("project.root")
+        if (!prop.isNullOrBlank()) {
+            val f = File(prop)
+            if (f.isDirectory) return f
+        }
+        var dir = File(System.getProperty("user.dir") ?: ".").absoluteFile
+        repeat(4) {
+            if (File(dir, "settings.gradle.kts").isFile) return dir
+            dir = dir.parentFile ?: return@repeat
+        }
+        return File(System.getProperty("user.dir") ?: ".").absoluteFile
+    }
+
+    private fun stringsOf(locale: String): Map<String, String> {
+        val file = File(projectRoot(), "app/src/main/res/$locale/strings.xml")
+        assertTrue("Missing ${file.path}", file.isFile)
+        val text = file.readText(Charsets.UTF_8)
+        return stringRegex.findAll(text).associate { m -> m.groupValues[1] to m.groupValues[2] }
+    }
+
+    @Test
+    fun allTenLocalesHaveTheSameKeysAndNoBlankTranslations() {
+        val base = stringsOf("values")
+        assertTrue("Expected 150+ strings, got ${base.size}", base.size >= 150)
+        for (locale in locales) {
+            val strings = stringsOf(locale)
+            assertEquals("$locale key set differs from values", base.keys, strings.keys)
+            for ((k, v) in strings) {
+                assertTrue("$locale has blank value for $k", v.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun all24TopicTitlesExistInEveryLocale() {
+        val topicKeys = com.jootaanim.kidsvideoenglish.engine.TopicId.entries.map { "topic_${it.key}" }
+        // TopicId keys match string resource suffixes except the enum key is already snake_case.
+        assertEquals(24, topicKeys.size)
+        for (locale in locales) {
+            val strings = stringsOf(locale)
+            for (key in topicKeys) {
+                assertTrue("$locale missing $key", strings.containsKey(key))
+                assertTrue("$locale empty $key", strings.getValue(key).isNotBlank())
+            }
+        }
+        // Korean titles are actually translated (not English leftovers).
+        val ko = stringsOf("values-ko")
+        assertTrue(ko.getValue("topic_animals").contains("동물"))
+        assertTrue(ko.getValue("topic_mini_debate").contains("의견"))
+    }
+
+    @Test
+    fun newFeatureStringsAndKeyHintsArePresentEverywhere() {
+        val required = listOf(
+            "home_profile_section", "age_6_7", "age_8_9", "age_10_11", "age_12_13",
+            "age_6_7_desc", "age_8_9_desc", "age_10_11_desc", "age_12_13_desc",
+            "level_starter", "level_beginner", "level_intermediate",
+            "level_starter_desc", "level_beginner_desc", "level_intermediate_desc",
+            "home_profile_summary", "home_topic_count_recommended",
+            "home_topics_show_all", "home_topics_show_less",
+            "call_mic_idle_badge", "call_mic_listening_badge", "call_mic_thinking_badge",
+            "call_mic_speaking_badge", "call_mic_stop",
+            "call_live_caption_label", "call_live_caption_final_label", "call_live_caption_hint",
+            "settings_reminder_title", "settings_reminder_desc", "settings_reminder_time_label",
+            "settings_reminder_days_label", "reminder_day_mon", "reminder_day_sun",
+            "reminder_off", "reminder_next_today", "reminder_next_tomorrow", "reminder_next_day",
+            "reminder_perm_denied", "reminder_notifications_blocked", "reminder_need_day",
+            "reminder_channel_name", "reminder_channel_desc", "reminder_notification_title",
+            "reminder_notification_body",
+            // v1.1.2: English text toggle, talking speed, API high-precision STT
+            "settings_english_text_title", "settings_english_text_desc", "call_listen_only_hint",
+            "settings_speech_speed_title", "settings_speech_speed_desc",
+            "settings_speech_speed_slow", "settings_speech_speed_normal", "settings_speech_speed_fast",
+            "settings_speech_speed_preview",
+            "settings_api_stt_title", "settings_api_stt_desc", "settings_api_stt_need_key",
+            "call_stt_recognizing", "call_stt_failed", "call_stt_recording_hint",
+            "api_guide_gemini_button", "api_guide_openai_button",
+            "api_guide_gemini_title", "api_guide_gemini_body",
+            "api_guide_openai_title", "api_guide_openai_body",
+            "api_guide_open_page", "api_guide_open_failed"
+        )
+        for (locale in locales) {
+            val strings = stringsOf(locale)
+            for (key in required) {
+                assertTrue("$locale missing $key", strings.containsKey(key))
+            }
+            assertTrue("$locale API key hint should mention AQ.", strings.getValue("settings_apikey_hint").contains("AQ."))
+            assertEquals("gemini-3.8-flash", strings.getValue("settings_model_hint_gemini"))
+            assertTrue(strings.getValue("settings_model_helper_gemini").contains("gemini-3.8-flash"))
+        }
+    }
+}

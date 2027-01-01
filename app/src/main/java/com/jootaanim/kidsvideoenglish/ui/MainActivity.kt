@@ -1,0 +1,2471 @@
+package com.jootaanim.kidsvideoenglish.ui
+
+import android.Manifest
+import android.app.TimePickerDialog
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.doOnNextLayout
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import com.jootaanim.kidsvideoenglish.KidsVideoEnglishApp
+import com.jootaanim.kidsvideoenglish.R
+import com.jootaanim.kidsvideoenglish.ai.AiEngineFactory
+import com.jootaanim.kidsvideoenglish.ai.AiProvider
+import com.jootaanim.kidsvideoenglish.ai.AiSettings
+import com.jootaanim.kidsvideoenglish.ai.ApiTranscriber
+import com.jootaanim.kidsvideoenglish.ai.CallContext
+import com.jootaanim.kidsvideoenglish.ai.ChatTurn
+import com.jootaanim.kidsvideoenglish.ai.ConversationOrchestrator
+import com.jootaanim.kidsvideoenglish.ai.GeminiModelPresets
+import com.jootaanim.kidsvideoenglish.ai.ModelNames
+import com.jootaanim.kidsvideoenglish.ai.OpenAiModelPresets
+import com.jootaanim.kidsvideoenglish.ai.TurnOutcome
+import com.jootaanim.kidsvideoenglish.data.AppPrefs
+import com.jootaanim.kidsvideoenglish.data.ReviewSentence
+import com.jootaanim.kidsvideoenglish.data.ReviewSummaryBuilder
+import com.jootaanim.kidsvideoenglish.data.SessionRecord
+import com.jootaanim.kidsvideoenglish.data.SessionStore
+import com.jootaanim.kidsvideoenglish.databinding.ActivityMainBinding
+import com.jootaanim.kidsvideoenglish.engine.AgeGroup
+import com.jootaanim.kidsvideoenglish.engine.CorrectionEngine
+import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
+import com.jootaanim.kidsvideoenglish.engine.RepeatPracticeTracker
+import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
+import com.jootaanim.kidsvideoenglish.engine.TopicCatalog
+import com.jootaanim.kidsvideoenglish.engine.TopicId
+import com.jootaanim.kidsvideoenglish.engine.TutorId
+import com.jootaanim.kidsvideoenglish.reminder.ReminderSchedule
+import com.jootaanim.kidsvideoenglish.reminder.ReminderScheduler
+import com.jootaanim.kidsvideoenglish.reminder.ReminderSettings
+import com.jootaanim.kidsvideoenglish.reminder.ReminderSettingsRepository
+import com.jootaanim.kidsvideoenglish.reminder.ReminderNotifier
+import com.jootaanim.kidsvideoenglish.security.Secrets
+import com.jootaanim.kidsvideoenglish.security.SettingsRepository
+import com.jootaanim.kidsvideoenglish.speech.AudioClipRecorder
+import com.jootaanim.kidsvideoenglish.speech.SpeechController
+import com.jootaanim.kidsvideoenglish.speech.TutorVoiceGender
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private enum class Screen { HOME, CALL, REVIEW_LIST, REVIEW_DETAIL, SETTINGS }
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var settingsRepo: SettingsRepository
+    private lateinit var sessionStore: SessionStore
+    private lateinit var speech: SpeechController
+    private lateinit var callAnimator: CallAnimator
+    private lateinit var micController: MicStateController
+    private lateinit var reminderRepo: ReminderSettingsRepository
+    private var adView: AdView? = null
+
+    private var currentScreen = Screen.HOME
+    private var selectedTutor = TutorId.EMMA
+    private var selectedTopic = TopicId.SELF_INTRO
+    private var selectedAgeGroup = AgeGroup.DEFAULT
+    private var selectedLevel = EnglishLevel.DEFAULT
+    private var showAllTopics = false
+    private val topicChipIds = mutableMapOf<Int, TopicId>()
+    private val ageChipIds = mutableMapOf<Int, AgeGroup>()
+    private val levelChipIds = mutableMapOf<Int, EnglishLevel>()
+    private val dayChipIds = mutableMapOf<Int, Int>()
+    private val speedChipIds = mutableMapOf<Int, Float>()
+    private var updatingSpeedChips = false
+    private var updatingChips = false
+    private var updatingProfileChips = false
+    private var updatingReminderChips = false
+    private var updatingReminderSwitch = false
+    private var updatingSettings = false
+    private var updatingModelPicker = false
+    private var updatingChildName = false
+    private var updatingCustomTopic = false
+    private var userStoppedMicForTurn = false
+    internal var autoMicStartAttempts: Int = 0
+        private set
+
+    private var reminderSettings = ReminderSettings()
+
+    private var orchestrator: ConversationOrchestrator? = null
+    private var callContext: CallContext? = null
+    private val callSentences = mutableListOf<ReviewSentence>()
+    private val callHistory = mutableListOf<ChatTurn>()
+    private var callTurnIndex = 0
+    private var callStartMillis = 0L
+    private var callEnded = false
+    private var callSaving = false
+    private var callProcessing = false
+    private var callSessionId = ""
+    private var lastCorrected = ""
+    private var lastPartialText = ""
+
+    /** v1.1.1: confirmed speech chunks collected until the child presses Send. */
+    private var accumulatedTranscript = ""
+
+    private lateinit var appPrefs: AppPrefs
+    private val repeatTracker = RepeatPracticeTracker()
+    private var lastTutorKo = ""
+    private var lastTipKo = ""
+    // v1.1.2: the raw English line currently in the tutor bubble and whether it is a correction
+    // guide that must stay in English even when showEnglishText is OFF.
+    private var lastTutorEnglish = ""
+    private var lastTutorLineForceEnglish = false
+
+    // v1.1.2: API high-precision speech recognition (OpenAI Whisper / Gemini) recording state.
+    private var audioRecorder: AudioClipRecorder? = null
+
+    private var currentDetail: SessionRecord? = null
+    private lateinit var sessionAdapter: SessionListAdapter
+    private lateinit var sentenceAdapter: SentenceAdapter
+
+    private val micPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                startListening()
+            } else {
+                if (::micController.isInitialized) {
+                    micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+                }
+                showMessage(getString(R.string.call_perm_needed))
+            }
+        }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                updateReminderEnabled(true)
+            } else {
+                updatingReminderSwitch = true
+                binding.screenSettings.switchReminder.isChecked = false
+                updatingReminderSwitch = false
+                showMessage(getString(R.string.reminder_perm_denied))
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        InsetsHelper.apply(binding.root)
+        InsetsHelper.applySystemBarIcons(window, light = !isNightMode())
+
+        settingsRepo = SettingsRepository(this)
+        appPrefs = AppPrefs(this)
+        sessionStore = SessionStore(this)
+        reminderRepo = ReminderSettingsRepository(this)
+        speech = SpeechController(applicationContext)
+        selectedTutor = settingsRepo.selectedTutor()
+        selectedTopic = settingsRepo.selectedTopic()
+        selectedAgeGroup = settingsRepo.selectedAgeGroup()
+        selectedLevel = settingsRepo.selectedLevel()
+        reminderSettings = reminderRepo.load()
+        callAnimator = CallAnimator(
+            binding.screenCall.ivTutor,
+            binding.screenCall.ringView,
+            binding.screenCall.eqRow
+        )
+
+        setupBottomNav()
+        setupCall()
+        setupHome()
+        setupReview()
+        setupSettings()
+        setupBanner()
+        setupBackHandling()
+
+        showScreen(Screen.HOME)
+        refreshHome()
+    }
+
+    override fun onDestroy() {
+        if (::micController.isInitialized) micController.stop()
+        audioRecorder?.release()
+        audioRecorder = null
+        callAnimator.stop()
+        speech.destroy()
+        try {
+            adView?.destroy()
+        } catch (_: Throwable) {
+        }
+        super.onDestroy()
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun showMessage(message: String) {
+        if (isFinishing || isDestroyed) return
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+    }
+
+    // ---------------------------------------------------------------------
+    // Navigation
+    // ---------------------------------------------------------------------
+
+    private fun setupBottomNav() {
+        binding.tabHome.setOnClickListener { onTabClick(Screen.HOME) }
+        binding.tabReview.setOnClickListener { onTabClick(Screen.REVIEW_LIST) }
+        binding.tabSettings.setOnClickListener { onTabClick(Screen.SETTINGS) }
+    }
+
+    private fun onTabClick(target: Screen) {
+        if (callSaving) return
+        if (isInCall()) {
+            showMessage(getString(R.string.call_nav_locked))
+            return
+        }
+        when (target) {
+            Screen.HOME -> {
+                showScreen(Screen.HOME)
+                refreshHome()
+            }
+            Screen.REVIEW_LIST -> {
+                showScreen(Screen.REVIEW_LIST)
+                loadSessions()
+            }
+            Screen.SETTINGS -> {
+                showScreen(Screen.SETTINGS)
+                populateSettings()
+            }
+            else -> Unit
+        }
+    }
+
+    private fun showScreen(screen: Screen) {
+        currentScreen = screen
+        binding.screenHome.root.visibility = if (screen == Screen.HOME) View.VISIBLE else View.GONE
+        binding.screenCall.root.visibility = if (screen == Screen.CALL) View.VISIBLE else View.GONE
+        binding.screenReviewList.root.visibility = if (screen == Screen.REVIEW_LIST) View.VISIBLE else View.GONE
+        binding.screenReviewDetail.root.visibility = if (screen == Screen.REVIEW_DETAIL) View.VISIBLE else View.GONE
+        binding.screenSettings.root.visibility = if (screen == Screen.SETTINGS) View.VISIBLE else View.GONE
+        updateNavHighlight(screen)
+    }
+
+    private fun updateNavHighlight(screen: Screen) {
+        val activeTab = when (screen) {
+            Screen.HOME -> 0
+            Screen.REVIEW_LIST, Screen.REVIEW_DETAIL -> 1
+            Screen.SETTINGS -> 2
+            Screen.CALL -> -1
+        }
+        val colors = ContextCompat.getColorStateList(this, R.color.primary)
+        val secondary = ContextCompat.getColor(this, R.color.text_secondary)
+        val primary = ContextCompat.getColor(this, R.color.primary)
+        val locked = screen == Screen.CALL
+        val alpha = if (locked) 0.35f else 1f
+        binding.tabHome.alpha = alpha
+        binding.tabReview.alpha = alpha
+        binding.tabSettings.alpha = alpha
+        tintTab(binding.ivTabHome, binding.tvTabHome, activeTab == 0, primary, secondary, colors)
+        tintTab(binding.ivTabReview, binding.tvTabReview, activeTab == 1, primary, secondary, colors)
+        tintTab(binding.ivTabSettings, binding.tvTabSettings, activeTab == 2, primary, secondary, colors)
+    }
+
+    private fun tintTab(
+        icon: android.widget.ImageView,
+        label: android.widget.TextView,
+        selected: Boolean,
+        primary: Int,
+        secondary: Int,
+        @Suppress("UNUSED_PARAMETER") unused: ColorStateList?
+    ) {
+        val color = if (selected) primary else secondary
+        icon.setColorFilter(color)
+        label.setTextColor(color)
+    }
+
+    private fun setupBackHandling() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    currentScreen == Screen.CALL -> endCall()
+                    currentScreen != Screen.HOME -> {
+                        if (!callSaving) {
+                            showScreen(Screen.HOME)
+                            refreshHome()
+                        }
+                    }
+                    else -> {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        })
+    }
+
+    private fun isInCall(): Boolean = currentScreen == Screen.CALL && !callEnded && callContext != null
+
+    // ---------------------------------------------------------------------
+    // Banner (free + AdMob only)
+    // ---------------------------------------------------------------------
+
+    private fun setupBanner() {
+        if (KidsVideoEnglishApp.isRobolectric()) {
+            binding.bannerSlot.visibility = View.GONE
+            return
+        }
+        try {
+            val view = AdView(this)
+            view.setAdSize(AdSize.BANNER)
+            view.adUnitId = Ads.BANNER_UNIT_ID
+            view.adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    binding.bannerSlot.visibility = View.VISIBLE
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    binding.bannerSlot.visibility = View.GONE
+                }
+            }
+            binding.bannerSlot.addView(view)
+            adView = view
+            view.loadAd(AdRequest.Builder().build())
+        } catch (t: Throwable) {
+            binding.bannerSlot.visibility = View.GONE
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Home: age & level, recommended topics, tutor
+    // ---------------------------------------------------------------------
+
+    private fun setupHome() {
+        binding.screenHome.btnContact.setOnClickListener { showContactDialog() }
+        binding.screenHome.btnStart.setOnClickListener { startCall() }
+        binding.screenHome.btnToggleTopics.setOnClickListener {
+            showAllTopics = !showAllTopics
+            rebuildTopicChips()
+        }
+        buildTutorCards()
+        setupChildNameAndCustomTopic()
+        buildProfileChips()
+        rebuildTopicChips()
+        applyProfileSelection()
+        applyTutorSelection()
+    }
+
+    private data class TutorCardRef(val card: MaterialCardView, val badge: TextView)
+
+    private val tutorCards = mutableMapOf<TutorId, TutorCardRef>()
+
+    /**
+     * v1.1.1: builds one card for each of the 8 tutor/animal friends into the horizontal scroll
+     * row on the home screen (image, name, selected badge, one-line intro).
+     */
+    private fun buildTutorCards() {
+        val row = binding.screenHome.tutorRow
+        row.removeAllViews()
+        tutorCards.clear()
+        val primarySoftText = ContextCompat.getColor(this, R.color.primary_soft_text)
+        val outline = ContextCompat.getColor(this, R.color.outline)
+        val textPrimary = ContextCompat.getColor(this, R.color.text_primary)
+        val textSecondary = ContextCompat.getColor(this, R.color.text_secondary)
+        val surface = ContextCompat.getColor(this, R.color.surface)
+        for (tutor in TutorId.entries) {
+            val card = MaterialCardView(this).apply {
+                radius = dp(18).toFloat()
+                cardElevation = 0f
+                setCardBackgroundColor(surface)
+                strokeColor = outline
+                strokeWidth = dp(1)
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(dp(132), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = dp(8)
+                }
+                setOnClickListener { selectTutor(tutor) }
+            }
+            val content = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+            }
+            val image = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(104))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageResource(tutorImage(tutor))
+                contentDescription = tutorName(tutor)
+            }
+            content.addView(image)
+
+            val nameRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(6)
+                }
+            }
+            val name = TextView(this).apply {
+                text = tutorName(tutor)
+                textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(textPrimary)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val badge = TextView(this).apply {
+                text = getString(R.string.tutor_selected)
+                textSize = 9f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(primarySoftText)
+                setBackgroundResource(R.drawable.bg_pill_soft)
+                setPadding(dp(5), dp(1), dp(5), dp(1))
+                visibility = View.GONE
+            }
+            nameRow.addView(name)
+            nameRow.addView(badge)
+            content.addView(nameRow)
+
+            val intro = TextView(this).apply {
+                text = getString(tutorShortRes(tutor))
+                textSize = 10f
+                setTextColor(textSecondary)
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(1)
+                }
+            }
+            content.addView(intro)
+            card.addView(content)
+            row.addView(card)
+            tutorCards[tutor] = TutorCardRef(card, badge)
+        }
+        // Selected card stroke uses the theme primary.
+        applyTutorSelection()
+        // Keep the chosen card visible when the row is first laid out.
+        binding.screenHome.svTutors.post {
+            tutorCards[selectedTutor]?.let { ref ->
+                binding.screenHome.svTutors.smoothScrollTo(ref.card.left, 0)
+            }
+        }
+    }
+
+    private fun setupChildNameAndCustomTopic() {
+        val home = binding.screenHome
+        updatingChildName = true
+        home.etChildName.setText(appPrefs.childName)
+        updatingChildName = false
+        home.etChildName.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (updatingChildName) return
+                appPrefs.childName = s?.toString().orEmpty()
+            }
+        })
+        updatingCustomTopic = true
+        home.etCustomTopic.setText(appPrefs.customTopic)
+        updatingCustomTopic = false
+        home.etCustomTopic.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (updatingCustomTopic) return
+                val topic = s?.toString()?.trim().orEmpty()
+                appPrefs.customTopic = topic
+                if (topic.isNotBlank()) {
+                    updatingChips = true
+                    home.chipGroupTopics.clearCheck()
+                    updatingChips = false
+                } else {
+                    ensureTopicChecked()
+                }
+            }
+        })
+    }
+
+    private fun chipColors(): Pair<ColorStateList, ColorStateList> {
+        val checked = intArrayOf(android.R.attr.state_checked)
+        val normal = intArrayOf()
+        val bg = ColorStateList(
+            arrayOf(checked, normal),
+            intArrayOf(
+                ContextCompat.getColor(this, R.color.primary),
+                ContextCompat.getColor(this, R.color.surface)
+            )
+        )
+        val text = ColorStateList(
+            arrayOf(checked, normal),
+            intArrayOf(
+                ContextCompat.getColor(this, R.color.on_primary),
+                ContextCompat.getColor(this, R.color.text_primary)
+            )
+        )
+        return bg to text
+    }
+
+    private fun styleChoiceChip(chip: Chip) {
+        val (bg, text) = chipColors()
+        val outline = ContextCompat.getColor(this, R.color.outline)
+        chip.isCheckable = true
+        chip.chipBackgroundColor = bg
+        chip.setTextColor(text)
+        chip.chipStrokeColor = ColorStateList.valueOf(outline)
+        chip.chipStrokeWidth = dp(1).toFloat()
+        chip.chipCornerRadius = dp(16).toFloat()
+        chip.textSize = 12.5f
+        chip.chipStartPadding = dp(5).toFloat()
+        chip.chipEndPadding = dp(5).toFloat()
+        chip.chipMinHeight = dp(30).toFloat()
+        chip.setTextStartPadding(0f)
+        chip.setTextEndPadding(0f)
+    }
+
+    private fun buildProfileChips() {
+        val home = binding.screenHome
+        updatingProfileChips = true
+
+        home.chipGroupAges.removeAllViews()
+        ageChipIds.clear()
+        for (age in AgeGroup.entries) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleChoiceChip(chip)
+            chip.text = ageShortLabel(age)
+            chip.isChecked = age == selectedAgeGroup
+            ageChipIds[chip.id] = age
+            home.chipGroupAges.addView(chip)
+        }
+        home.chipGroupAges.setOnCheckedChangeListener { _, checkedId ->
+            if (updatingProfileChips) return@setOnCheckedChangeListener
+            val age = ageChipIds[checkedId] ?: return@setOnCheckedChangeListener
+            if (age == selectedAgeGroup) return@setOnCheckedChangeListener
+            selectedAgeGroup = age
+            settingsRepo.saveSelectedAgeGroup(age)
+            applyProfileSelection()
+            rebuildTopicChips()
+        }
+
+        home.chipGroupLevels.removeAllViews()
+        levelChipIds.clear()
+        for (level in EnglishLevel.entries) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleChoiceChip(chip)
+            chip.text = levelLabel(level)
+            chip.isChecked = level == selectedLevel
+            levelChipIds[chip.id] = level
+            home.chipGroupLevels.addView(chip)
+        }
+        home.chipGroupLevels.setOnCheckedChangeListener { _, checkedId ->
+            if (updatingProfileChips) return@setOnCheckedChangeListener
+            val level = levelChipIds[checkedId] ?: return@setOnCheckedChangeListener
+            if (level == selectedLevel) return@setOnCheckedChangeListener
+            selectedLevel = level
+            settingsRepo.saveSelectedLevel(level)
+            applyProfileSelection()
+            rebuildTopicChips()
+        }
+        updatingProfileChips = false
+    }
+
+    private fun applyProfileSelection() {
+        updatingProfileChips = true
+        val home = binding.screenHome
+        val ageTarget = ageChipIds.entries.firstOrNull { it.value == selectedAgeGroup }?.key
+        if (ageTarget != null && home.chipGroupAges.checkedChipId != ageTarget) {
+            home.chipGroupAges.check(ageTarget)
+        }
+        val levelTarget = levelChipIds.entries.firstOrNull { it.value == selectedLevel }?.key
+        if (levelTarget != null && home.chipGroupLevels.checkedChipId != levelTarget) {
+            home.chipGroupLevels.check(levelTarget)
+        }
+        updatingProfileChips = false
+        home.tvProfileSummary.text = getString(
+            R.string.home_profile_summary,
+            ageShortLabel(selectedAgeGroup),
+            ageDescLabel(selectedAgeGroup),
+            levelLabel(selectedLevel),
+            levelDescLabel(selectedLevel)
+        )
+    }
+
+    private fun rebuildTopicChips() {
+        val home = binding.screenHome
+        val group = home.chipGroupTopics
+        group.removeAllViews()
+        topicChipIds.clear()
+        val recommended = TopicCatalog.recommended(selectedAgeGroup, selectedLevel)
+        val topics = if (showAllTopics) {
+            TopicCatalog.orderedFor(selectedAgeGroup, selectedLevel).map { it.id }
+        } else {
+            recommended.map { it.id }
+        }
+        // Keep the selection inside the visible list; otherwise pick the first recommended topic.
+        if (topics.none { it == selectedTopic }) {
+            val fallback = recommended.firstOrNull()?.id ?: topics.firstOrNull()
+            if (fallback != null) {
+                selectedTopic = fallback
+                settingsRepo.saveSelectedTopic(fallback)
+            }
+        }
+        updatingChips = true
+        for (topic in topics) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleChoiceChip(chip)
+            chip.text = getString(topicTitleRes(topic))
+            chip.isChecked = topic == selectedTopic
+            topicChipIds[chip.id] = topic
+            group.addView(chip)
+        }
+        updatingChips = false
+        group.setOnCheckedChangeListener { _, checkedId ->
+            if (updatingChips) return@setOnCheckedChangeListener
+            val topic = topicChipIds[checkedId] ?: return@setOnCheckedChangeListener
+            selectedTopic = topic
+            settingsRepo.saveSelectedTopic(topic)
+            // Picking a built-in topic chip clears a custom topic typed on the home screen.
+            if (appPrefs.customTopic.isNotBlank()) {
+                appPrefs.customTopic = ""
+                updatingCustomTopic = true
+                home.etCustomTopic.setText("")
+                updatingCustomTopic = false
+            }
+        }
+        home.tvTopicCount.text = getString(R.string.home_topic_count_recommended, recommended.size)
+        home.btnToggleTopics.text = if (showAllTopics) {
+            getString(R.string.home_topics_show_less, recommended.size)
+        } else {
+            getString(R.string.home_topics_show_all, TopicId.entries.size)
+        }
+        if (appPrefs.customTopic.isBlank()) {
+            ensureTopicChecked()
+        } else {
+            updatingChips = true
+            group.clearCheck()
+            updatingChips = false
+        }
+    }
+
+    private fun ensureTopicChecked() {
+        val group = binding.screenHome.chipGroupTopics
+        if (appPrefs.customTopic.isNotBlank()) return
+        val targetId = topicChipIds.entries.firstOrNull { it.value == selectedTopic }?.key
+        if (targetId != null && group.checkedChipId != targetId) {
+            updatingChips = true
+            group.check(targetId)
+            updatingChips = false
+        }
+    }
+
+    private fun selectTutor(tutor: TutorId) {
+        selectedTutor = tutor
+        settingsRepo.saveSelectedTutor(tutor)
+        applyTutorSelection()
+    }
+
+    private fun applyTutorSelection() {
+        val primary = ContextCompat.getColor(this, R.color.primary)
+        val outline = ContextCompat.getColor(this, R.color.outline)
+        for ((tutor, ref) in tutorCards) {
+            val isSelected = tutor == selectedTutor
+            ref.card.strokeColor = if (isSelected) primary else outline
+            ref.card.strokeWidth = dp(if (isSelected) 2 else 1)
+            ref.badge.visibility = if (isSelected) View.VISIBLE else View.GONE
+        }
+
+        val call = binding.screenCall
+        call.ivTutor.setImageResource(tutorImage(selectedTutor))
+        call.ivTutor.contentDescription = tutorName(selectedTutor)
+    }
+
+    /** Test hook: the home card view for each tutor (8 cards in the horizontal row). */
+    internal fun tutorCardForTest(tutor: TutorId): View? = tutorCards[tutor]?.card
+
+    private fun refreshHome() {
+        val home = binding.screenHome
+        val settings = settingsRepo.load()
+        home.tvEngineStatus.text = if (settings.provider != AiProvider.BUILT_IN && settings.apiKey.isNotBlank()) {
+            getString(R.string.home_engine_ai, settings.provider.displayName, settings.resolvedModel)
+        } else {
+            getString(R.string.home_engine_builtin)
+        }
+        applyProfileSelection()
+        applyTutorSelection()
+        ensureTopicChecked()
+
+        val latest = sessionStore.latest()
+        if (latest == null) {
+            home.cardRecent.visibility = View.GONE
+        } else {
+            home.cardRecent.visibility = View.VISIBLE
+            home.tvRecentMeta.text = sessionMeta(latest)
+            home.btnRecentOpen.setOnClickListener { openReviewDetail(latest) }
+        }
+    }
+
+    private fun sessionMeta(session: SessionRecord): String {
+        val sentences = getString(R.string.review_sentence_count, session.sentences.size)
+        val corrected = getString(R.string.review_corrected_count, session.correctedCount)
+        val extra = mutableListOf<String>()
+        if (session.ageGroup.isNotBlank()) extra += ageShortLabel(AgeGroup.fromKey(session.ageGroup))
+        if (session.level.isNotBlank()) extra += levelLabel(EnglishLevel.fromKey(session.level))
+        return if (extra.isEmpty()) {
+            "$sentences · $corrected"
+        } else {
+            "$sentences · $corrected · ${extra.joinToString(" · ")}"
+        }
+    }
+
+    private fun ageShortLabel(age: AgeGroup): String = getString(
+        when (age) {
+            AgeGroup.AGE_6_7 -> R.string.age_6_7
+            AgeGroup.AGE_8_9 -> R.string.age_8_9
+            AgeGroup.AGE_10_11 -> R.string.age_10_11
+            AgeGroup.AGE_12_13 -> R.string.age_12_13
+        }
+    )
+
+    private fun ageDescLabel(age: AgeGroup): String = getString(
+        when (age) {
+            AgeGroup.AGE_6_7 -> R.string.age_6_7_desc
+            AgeGroup.AGE_8_9 -> R.string.age_8_9_desc
+            AgeGroup.AGE_10_11 -> R.string.age_10_11_desc
+            AgeGroup.AGE_12_13 -> R.string.age_12_13_desc
+        }
+    )
+
+    private fun levelLabel(level: EnglishLevel): String = getString(
+        when (level) {
+            EnglishLevel.STARTER -> R.string.level_starter
+            EnglishLevel.BEGINNER -> R.string.level_beginner
+            EnglishLevel.INTERMEDIATE -> R.string.level_intermediate
+        }
+    )
+
+    private fun levelDescLabel(level: EnglishLevel): String = getString(
+        when (level) {
+            EnglishLevel.STARTER -> R.string.level_starter_desc
+            EnglishLevel.BEGINNER -> R.string.level_beginner_desc
+            EnglishLevel.INTERMEDIATE -> R.string.level_intermediate_desc
+        }
+    )
+
+    private fun topicTitleRes(topic: TopicId): Int = when (topic) {
+        TopicId.SELF_INTRO -> R.string.topic_self_intro
+        TopicId.COLORS_NUMBERS -> R.string.topic_colors_numbers
+        TopicId.ANIMALS -> R.string.topic_animals
+        TopicId.TOYS_PLAY -> R.string.topic_toys_play
+        TopicId.WEATHER_SEASONS -> R.string.topic_weather_seasons
+        TopicId.FEELINGS -> R.string.topic_feelings
+        TopicId.MY_HOME -> R.string.topic_my_home
+        TopicId.FAVORITES -> R.string.topic_favorites
+        TopicId.FAMILY -> R.string.topic_family
+        TopicId.BIRTHDAY_PARTY -> R.string.topic_birthday_party
+        TopicId.SCHOOL -> R.string.topic_school
+        TopicId.FRIENDS -> R.string.topic_friends
+        TopicId.FOOD -> R.string.topic_food
+        TopicId.HOBBIES -> R.string.topic_hobbies
+        TopicId.WEEKEND_PLANS -> R.string.topic_weekend_plans
+        TopicId.TRAVEL -> R.string.topic_travel
+        TopicId.DREAMS -> R.string.topic_dreams
+        TopicId.BOOKS_MOVIES -> R.string.topic_books_movies
+        TopicId.GAMES_CODING -> R.string.topic_games_coding
+        TopicId.ENVIRONMENT -> R.string.topic_environment
+        TopicId.WORLD_CULTURE -> R.string.topic_world_culture
+        TopicId.SPACE_SCIENCE -> R.string.topic_space_science
+        TopicId.MINI_DEBATE -> R.string.topic_mini_debate
+        TopicId.FREE_TALK -> R.string.topic_free_talk
+    }
+
+    private fun tutorImage(tutor: TutorId): Int = when (tutor) {
+        TutorId.EMMA -> R.drawable.tutor_emma
+        TutorId.LEO -> R.drawable.tutor_leo
+        TutorId.MIA -> R.drawable.tutor_mia
+        TutorId.MAX -> R.drawable.tutor_max
+        TutorId.COCO -> R.drawable.tutor_coco
+        TutorId.BORI -> R.drawable.tutor_bori
+        TutorId.RUBY -> R.drawable.tutor_ruby
+        TutorId.MOMO -> R.drawable.tutor_momo
+    }
+
+    private fun tutorNameRes(tutor: TutorId): Int = when (tutor) {
+        TutorId.EMMA -> R.string.tutor_emma_name
+        TutorId.LEO -> R.string.tutor_leo_name
+        TutorId.MIA -> R.string.tutor_mia_name
+        TutorId.MAX -> R.string.tutor_max_name
+        TutorId.COCO -> R.string.tutor_coco_name
+        TutorId.BORI -> R.string.tutor_bori_name
+        TutorId.RUBY -> R.string.tutor_ruby_name
+        TutorId.MOMO -> R.string.tutor_momo_name
+    }
+
+    private fun tutorShortRes(tutor: TutorId): Int = when (tutor) {
+        TutorId.EMMA -> R.string.tutor_emma_short
+        TutorId.LEO -> R.string.tutor_leo_short
+        TutorId.MIA -> R.string.tutor_mia_short
+        TutorId.MAX -> R.string.tutor_max_short
+        TutorId.COCO -> R.string.tutor_coco_short
+        TutorId.BORI -> R.string.tutor_bori_short
+        TutorId.RUBY -> R.string.tutor_ruby_short
+        TutorId.MOMO -> R.string.tutor_momo_short
+    }
+
+    private fun tutorVoiceGender(tutor: TutorId): TutorVoiceGender =
+        if (tutor.isMaleVoice) TutorVoiceGender.MALE else TutorVoiceGender.FEMALE
+
+    private fun tutorName(tutor: TutorId): String = getString(tutorNameRes(tutor))
+
+    // ---------------------------------------------------------------------
+    // Video call
+    // ---------------------------------------------------------------------
+
+    private fun setupCall() {
+        val call = binding.screenCall
+        micController = MicStateController(
+            context = this,
+            btnMic = call.btnMic,
+            micPulse = call.micPulse,
+            micLevelRow = call.micLevelRow,
+            badgeWrap = call.micBadgeWrap,
+            badgeDot = call.micBadgeDot,
+            badgeText = call.tvCallStatus
+        )
+        micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+
+        call.btnEndCall.setOnClickListener { endCall() }
+        call.btnMic.setOnClickListener { onMicClick() }
+        call.btnSend.setOnClickListener { onSendClick() }
+        call.btnClear.setOnClickListener { onClearClick() }
+        call.etInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                refreshSendButton()
+            }
+        })
+        call.etInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEND || actionId == EditorInfo.IME_ACTION_DONE) {
+                onSendClick()
+                true
+            } else {
+                false
+            }
+        }
+        call.btnReplay.setOnClickListener {
+            if (repeatTracker.isActive) {
+                speakRepeatTarget()
+            } else if (lastCorrected.isNotBlank() && !callEnded) {
+                speakTutor(lastCorrected)
+            }
+        }
+        call.btnSkipRepeat.setOnClickListener { onSkipRepeat() }
+        call.btnCloseCorrection.setOnClickListener {
+            repeatTracker.skip()
+            updateRepeatUi()
+            call.cardCorrection.visibility = View.GONE
+        }
+        // v1.1.2: tapping the tutor bubble replays its last spoken line (handy when English text is hidden).
+        call.cardBubble.setOnClickListener {
+            if (isInCall() && !callEnded && lastTutorEnglish.isNotBlank() && repeatTracker.target.isBlank()) {
+                speakTutor(lastTutorEnglish)
+            }
+        }
+    }
+
+    internal val currentMicState: MicState
+        get() = micController.state
+
+    internal val micControllerForTest: MicStateController
+        get() = micController
+
+    internal val isMicPulseAnimating: Boolean
+        get() = micController.isListeningAnimationRunning
+
+    private fun startCall() {
+        if (isInCall() || callSaving) return
+        val topic = selectedTopic
+        val tutor = selectedTutor
+        val childName = appPrefs.childName
+        val customTopic = appPrefs.customTopic
+        val effectiveTopicTitle = if (customTopic.isNotBlank()) customTopic else getString(topicTitleRes(topic))
+        val ctx = CallContext(
+            tutorId = tutor,
+            topicId = topic,
+            topicTitle = effectiveTopicTitle,
+            ageGroup = selectedAgeGroup,
+            level = selectedLevel,
+            customTopic = customTopic,
+            childName = childName
+        )
+        val settings = settingsRepo.load()
+        val builtOrchestrator = ConversationOrchestrator(
+            corrector = CorrectionEngine(),
+            smart = SmartConversationEngine(),
+            ai = AiEngineFactory.create(settings)
+        )
+        orchestrator = builtOrchestrator
+        callContext = ctx
+        callSentences.clear()
+        callHistory.clear()
+        callTurnIndex = 0
+        callStartMillis = System.currentTimeMillis()
+        callSessionId = "session_$callStartMillis"
+        callEnded = false
+        callSaving = false
+        callProcessing = false
+        lastCorrected = ""
+        lastPartialText = ""
+        accumulatedTranscript = ""
+        userStoppedMicForTurn = false
+        repeatTracker.skip()
+        lastTutorKo = ""
+        lastTipKo = ""
+        lastTutorEnglish = ""
+        lastTutorLineForceEnglish = false
+
+        val call = binding.screenCall
+        call.cardCorrection.visibility = View.GONE
+        call.cardLiveCaption.visibility = View.GONE
+        call.etInput.setText("")
+        updateRepeatUi()
+        refreshSendButton()
+        call.tvCallTopic.text = effectiveTopicTitle
+        call.tvTutorBadge.text = getString(
+            R.string.call_tutor_meta,
+            tutorName(tutor),
+            ageShortLabel(selectedAgeGroup),
+            levelLabel(selectedLevel)
+        )
+        call.ivTutor.setImageResource(tutorImage(tutor))
+        call.btnEndCall.isEnabled = true
+        micController.render(MicState.IDLE, tutorName = tutorName(tutor))
+        applyTutorSelection()
+
+        val opening = builtOrchestrator.opening(ctx)
+        renderTutorLine(opening.en, opening.ko)
+        showScreen(Screen.CALL)
+        refreshSendButton()
+        callAnimator.startBreathing()
+        speakTutor(opening.en)
+    }
+
+    /**
+     * v1.1.2: [forceEnglish] marks correction guidance (the "Almost! Try saying …" line and repeat
+     * feedback) which must always be shown in English even when the English-text setting is OFF.
+     */
+    private fun renderTutorLine(english: String, korean: String, forceEnglish: Boolean = false) {
+        val call = binding.screenCall
+        lastTutorEnglish = english
+        lastTutorLineForceEnglish = forceEnglish
+        applyTutorLineText()
+        lastTutorKo = korean
+        // v1.1.1: Korean translations stay hidden during calls unless the parent turned them on.
+        if (korean.isBlank() || !appPrefs.showKoreanTranslation) {
+            call.tvTutorLineKo.visibility = View.GONE
+        } else {
+            call.tvTutorLineKo.visibility = View.VISIBLE
+            call.tvTutorLineKo.text = korean
+        }
+        call.cardBubble.alpha = 0f
+        call.cardBubble.animate().alpha(1f).setDuration(220L).start()
+    }
+
+    /**
+     * v1.1.2: shows the tutor's English line when showEnglishText is ON (default) or when the line
+     * is correction guidance; otherwise replaces it with the "listen with your ears" hint so the
+     * bubble keeps its layout without exposing the English text.
+     */
+    private fun applyTutorLineText() {
+        val call = binding.screenCall
+        if (lastTutorEnglish.isBlank()) {
+            call.tvTutorLine.text = ""
+            call.tvTutorLine.visibility = View.GONE
+            return
+        }
+        call.tvTutorLine.visibility = View.VISIBLE
+        val showEnglish = appPrefs.showEnglishText || lastTutorLineForceEnglish
+        if (showEnglish) {
+            call.tvTutorLine.text = lastTutorEnglish
+            call.tvTutorLine.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+        } else {
+            call.tvTutorLine.text = getString(R.string.call_listen_only_hint)
+            call.tvTutorLine.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        }
+    }
+
+    /** Applies the Korean-translation and English-text toggles to what is currently shown on the call screen. */
+    private fun applyTranslationVisibility() {
+        val call = binding.screenCall
+        applyTutorLineText()
+        val show = appPrefs.showKoreanTranslation
+        call.tvTutorLineKo.visibility = if (show && lastTutorKo.isNotBlank()) View.VISIBLE else View.GONE
+        if (show) {
+            call.tvTutorLineKo.text = lastTutorKo
+            if (lastTipKo.isNotBlank()) {
+                call.tvTip.text = lastTipKo
+                call.tvTip.visibility = View.VISIBLE
+            } else {
+                call.tvTip.visibility = View.GONE
+            }
+        } else {
+            call.tvTip.visibility = View.GONE
+        }
+    }
+
+    private fun speakTutor(text: String, slowdown: Float = 1f) {
+        if (text.isBlank()) return
+        val tutor = selectedTutor
+        if (micController.state != MicState.LISTENING) {
+            micController.render(MicState.SPEAKING, tutorName = tutorName(tutor))
+        }
+        callAnimator.setSpeaking(true)
+        speech.speak(
+            text = text,
+            gender = tutorVoiceGender(tutor),
+            preferredPitch = tutor.pitch,
+            preferredRate = effectiveRateFor(tutor, slowdown),
+            onStart = {
+                if (!callEnded) {
+                    callAnimator.setSpeaking(true)
+                    if (micController.state != MicState.LISTENING) {
+                        micController.render(MicState.SPEAKING, tutorName = tutorName(tutor))
+                    }
+                }
+            },
+            onDone = {
+                if (!callEnded) {
+                    callAnimator.setSpeaking(false)
+                    if (micController.state == MicState.SPEAKING) {
+                        micController.render(MicState.IDLE, tutorName = tutorName(tutor))
+                    }
+                    autoStartMicIfEnabled()
+                }
+            },
+            onUnavailable = {
+                if (!callEnded) {
+                    callAnimator.setSpeaking(false)
+                    if (micController.state != MicState.LISTENING) {
+                        micController.render(
+                            MicState.IDLE,
+                            statusOverride = getString(R.string.call_tts_unavailable),
+                            tutorName = tutorName(tutor)
+                        )
+                    }
+                    autoStartMicIfEnabled()
+                }
+            }
+        )
+    }
+
+    /**
+     * v1.1.1: with autoMicOnStart ON (default) the mic comes back on after the tutor finishes
+     * speaking so the child never has to tap the mic every turn. Sending still requires Send.
+     */
+    private fun autoStartMicIfEnabled() {
+        if (!appPrefs.autoMicOnStart) return
+        if (!isInCall() || callEnded || callSaving || isFinishing || isDestroyed) return
+        if (userStoppedMicForTurn) return
+        if (callProcessing) return
+        if (micController.state == MicState.LISTENING || micController.state == MicState.THINKING) return
+        autoMicStartAttempts++
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startListening()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    /** Test hook: runs the same auto-start check the tutor's TTS completion triggers. */
+    internal fun onTutorSpeechFinishedForTest() {
+        autoStartMicIfEnabled()
+    }
+
+    private fun onMicClick() {
+        if (!isInCall()) return
+        if (micController.state == MicState.LISTENING) {
+            // Manual pause: stop the recognizer but keep what was said in the buffer so the child can
+            // continue talking or press Send. Never auto-send.
+            userStoppedMicForTurn = true
+            val recorder = audioRecorder
+            if (appPrefs.useApiStt && recorder != null && recorder.isRecording) {
+                // API STT mode: stop the clip, transcribe it into the send buffer (no auto-send).
+                val audio = recorder.stop()
+                transcribeRecordingToBuffer(audio)
+                return
+            }
+            speech.stopListening()
+            foldPartialIntoAccumulated()
+            if (accumulatedTranscript.isNotBlank()) {
+                showBufferedCaption()
+                renderIdleWithBuffer()
+            } else {
+                hideLiveCaption()
+                micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+                binding.screenCall.btnMic.text = getString(R.string.call_mic)
+            }
+            refreshSendButton()
+            return
+        }
+        if (callProcessing || micController.state == MicState.THINKING) return
+        userStoppedMicForTurn = false
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startListening()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun startListening() {
+        if (!isInCall() || callProcessing) return
+        speech.stopSpeaking()
+        callAnimator.setSpeaking(false)
+        lastPartialText = ""
+        // v1.1.2: API high-precision STT when enabled and an OpenAI/Gemini key is connected;
+        // otherwise (or if recording cannot start) use the device SpeechRecognizer.
+        if (appPrefs.useApiStt && ApiTranscriber.create(settingsRepo.load()) != null) {
+            if (startApiRecording()) return
+        }
+        startDeviceListening()
+    }
+
+    /** Records a clip for OpenAI Whisper / Gemini transcription, keeping the mic UI alive. */
+    private fun startApiRecording(): Boolean {
+        val recorder = audioRecorder ?: AudioClipRecorder(applicationContext).also { audioRecorder = it }
+        micController.render(MicState.LISTENING, tutorName = tutorName(selectedTutor))
+        val call = binding.screenCall
+        call.cardLiveCaption.visibility = View.VISIBLE
+        call.tvLiveCaptionLabel.text = getString(R.string.call_live_caption_label)
+        call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        call.tvLiveCaption.text = getString(R.string.call_stt_recording_hint)
+        refreshSendButton()
+        val started = recorder.start(
+            onAmplitude = { rmsDb ->
+                if (!callEnded && micController.state == MicState.LISTENING) micController.onRmsChanged(rmsDb)
+            },
+            onMaxDuration = {
+                // 20 s recording guard: stop, transcribe into the buffer and let the child continue.
+                if (!callEnded && recorder.isRecording) {
+                    val audio = recorder.stop()
+                    transcribeRecordingToBuffer(audio)
+                }
+            }
+        )
+        if (!started) {
+            hideLiveCaption()
+            micController.render(
+                MicState.IDLE,
+                statusOverride = getString(R.string.call_listen_error),
+                tutorName = tutorName(selectedTutor)
+            )
+            binding.screenCall.btnMic.text = getString(R.string.call_mic)
+            return false
+        }
+        return true
+    }
+
+    private fun startDeviceListening() {
+        micController.render(MicState.LISTENING, tutorName = tutorName(selectedTutor))
+        showLiveCaptionListening()
+        refreshSendButton()
+        speech.listen(
+            // v1.1.2: during Repeat After Me practice, pass the corrected sentence as a hint so the
+            // recognizer picks the candidate closest to it instead of a random misheard word.
+            targetHint = repeatTracker.target.takeIf { it.isNotBlank() },
+            onResult = { text -> if (!callEnded) onFinalSpeechResult(text) },
+            onError = { if (!callEnded) onSpeechError() },
+            onReadyForSpeech = {
+                if (!callEnded && micController.state == MicState.LISTENING) {
+                    micController.render(MicState.LISTENING, tutorName = tutorName(selectedTutor))
+                }
+            },
+            onBeginningOfSpeech = {
+                if (!callEnded && micController.state == MicState.LISTENING) {
+                    micController.render(MicState.LISTENING, tutorName = tutorName(selectedTutor))
+                }
+            },
+            onRmsChanged = { rms ->
+                if (!callEnded && micController.state == MicState.LISTENING) {
+                    micController.onRmsChanged(rms)
+                }
+            },
+            onEndOfSpeech = {
+                // Keep listening until the final result (or pause) arrives; a short pause while the
+                // child is thinking must not look like the tutor is already answering.
+            },
+            onPartialResult = { partial ->
+                if (!callEnded) handlePartialTranscript(partial)
+            }
+        )
+    }
+
+    /**
+     * v1.1.2: sends the recorded clip to the configured AI provider (OpenAI Whisper or Gemini),
+     * then sends the transcribed English text straight into the conversation.
+     */
+    private fun transcribeRecordingAndSend(audio: ByteArray?, typed: String) {
+        val transcriber = ApiTranscriber.create(settingsRepo.load())
+        if (audio == null || audio.isEmpty() || transcriber == null) {
+            if (typed.isNotBlank()) submitUtterance(typed) else onApiTranscriptionFailed()
+            return
+        }
+        if (callEnded || callProcessing) return
+        callProcessing = true
+        micController.render(
+            MicState.THINKING,
+            statusOverride = getString(R.string.call_stt_recognizing),
+            tutorName = tutorName(selectedTutor)
+        )
+        refreshSendButton()
+        lifecycleScope.launch {
+            val text = try {
+                transcriber.transcribe(audio)
+            } catch (e: CancellationException) {
+                callProcessing = false
+                throw e
+            } catch (e: Exception) {
+                null
+            }?.trim().orEmpty()
+            if (callEnded) {
+                callProcessing = false
+                refreshSendButton()
+                return@launch
+            }
+            val message = when {
+                text.isNotBlank() && typed.isNotBlank() -> "$text $typed"
+                text.isNotBlank() -> text
+                else -> typed
+            }
+            callProcessing = false
+            if (message.isBlank()) {
+                onApiTranscriptionFailed()
+            } else {
+                submitUtterance(message)
+            }
+        }
+    }
+
+    /** Mic-tap pause in API STT mode: transcribe the clip into the send buffer without sending. */
+    private fun transcribeRecordingToBuffer(audio: ByteArray?) {
+        val transcriber = ApiTranscriber.create(settingsRepo.load())
+        if (audio == null || audio.isEmpty() || transcriber == null) {
+            onApiTranscriptionFailed()
+            return
+        }
+        if (callEnded || callProcessing) return
+        callProcessing = true
+        micController.render(
+            MicState.THINKING,
+            statusOverride = getString(R.string.call_stt_recognizing),
+            tutorName = tutorName(selectedTutor)
+        )
+        refreshSendButton()
+        lifecycleScope.launch {
+            val text = try {
+                transcriber.transcribe(audio)
+            } catch (e: CancellationException) {
+                callProcessing = false
+                throw e
+            } catch (e: Exception) {
+                null
+            }?.trim().orEmpty()
+            callProcessing = false
+            if (callEnded) {
+                refreshSendButton()
+                return@launch
+            }
+            if (text.isBlank()) {
+                onApiTranscriptionFailed()
+            } else {
+                appendAccumulated(text)
+                showBufferedCaption()
+                renderIdleWithBuffer()
+                refreshSendButton()
+            }
+        }
+    }
+
+    /** API transcription returned nothing: tell the child briefly and let the mic start again. */
+    private fun onApiTranscriptionFailed() {
+        callProcessing = false
+        micController.render(
+            MicState.IDLE,
+            statusOverride = getString(R.string.call_stt_failed),
+            tutorName = tutorName(selectedTutor)
+        )
+        binding.screenCall.btnMic.text = getString(R.string.call_mic)
+        showMessage(getString(R.string.call_stt_failed))
+        refreshSendButton()
+    }
+
+    private fun showLiveCaptionListening() {
+        val call = binding.screenCall
+        call.cardLiveCaption.visibility = View.VISIBLE
+        call.tvLiveCaptionLabel.text = getString(R.string.call_live_caption_label)
+        val buffered = joinedSpeechBuffer()
+        if (buffered.isNotBlank()) {
+            call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            call.tvLiveCaption.text = buffered
+        } else {
+            call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            call.tvLiveCaption.text = getString(R.string.call_live_caption_hint)
+        }
+    }
+
+    private fun hideLiveCaption() {
+        binding.screenCall.cardLiveCaption.visibility = View.GONE
+    }
+
+    /** Accumulated confirmed chunks plus the current partial, joined with single spaces. */
+    private fun joinedSpeechBuffer(): String =
+        listOf(accumulatedTranscript.trim(), lastPartialText.trim())
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+
+    private fun foldPartialIntoAccumulated() {
+        val partial = lastPartialText.trim()
+        if (partial.isNotEmpty()) {
+            appendAccumulated(partial)
+        }
+        lastPartialText = ""
+    }
+
+    private fun appendAccumulated(text: String) {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        accumulatedTranscript = if (accumulatedTranscript.isBlank()) {
+            trimmed
+        } else {
+            accumulatedTranscript.trim() + " " + trimmed
+        }
+    }
+
+    /** Shows the whole buffered sentence in the caption card while waiting for Send. */
+    private fun showBufferedCaption() {
+        val call = binding.screenCall
+        val buffered = joinedSpeechBuffer()
+        if (buffered.isBlank()) {
+            hideLiveCaption()
+            return
+        }
+        call.cardLiveCaption.visibility = View.VISIBLE
+        call.tvLiveCaptionLabel.text = getString(R.string.call_live_caption_final_label)
+        call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+        call.tvLiveCaption.text = buffered
+    }
+
+    /**
+     * Live partial recognition result: shows accumulated text + the current partial immediately in
+     * the "what I'm saying" caption card. A blank partial is ignored so the text never flickers.
+     */
+    internal fun handlePartialTranscript(text: String) {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        lastPartialText = trimmed
+        val call = binding.screenCall
+        call.cardLiveCaption.visibility = View.VISIBLE
+        call.tvLiveCaptionLabel.text = getString(R.string.call_live_caption_label)
+        call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+        call.tvLiveCaption.text = joinedSpeechBuffer()
+        refreshSendButton()
+    }
+
+    /**
+     * Final recognized chunk: appended to the send buffer (never auto-sent). The child decides when
+     * to press Send, and can keep talking to append more.
+     */
+    internal fun handleFinalTranscript(text: String) {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        appendAccumulated(trimmed)
+        lastPartialText = ""
+        val call = binding.screenCall
+        call.cardLiveCaption.visibility = View.VISIBLE
+        call.tvLiveCaptionLabel.text = getString(R.string.call_live_caption_final_label)
+        call.tvLiveCaption.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+        call.tvLiveCaption.text = accumulatedTranscript
+        refreshSendButton()
+    }
+
+    private fun onFinalSpeechResult(text: String) {
+        handleFinalTranscript(text)
+        if (accumulatedTranscript.isNotBlank()) {
+            renderIdleWithBuffer()
+        } else {
+            micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+        }
+        refreshSendButton()
+    }
+
+    private fun onSpeechError() {
+        // Recognition pause / silence timeout: never auto-send. Keep what was said in the buffer and
+        // wait for the child to continue or press Send.
+        foldPartialIntoAccumulated()
+        if (accumulatedTranscript.isNotBlank()) {
+            showBufferedCaption()
+            renderIdleWithBuffer()
+        } else {
+            hideLiveCaption()
+            micController.render(
+                MicState.IDLE,
+                statusOverride = getString(R.string.call_listen_error),
+                tutorName = tutorName(selectedTutor)
+            )
+            binding.screenCall.btnMic.text = getString(R.string.call_mic)
+        }
+        refreshSendButton()
+    }
+
+    /** IDLE mic state that keeps the buffered sentence and offers "Keep talking" on the mic button. */
+    private fun renderIdleWithBuffer() {
+        val hasBuffer = accumulatedTranscript.isNotBlank()
+        micController.render(
+            MicState.IDLE,
+            statusOverride = if (hasBuffer) getString(R.string.call_speech_buffered_hint) else null,
+            tutorName = tutorName(selectedTutor)
+        )
+        binding.screenCall.btnMic.text = getString(
+            if (hasBuffer) R.string.call_continue_speaking else R.string.call_mic
+        )
+    }
+
+    /** Test hook: drives the mic state UI exactly as the recognizer callbacks do. */
+    internal fun applyMicStateForTest(state: MicState, statusOverride: String? = null) {
+        micController.render(state, statusOverride, tutorName = tutorName(selectedTutor))
+    }
+
+    internal val accumulatedTranscriptForTest: String
+        get() = accumulatedTranscript
+
+    internal val callTurnIndexForTest: Int
+        get() = callTurnIndex
+
+    internal fun onFinalSpeechResultForTest(text: String) {
+        onFinalSpeechResult(text)
+    }
+
+    internal val lastTutorEnglishForTest: String
+        get() = lastTutorEnglish
+
+    internal val lastTutorLineForceEnglishForTest: Boolean
+        get() = lastTutorLineForceEnglish
+
+    internal fun onSpeechErrorForTest() {
+        onSpeechError()
+    }
+
+    /** Send is enabled only when there is buffered speech or typed text, and no turn is in flight. */
+    private fun refreshSendButton() {
+        val call = binding.screenCall
+        val hasText = joinedSpeechBuffer().isNotBlank() || call.etInput.text?.toString()?.isNotBlank() == true
+        val canSend = hasText && isInCall() && !callProcessing && micController.state != MicState.THINKING
+        call.btnSend.isEnabled = canSend
+        call.btnSend.alpha = if (canSend) 1f else 0.45f
+        val canClear = hasText && isInCall() && !callProcessing
+        call.btnClear.isEnabled = canClear
+        call.btnClear.alpha = if (canClear) 1f else 0.45f
+    }
+
+    /**
+     * The ONLY place a child's utterance is sent. Stops the recognizer if it is still on, combines
+     * buffered speech (accumulated + partial) with any typed text, clears the buffers and sends once.
+     */
+    private fun onSendClick() {
+        if (!isInCall() || callEnded || callProcessing) return
+        if (micController.state == MicState.THINKING) return
+        userStoppedMicForTurn = false
+        // v1.1.2: in API STT mode Send stops the recording, transcribes it and sends right away.
+        val recorder = audioRecorder
+        if (appPrefs.useApiStt && recorder != null && recorder.isRecording) {
+            val typed = binding.screenCall.etInput.text?.toString()?.trim().orEmpty()
+            val audio = recorder.stop()
+            accumulatedTranscript = ""
+            lastPartialText = ""
+            binding.screenCall.etInput.setText("")
+            hideLiveCaption()
+            transcribeRecordingAndSend(audio, typed)
+            return
+        }
+        if (micController.state == MicState.LISTENING) {
+            speech.stopListening()
+        }
+        // Always include the in-progress partial chunk with the confirmed ones.
+        foldPartialIntoAccumulated()
+        val spoken = joinedSpeechBuffer()
+        val typed = binding.screenCall.etInput.text?.toString()?.trim().orEmpty()
+        val message = when {
+            spoken.isNotBlank() && typed.isNotBlank() -> "$spoken $typed"
+            spoken.isNotBlank() -> spoken
+            else -> typed
+        }
+        if (message.isBlank()) {
+            refreshSendButton()
+            return
+        }
+        accumulatedTranscript = ""
+        lastPartialText = ""
+        binding.screenCall.etInput.setText("")
+        hideLiveCaption()
+        submitUtterance(message)
+    }
+
+    private fun onClearClick() {
+        if (!isInCall() || callProcessing) return
+        // API STT mode: cancel the recording and delete its temporary clip.
+        if (audioRecorder?.isRecording == true) {
+            audioRecorder?.cancel()
+        }
+        if (micController.state == MicState.LISTENING) {
+            userStoppedMicForTurn = true
+            speech.stopListening()
+            renderIdleWithBuffer()
+        }
+        accumulatedTranscript = ""
+        lastPartialText = ""
+        binding.screenCall.etInput.setText("")
+        hideLiveCaption()
+        refreshSendButton()
+    }
+
+    private fun submitUtterance(text: String) {
+        val ctx = callContext ?: return
+        val active = orchestrator ?: return
+        if (callEnded || callProcessing) return
+        callProcessing = true
+        micController.render(MicState.THINKING, tutorName = tutorName(selectedTutor))
+        refreshSendButton()
+        // v1.1.1: while "Repeat After Me" practice is active, the child's Send is scored against
+        // the corrected sentence instead of going to the conversation engine.
+        if (repeatTracker.isActive) {
+            handleRepeatAttempt(text)
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val outcome: TurnOutcome = active.respond(text, ctx, callHistory.toList(), callTurnIndex)
+                if (callEnded) return@launch
+                callHistory += ChatTurn(ChatTurn.CHILD, text)
+                callHistory += ChatTurn(ChatTurn.TUTOR, outcome.tutorReply)
+                callSentences += ReviewSentence(
+                    original = outcome.original,
+                    corrected = outcome.corrected,
+                    meaningKo = outcome.meaningKo,
+                    tipKo = outcome.tipKo,
+                    changed = outcome.needsCorrection,
+                    tutorLine = outcome.tutorReply,
+                    tutorLineKo = outcome.tutorReplyKo,
+                    atMillis = System.currentTimeMillis()
+                )
+                callTurnIndex++
+                hideLiveCaption()
+                if (outcome.needsCorrection && outcome.corrected.isNotBlank()) {
+                    showCorrectionCard(outcome)
+                    startRepeatPractice(outcome)
+                } else {
+                    repeatTracker.skip()
+                    updateRepeatUi()
+                    binding.screenCall.cardCorrection.visibility = View.GONE
+                    renderTutorLine(outcome.tutorReply, outcome.tutorReplyKo)
+                    if (outcome.fallbackNotice) showMessage(getString(R.string.call_ai_fallback))
+                    speakTutor(outcome.tutorReply)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!callEnded) {
+                    hideLiveCaption()
+                    micController.render(
+                        MicState.IDLE,
+                        statusOverride = getString(R.string.call_listen_error),
+                        tutorName = tutorName(selectedTutor)
+                    )
+                }
+            } finally {
+                callProcessing = false
+                refreshSendButton()
+            }
+        }
+    }
+
+    /** Starts "Repeat After Me" (twice) after a correction and speaks the guide line. */
+    private fun startRepeatPractice(outcome: TurnOutcome) {
+        val natural = outcome.corrected
+        val guide = repeatTracker.start(natural)
+        lastCorrected = natural
+        updateRepeatUi()
+        val fullLine = listOf(outcome.tutorReply.trim(), guide)
+            .filter { it.isNotBlank() }
+            .joinToString("\n")
+        // Correction guidance always stays in English, even when showEnglishText is OFF.
+        renderTutorLine(fullLine, outcome.tutorReplyKo, forceEnglish = true)
+        if (outcome.fallbackNotice) showMessage(getString(R.string.call_ai_fallback))
+        scrollCallToBottom()
+        speakTutor(fullLine)
+    }
+
+    /** One scored repeat attempt; runs synchronously because it is local text matching. */
+    private fun handleRepeatAttempt(text: String) {
+        try {
+            val result = repeatTracker.submit(text)
+            val message = result.message
+            updateRepeatUi()
+            if (message != null) {
+                callHistory += ChatTurn(ChatTurn.CHILD, text)
+                callHistory += ChatTurn(ChatTurn.TUTOR, message)
+                // Repeat feedback quotes the corrected sentence, so it always shows in English.
+                renderTutorLine(message, "", forceEnglish = true)
+                speakTutor(message)
+            }
+        } finally {
+            callProcessing = false
+            refreshSendButton()
+        }
+    }
+
+    private fun updateRepeatUi() {
+        val call = binding.screenCall
+        if (repeatTracker.isActive) {
+            call.tvRepeatBadge.visibility = View.VISIBLE
+            call.tvRepeatBadge.text = getString(
+                R.string.call_repeat_badge,
+                repeatTracker.successes,
+                repeatTracker.total
+            )
+            call.btnSkipRepeat.visibility = View.VISIBLE
+        } else {
+            call.tvRepeatBadge.visibility = View.GONE
+            call.btnSkipRepeat.visibility = View.GONE
+        }
+    }
+
+    private fun speakRepeatTarget() {
+        val target = repeatTracker.target
+        if (target.isNotBlank() && !callEnded) {
+            speakTutor(target, slowdown = 0.90f)
+        }
+    }
+
+    private fun onSkipRepeat() {
+        repeatTracker.skip()
+        updateRepeatUi()
+        binding.screenCall.cardCorrection.visibility = View.GONE
+        binding.screenCall.tvTip.visibility = View.GONE
+    }
+
+    internal val repeatTrackerForTest: RepeatPracticeTracker
+        get() = repeatTracker
+
+    private fun showCorrectionCard(outcome: TurnOutcome) {
+        val call = binding.screenCall
+        lastCorrected = outcome.corrected
+        call.tvOriginal.text = outcome.original
+        call.tvCorrected.text = outcome.corrected
+        val tip = outcome.tipKo.ifBlank { outcome.tipEn }
+        lastTipKo = tip
+        if (tip.isBlank() || !appPrefs.showKoreanTranslation) {
+            call.tvTip.visibility = View.GONE
+        } else {
+            call.tvTip.visibility = View.VISIBLE
+            call.tvTip.text = tip
+        }
+        call.cardCorrection.visibility = View.VISIBLE
+        call.cardCorrection.alpha = 0f
+        call.cardCorrection.animate().alpha(1f).setDuration(200L).start()
+        scrollCallToBottom()
+    }
+
+    /** Brings the call screen to the bottom so the correction / repeat card is in view. */
+    private fun scrollCallToBottom() {
+        val scroll = binding.screenCall.callScroll
+        val scrollToBottom = {
+            val content = scroll.getChildAt(0)
+            if (content != null) {
+                scroll.scrollTo(0, (content.bottom - scroll.height).coerceAtLeast(0))
+            }
+        }
+        scroll.post { scrollToBottom() }
+        // The bubble text grew after the card appeared; scroll again once that layout settles.
+        scroll.postDelayed({ scrollToBottom() }, 160L)
+    }
+
+    private fun endCall() {
+        if (!isInCall() || callEnded || callSaving) return
+        callEnded = true
+        callSaving = true
+        speech.stopSpeaking()
+        speech.stopListening()
+        callAnimator.setSpeaking(false)
+        audioRecorder?.cancel()
+        hideLiveCaption()
+        lastPartialText = ""
+        accumulatedTranscript = ""
+        repeatTracker.skip()
+        updateRepeatUi()
+        micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+        binding.screenCall.btnEndCall.isEnabled = false
+
+        val ctx = callContext
+        val active = orchestrator
+        val sentences = callSentences.toList()
+        val base = SessionRecord(
+            id = callSessionId,
+            tutorId = selectedTutor.key,
+            topicId = selectedTopic.key,
+            startedAt = callStartMillis,
+            endedAt = System.currentTimeMillis(),
+            sentences = sentences,
+            overview = "",
+            engine = active?.activeEngineName() ?: AiProvider.BUILT_IN.key,
+            ageGroup = ctx?.ageGroup?.key ?: selectedAgeGroup.key,
+            level = ctx?.level?.key ?: selectedLevel.key
+        )
+
+        if (sentences.isEmpty() || active == null) {
+            callSaving = false
+            callContext = null
+            orchestrator = null
+            updateNavHighlight(Screen.HOME)
+            showScreen(Screen.HOME)
+            refreshHome()
+            return
+        }
+
+        lifecycleScope.launch {
+            try {
+                val summary = active.summarize(sentences, ctx)
+                val overview = summary.overview ?: ReviewSummaryBuilder.buildOverview(
+                    summary.sentences,
+                    getString(R.string.review_overview_format),
+                    getString(R.string.review_overview_none)
+                )
+                val finished = base.copy(
+                    sentences = summary.sentences,
+                    overview = overview,
+                    engine = summary.engine
+                )
+                withContext(Dispatchers.IO) { sessionStore.save(finished) }
+                callSaving = false
+                callContext = null
+                orchestrator = null
+                if (isFinishing || isDestroyed) return@launch
+                binding.screenCall.btnEndCall.isEnabled = true
+                showMessage(getString(R.string.call_saved))
+                openReviewDetail(finished)
+                refreshHome()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                callSaving = false
+                binding.screenCall.btnEndCall.isEnabled = true
+                if (!isFinishing && !isDestroyed) showMessage(getString(R.string.call_listen_error))
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Review notes
+    // ---------------------------------------------------------------------
+
+    private fun setupReview() {
+        binding.screenReviewList.btnContactReview.setOnClickListener { showContactDialog() }
+        sessionAdapter = SessionListAdapter(
+            labelProvider = { session ->
+                val tutor = tutorName(TutorId.fromKey(session.tutorId))
+                val topic = getString(topicTitleRes(TopicId.fromKey(session.topicId)))
+                "$topic · $tutor"
+            },
+            metaProvider = { session -> sessionMeta(session) },
+            onOpen = { session -> openReviewDetail(session) },
+            onDelete = { session -> deleteSession(session) }
+        )
+        binding.screenReviewList.rvSessions.layoutManager = LinearLayoutManager(this)
+        binding.screenReviewList.rvSessions.adapter = sessionAdapter
+
+        binding.screenReviewDetail.btnBackReview.setOnClickListener {
+            showScreen(Screen.REVIEW_LIST)
+            loadSessions()
+        }
+        sentenceAdapter = SentenceAdapter { sentence ->
+            val tutor = TutorId.fromKey(currentDetail?.tutorId)
+            speech.speak(
+                text = sentence.corrected,
+                gender = tutorVoiceGender(tutor),
+                preferredPitch = tutor.pitch,
+                preferredRate = effectiveRateFor(tutor)
+            )
+        }
+        binding.screenReviewDetail.rvSentences.layoutManager = LinearLayoutManager(this)
+        binding.screenReviewDetail.rvSentences.adapter = sentenceAdapter
+    }
+
+    private fun loadSessions() {
+        val sessions = sessionStore.loadAll()
+        sessionAdapter.submit(sessions)
+        binding.screenReviewList.tvReviewEmpty.visibility = if (sessions.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun deleteSession(session: SessionRecord) {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { sessionStore.delete(session.id) }
+                loadSessions()
+                showMessage(getString(R.string.review_delete_done))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                showMessage(getString(R.string.review_delete_done))
+            }
+        }
+    }
+
+    private fun openReviewDetail(session: SessionRecord) {
+        currentDetail = session
+        val detail = binding.screenReviewDetail
+        detail.tvDetailTitle.text = getString(R.string.review_detail_title)
+        val tutor = tutorName(TutorId.fromKey(session.tutorId))
+        val topic = getString(topicTitleRes(TopicId.fromKey(session.topicId)))
+        detail.tvDetailMeta.text = "$topic · $tutor · ${sessionMeta(session)}"
+        detail.tvOverviewBadge.text = if (session.engine != AiProvider.BUILT_IN.key) {
+            getString(R.string.review_ai_badge)
+        } else {
+            getString(R.string.review_title)
+        }
+        detail.tvOverview.text = session.overview.ifBlank { sessionMeta(session) }
+        sentenceAdapter.submit(session.sentences)
+        showScreen(Screen.REVIEW_DETAIL)
+    }
+
+    // ---------------------------------------------------------------------
+    // Settings (class reminder, AI provider, key, connection test, app info)
+    // ---------------------------------------------------------------------
+
+    private fun setupSettings() {
+        val s = binding.screenSettings
+        s.btnContactSettings.setOnClickListener { showContactDialog() }
+        s.rgProvider.setOnCheckedChangeListener { _: RadioGroup, _: Int ->
+            if (updatingSettings) return@setOnCheckedChangeListener
+            showProviderFields(selectedProvider())
+        }
+        s.btnTestConnection.setOnClickListener { testConnection() }
+        s.btnSaveSettings.setOnClickListener { saveSettings() }
+        s.btnDeleteKey.setOnClickListener { deleteSavedKey() }
+        s.btnGeminiKeyGuide.setOnClickListener { showApiKeyGuideDialog(AiProvider.GEMINI) }
+        s.btnOpenAiKeyGuide.setOnClickListener { showApiKeyGuideDialog(AiProvider.OPENAI) }
+        s.btnEmailOpen.setOnClickListener { openEmail() }
+        s.btnEmailCopy.setOnClickListener { copyEmail() }
+        setupModelPicker()
+        s.switchKoreanTranslation.setOnCheckedChangeListener { _, checked ->
+            if (updatingSettings) return@setOnCheckedChangeListener
+            appPrefs.showKoreanTranslation = checked
+            applyTranslationVisibility()
+        }
+        s.switchEnglishText.setOnCheckedChangeListener { _, checked ->
+            if (updatingSettings) return@setOnCheckedChangeListener
+            appPrefs.showEnglishText = checked
+            applyTranslationVisibility()
+        }
+        s.switchAutoMic.setOnCheckedChangeListener { _, checked ->
+            if (updatingSettings) return@setOnCheckedChangeListener
+            appPrefs.autoMicOnStart = checked
+        }
+        s.switchApiStt.setOnCheckedChangeListener { _, checked ->
+            if (updatingSettings) return@setOnCheckedChangeListener
+            appPrefs.useApiStt = checked
+        }
+        buildSpeedChips()
+        s.btnSpeechSpeedPreview.setOnClickListener { previewSpeechSpeed() }
+
+        buildReminderDayChips()
+        s.switchReminder.setOnCheckedChangeListener { _, checked ->
+            if (updatingReminderSwitch) return@setOnCheckedChangeListener
+            if (checked && !hasNotificationPermission()) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                updateReminderEnabled(checked)
+            }
+        }
+        s.btnReminderTime.setOnClickListener { showReminderTimePicker() }
+    }
+
+    private fun buildReminderDayChips() {
+        val group = binding.screenSettings.chipGroupReminderDays
+        group.removeAllViews()
+        dayChipIds.clear()
+        updatingReminderChips = true
+        for (isoDay in 1..7) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleChoiceChip(chip)
+            chip.text = dayShortLabel(isoDay)
+            chip.isChecked = reminderSettings.isDaySelected(isoDay)
+            chip.chipMinHeight = dp(30).toFloat()
+            chip.textSize = 12f
+            chip.chipStartPadding = dp(4).toFloat()
+            chip.chipEndPadding = dp(4).toFloat()
+            chip.setEnsureMinTouchTargetSize(false)
+            dayChipIds[chip.id] = isoDay
+            group.addView(chip)
+        }
+        updatingReminderChips = false
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (updatingReminderChips) return@setOnCheckedStateChangeListener
+            var mask = 0
+            for (id in checkedIds) {
+                val day = dayChipIds[id] ?: continue
+                mask = mask or ReminderSettings.dayBit(day)
+            }
+            if (mask == 0) {
+                // Keep at least one weekday selected so a reminder time always exists.
+                updatingReminderChips = true
+                for ((id, day) in dayChipIds) {
+                    if (reminderSettings.isDaySelected(day)) group.findViewById<Chip>(id)?.isChecked = true
+                }
+                updatingReminderChips = false
+                showMessage(getString(R.string.reminder_need_day))
+                return@setOnCheckedStateChangeListener
+            }
+            reminderSettings = reminderSettings.copy(daysMask = mask)
+            persistReminderChange()
+        }
+    }
+
+    /** v1.1.2: builds the five talking-speed chips (0.8x .. 1.2x) with the current choice checked. */
+    private fun buildSpeedChips() {
+        val group = binding.screenSettings.chipGroupSpeechSpeed
+        group.removeAllViews()
+        speedChipIds.clear()
+        updatingSpeedChips = true
+        val current = appPrefs.speechSpeedMultiplier
+        for (speed in AppPrefs.SPEECH_SPEED_PRESETS) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleChoiceChip(chip)
+            chip.text = speedLabel(speed)
+            chip.contentDescription = "${speedLabel(speed)} ${speedWord(speed)}"
+            chip.isChecked = kotlin.math.abs(speed - current) < 0.001f
+            speedChipIds[chip.id] = speed
+            group.addView(chip)
+        }
+        updatingSpeedChips = false
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (updatingSpeedChips) return@setOnCheckedStateChangeListener
+            val id = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val speed = speedChipIds[id] ?: return@setOnCheckedStateChangeListener
+            appPrefs.speechSpeedMultiplier = speed
+            refreshSpeechSpeedUi()
+        }
+        refreshSpeechSpeedUi()
+    }
+
+    private fun refreshSpeechSpeedUi() {
+        val s = binding.screenSettings
+        val current = appPrefs.speechSpeedMultiplier
+        updatingSpeedChips = true
+        for ((id, speed) in speedChipIds) {
+            s.chipGroupSpeechSpeed.findViewById<Chip>(id)?.isChecked = kotlin.math.abs(speed - current) < 0.001f
+        }
+        updatingSpeedChips = false
+        s.tvSpeechSpeedValue.text = "${speedLabel(current)} · ${speedWord(current)}"
+    }
+
+    private fun speedLabel(speed: Float): String = String.format(Locale.US, "%.1fx", speed)
+
+    /** Slow for 0.8x/0.9x, normal for 1.0x, fast for 1.1x/1.2x. */
+    private fun speedWord(speed: Float): String = when {
+        speed < 0.95f -> getString(R.string.settings_speech_speed_slow)
+        speed > 1.05f -> getString(R.string.settings_speech_speed_fast)
+        else -> getString(R.string.settings_speech_speed_normal)
+    }
+
+    /**
+     * v1.1.2: the TTS rate actually applied = tutor character rate × talking speed (× optional slow
+     * replay), clamped to 0.5f..1.8f. Used by every speak call and the Settings preview.
+     */
+    internal fun effectiveRateFor(tutor: TutorId, slowdown: Float = 1f): Float =
+        AppPrefs.effectiveSpeechRate(tutor.speechRate * slowdown, appPrefs.speechSpeedMultiplier)
+
+    /** v1.1.2: plays a short English greeting with the selected friend's voice and the chosen speed. */
+    private fun previewSpeechSpeed() {
+        val tutor = selectedTutor
+        speech.stopSpeaking()
+        speech.speak(
+            text = PREVIEW_SPEECH_TEXT,
+            gender = tutorVoiceGender(tutor),
+            preferredPitch = tutor.pitch,
+            preferredRate = effectiveRateFor(tutor),
+            onUnavailable = { showMessage(getString(R.string.call_tts_unavailable)) }
+        )
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun updateReminderEnabled(enabled: Boolean) {
+        reminderSettings = reminderSettings.copy(enabled = enabled)
+        persistReminderChange()
+        if (enabled && !ReminderNotifier.canPostNotifications(this)) {
+            showMessage(getString(R.string.reminder_notifications_blocked))
+        }
+    }
+
+    private fun persistReminderChange() {
+        reminderRepo.save(reminderSettings)
+        if (reminderSettings.enabled) {
+            ReminderScheduler.schedule(this, reminderSettings)
+        } else {
+            ReminderScheduler.cancel(this)
+        }
+        refreshReminderUi()
+    }
+
+    private fun showReminderTimePicker() {
+        val is24 = android.text.format.DateFormat.is24HourFormat(this)
+        TimePickerDialog(
+            this,
+            { _, hour, minute ->
+                reminderSettings = reminderSettings.copy(hour = hour, minute = minute)
+                persistReminderChange()
+            },
+            reminderSettings.hour,
+            reminderSettings.minute,
+            is24
+        ).show()
+    }
+
+    private fun refreshReminderUi() {
+        val s = binding.screenSettings
+        updatingReminderSwitch = true
+        s.switchReminder.isChecked = reminderSettings.enabled
+        updatingReminderSwitch = false
+        s.btnReminderTime.text = formatReminderTime(reminderSettings.hour, reminderSettings.minute)
+        updatingReminderChips = true
+        for ((id, day) in dayChipIds) {
+            s.chipGroupReminderDays.findViewById<Chip>(id)?.isChecked = reminderSettings.isDaySelected(day)
+        }
+        updatingReminderChips = false
+        s.tvReminderNext.text = reminderNextText()
+    }
+
+    private fun reminderNextText(): String {
+        if (!reminderSettings.enabled) return getString(R.string.reminder_off)
+        val zone = ZoneId.systemDefault()
+        val now = System.currentTimeMillis()
+        val trigger = ReminderSchedule.nextTrigger(
+            now,
+            zone,
+            reminderSettings.hour,
+            reminderSettings.minute,
+            reminderSettings.daysMask
+        ) ?: return getString(R.string.reminder_off)
+        val timeText = android.text.format.DateFormat.getTimeFormat(this).format(Date.from(Instant.ofEpochMilli(trigger)))
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val targetDate = Instant.ofEpochMilli(trigger).atZone(zone).toLocalDate()
+        val days = ChronoUnit.DAYS.between(today, targetDate)
+        return when (days) {
+            0L -> getString(R.string.reminder_next_today, timeText)
+            1L -> getString(R.string.reminder_next_tomorrow, timeText)
+            else -> getString(R.string.reminder_next_day, dayShortLabel(targetDate.dayOfWeek.value), timeText)
+        }
+    }
+
+    private fun formatReminderTime(hour: Int, minute: Int): String {
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, hour)
+            set(java.util.Calendar.MINUTE, minute)
+            set(java.util.Calendar.SECOND, 0)
+        }
+        return android.text.format.DateFormat.getTimeFormat(this).format(cal.time)
+    }
+
+    private fun dayShortLabel(isoDay: Int): String = getString(
+        when (isoDay) {
+            1 -> R.string.reminder_day_mon
+            2 -> R.string.reminder_day_tue
+            3 -> R.string.reminder_day_wed
+            4 -> R.string.reminder_day_thu
+            5 -> R.string.reminder_day_fri
+            6 -> R.string.reminder_day_sat
+            else -> R.string.reminder_day_sun
+        }
+    )
+
+    private fun populateSettings() {
+        val s = binding.screenSettings
+        val settings = settingsRepo.load()
+        updatingSettings = true
+        s.rgProvider.check(
+            when (settings.provider) {
+                AiProvider.BUILT_IN -> R.id.rbBuiltin
+                AiProvider.OPENAI -> R.id.rbOpenai
+                AiProvider.GEMINI -> R.id.rbGemini
+            }
+        )
+        s.switchKoreanTranslation.isChecked = appPrefs.showKoreanTranslation
+        s.switchEnglishText.isChecked = appPrefs.showEnglishText
+        s.switchAutoMic.isChecked = appPrefs.autoMicOnStart
+        s.switchApiStt.isChecked = appPrefs.useApiStt
+        updatingSettings = false
+        refreshSpeechSpeedUi()
+        updateApiSttSwitchState()
+        s.tvOperator.text = getString(R.string.settings_about_operator)
+        s.tvEmail.text = getString(R.string.settings_about_email)
+        s.tvVersion.text = getString(R.string.settings_about_version, appVersionName())
+        showProviderFields(settings.provider)
+        refreshReminderUi()
+    }
+
+    private fun selectedProvider(): AiProvider = when (binding.screenSettings.rgProvider.checkedRadioButtonId) {
+        R.id.rbOpenai -> AiProvider.OPENAI
+        R.id.rbGemini -> AiProvider.GEMINI
+        else -> AiProvider.BUILT_IN
+    }
+
+    /** v1.1.2: the API STT switch can only be used when the selected provider has a saved key. */
+    private fun updateApiSttSwitchState() {
+        val s = binding.screenSettings
+        val provider = selectedProvider()
+        val hasKey = provider != AiProvider.BUILT_IN && settingsRepo.savedKey(provider).isNotBlank()
+        s.switchApiStt.isEnabled = hasKey
+        s.switchApiStt.alpha = if (hasKey) 1f else 0.45f
+        s.tvApiSttDesc.alpha = if (hasKey) 1f else 0.6f
+        s.tvApiSttHint.visibility = if (hasKey) View.GONE else View.VISIBLE
+    }
+
+    private fun showProviderFields(provider: AiProvider) {
+        val s = binding.screenSettings
+        s.tvConnectionResult.visibility = View.GONE
+        updateApiSttSwitchState()
+        if (provider == AiProvider.BUILT_IN) {
+            s.aiFields.visibility = View.GONE
+            return
+        }
+        s.aiFields.visibility = View.VISIBLE
+        val saved = settingsRepo.load(provider)
+        s.etModel.hint = getString(
+            if (provider == AiProvider.OPENAI) R.string.settings_model_hint_openai else R.string.settings_model_hint_gemini
+        )
+        s.tvModelHelper.text = getString(
+            if (provider == AiProvider.OPENAI) R.string.settings_model_helper else R.string.settings_model_helper_gemini
+        )
+        populateModelPicker(provider)
+        applyModelToUi(provider, saved.model.ifBlank { provider.defaultModel() })
+        s.etApiKey.setText("")
+        val savedKey = settingsRepo.savedKey(provider)
+        if (savedKey.isNotBlank()) {
+            s.tvApiKeySaved.visibility = View.VISIBLE
+            s.tvApiKeySaved.text = getString(R.string.settings_apikey_saved, Secrets.mask(savedKey))
+            s.btnDeleteKey.visibility = View.VISIBLE
+        } else {
+            s.tvApiKeySaved.visibility = View.GONE
+            s.btnDeleteKey.visibility = View.GONE
+        }
+    }
+
+    /** Preset model ids shown in the one-line dropdown for the chosen provider. */
+    private fun presetModels(provider: AiProvider): List<String> = when (provider) {
+        AiProvider.GEMINI -> GeminiModelPresets.ALL
+        AiProvider.OPENAI -> OpenAiModelPresets.ALL
+        AiProvider.BUILT_IN -> emptyList()
+    }
+
+    private fun presetLabels(provider: AiProvider): List<String> = when (provider) {
+        AiProvider.GEMINI -> listOf(
+            getString(R.string.settings_gemini_model_lite),
+            GeminiModelPresets.FLASH,
+            GeminiModelPresets.ALT
+        )
+        AiProvider.OPENAI -> listOf(
+            getString(R.string.settings_openai_model_mini),
+            OpenAiModelPresets.FORTY_ONE_MINI,
+            OpenAiModelPresets.FORTY
+        )
+        AiProvider.BUILT_IN -> emptyList()
+    }
+
+    private fun setupModelPicker() {
+        val spinner = binding.screenSettings.spModelPicker
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (updatingModelPicker) return
+                val provider = selectedProvider()
+                if (provider == AiProvider.BUILT_IN) return
+                // Ignore stale callbacks posted before the adapter/selection settled.
+                if (spinner.selectedItemPosition != position) return
+                onModelPickerSelected(provider, position)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    /** One-line dropdown: recommended presets + "custom input" as the last entry. */
+    private fun populateModelPicker(provider: AiProvider) {
+        val labels = presetLabels(provider) + getString(R.string.settings_model_custom)
+        val adapter = ArrayAdapter(this, R.layout.item_model_spinner, labels).also {
+            it.setDropDownViewResource(R.layout.item_model_spinner_dropdown)
+        }
+        binding.screenSettings.spModelPicker.adapter = adapter
+    }
+
+    /** Reflects [model] in the dropdown: preset index, or "custom input" + visible text field. */
+    private fun applyModelToUi(provider: AiProvider, model: String) {
+        val s = binding.screenSettings
+        val models = presetModels(provider)
+        val normalized = ModelNames.migrateLegacy(provider, ModelNames.normalize(model))
+            .ifBlank { provider.defaultModel() }
+        val presetIndex = models.indexOfFirst { it.equals(normalized, ignoreCase = true) }
+        updatingModelPicker = true
+        if (presetIndex >= 0) {
+            s.spModelPicker.setSelection(presetIndex, false)
+            s.etModel.setText(models[presetIndex])
+            s.etModel.visibility = View.GONE
+        } else {
+            s.spModelPicker.setSelection(models.size, false)
+            s.etModel.setText(normalized)
+            s.etModel.visibility = View.VISIBLE
+        }
+        updatingModelPicker = false
+    }
+
+    private fun onModelPickerSelected(provider: AiProvider, position: Int) {
+        val s = binding.screenSettings
+        val models = presetModels(provider)
+        if (position in models.indices) {
+            s.etModel.setText(models[position])
+            s.etModel.visibility = View.GONE
+        } else {
+            // 직접 입력: keep the current model name as a starting point for editing.
+            if (ModelNames.normalize(s.etModel.text?.toString()).isBlank()) {
+                s.etModel.setText(provider.defaultModel())
+            }
+            s.etModel.visibility = View.VISIBLE
+        }
+    }
+
+    private fun currentModel(provider: AiProvider): String {
+        val s = binding.screenSettings
+        val models = presetModels(provider)
+        val position = s.spModelPicker.selectedItemPosition
+        if (position in models.indices) return models[position]
+        return ModelNames.normalize(s.etModel.text?.toString()).ifBlank { provider.defaultModel() }
+    }
+
+    private fun currentApiKey(provider: AiProvider): String {
+        val typed = binding.screenSettings.etApiKey.text?.toString()?.trim().orEmpty()
+        return typed.ifBlank { settingsRepo.savedKey(provider) }
+    }
+
+    private fun showConnectionResult(text: String, ok: Boolean) {
+        val view = binding.screenSettings.tvConnectionResult
+        view.visibility = View.VISIBLE
+        view.text = text
+        view.setTextColor(
+            ContextCompat.getColor(this, if (ok) R.color.success else R.color.danger)
+        )
+    }
+
+    private fun testConnection() {
+        val s = binding.screenSettings
+        val provider = selectedProvider()
+        if (provider == AiProvider.BUILT_IN) {
+            showConnectionResult(getString(R.string.settings_builtin_selected), true)
+            return
+        }
+        val key = currentApiKey(provider)
+        if (key.isBlank()) {
+            showConnectionResult(getString(R.string.settings_test_need_key), false)
+            return
+        }
+        val model = currentModel(provider)
+        if (!ModelNames.isValid(model)) {
+            showConnectionResult(getString(R.string.settings_model_invalid), false)
+            return
+        }
+        val engine = AiEngineFactory.create(AiSettings(provider, key, model))
+        if (engine == null) {
+            showConnectionResult(getString(R.string.settings_test_failure, getString(R.string.settings_test_need_key)), false)
+            return
+        }
+        s.btnTestConnection.isEnabled = false
+        showConnectionResult(getString(R.string.settings_testing), true)
+        lifecycleScope.launch {
+            try {
+                val result = engine.testConnection()
+                if (isFinishing || isDestroyed) return@launch
+                if (result.ok) {
+                    showConnectionResult(getString(R.string.settings_test_success, result.detail), true)
+                } else {
+                    showConnectionResult(
+                        getString(R.string.settings_test_failure, Secrets.redact(result.detail, key)),
+                        false
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!isFinishing && !isDestroyed) {
+                    showConnectionResult(getString(R.string.settings_test_failure, e.javaClass.simpleName), false)
+                }
+            } finally {
+                s.btnTestConnection.isEnabled = true
+            }
+        }
+    }
+
+    private fun saveSettings() {
+        val provider = selectedProvider()
+        if (provider == AiProvider.BUILT_IN) {
+            settingsRepo.save(AiProvider.BUILT_IN, "", null)
+            populateSettings()
+            refreshHome()
+            showMessage(getString(R.string.settings_saved))
+            return
+        }
+        val model = currentModel(provider)
+        if (!ModelNames.isValid(model)) {
+            showConnectionResult(getString(R.string.settings_model_invalid), false)
+            return
+        }
+        val enteredKey = binding.screenSettings.etApiKey.text?.toString()?.trim().orEmpty()
+        if (enteredKey.isBlank() && settingsRepo.savedKey(provider).isBlank()) {
+            showConnectionResult(getString(R.string.settings_test_need_key), false)
+            return
+        }
+        settingsRepo.save(provider, model, enteredKey.ifBlank { null })
+        populateSettings()
+        refreshHome()
+        showMessage(getString(R.string.settings_saved))
+    }
+
+    private fun deleteSavedKey() {
+        val provider = selectedProvider()
+        if (provider == AiProvider.BUILT_IN) return
+        settingsRepo.clearKey(provider)
+        binding.screenSettings.etApiKey.setText("")
+        showProviderFields(provider)
+        refreshHome()
+        showMessage(getString(R.string.settings_apikey_cleared))
+    }
+
+    private fun appVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.1"
+    } catch (e: Exception) {
+        "1.1.1"
+    }
+
+    // ---------------------------------------------------------------------
+    // Contact · About
+    // ---------------------------------------------------------------------
+
+    private fun showContactDialog() {
+        val message = getString(R.string.contact_message) + "\n\n" +
+            getString(R.string.settings_about_operator) + "\n" +
+            getString(R.string.settings_about_email) + "\n" +
+            getString(R.string.settings_about_version, appVersionName())
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.header_contact)
+            .setMessage(message)
+            .setPositiveButton(R.string.settings_email_open) { _, _ -> openEmail() }
+            .setNeutralButton(R.string.settings_email_copy) { _, _ -> copyEmail() }
+            .setNegativeButton(R.string.call_correction_close, null)
+            .show()
+    }
+
+    /**
+     * v1.1.2: explains how to get a Gemini free key or an OpenAI key inside the app, with a button
+     * that opens only the official key page in the browser.
+     */
+    private fun showApiKeyGuideDialog(provider: AiProvider) {
+        val isGemini = provider == AiProvider.GEMINI
+        val titleRes = if (isGemini) R.string.api_guide_gemini_title else R.string.api_guide_openai_title
+        val bodyRes = if (isGemini) R.string.api_guide_gemini_body else R.string.api_guide_openai_body
+        val url = if (isGemini) GEMINI_API_KEY_URL else OPENAI_API_KEY_URL
+        MaterialAlertDialogBuilder(this)
+            .setTitle(titleRes)
+            .setMessage(bodyRes)
+            .setPositiveButton(R.string.api_guide_open_page) { _, _ -> openExternalUrl(url) }
+            .setNegativeButton(R.string.call_correction_close, null)
+            .show()
+    }
+
+    private fun openExternalUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
+            showMessage(getString(R.string.api_guide_open_failed))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.api_guide_open_failed))
+        }
+    }
+
+    private fun openEmail() {
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${CONTACT_EMAIL}"))
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            showMessage(getString(R.string.settings_no_email_app))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.settings_no_email_app))
+        }
+    }
+
+    private fun copyEmail() {
+        try {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("email", CONTACT_EMAIL))
+            showMessage(getString(R.string.settings_email_copied))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.settings_no_email_app))
+        }
+    }
+
+    companion object {
+        const val CONTACT_EMAIL = "psdus0331@gmail.com"
+        const val CONTACT_OPERATOR = "psdus"
+        /** v1.1.2: short English line played by the Settings "Preview" button with the chosen speed. */
+        private const val PREVIEW_SPEECH_TEXT = "Hi! Nice to meet you! Let's talk together."
+        const val GEMINI_API_KEY_URL = "https://aistudio.google.com/apikey"
+        const val OPENAI_API_KEY_URL = "https://platform.openai.com/api-keys"
+    }
+}

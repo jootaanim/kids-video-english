@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v1.1.1 Nixtio kids gamified redesign: off-white canvas, white cards, vivid orange + lime + deep black -->
+    <color name="primary">#111111</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_soft">#C4FA0B</color>
+    <color name="primary_soft_text">#111111</color>
+    <color name="accent_lime">#C4FA0B</color>
+    <color name="accent_orange">#FF5A16</color>
+    <color name="ink">#111111</color>
+    <color name="background">#F2F2F2</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F6F6F6</color>
+    <color name="text_primary">#111111</color>
+    <color name="text_secondary">#6B6B6B</color>
+    <color name="outline">#E6E6E6</color>
+    <color name="success">#12B76A</color>
+    <color name="success_soft">#E7F8F0</color>
+    <color name="warning">#FF5A16</color>
+    <color name="warning_soft">#FFE9DF</color>
+    <color name="danger">#F04438</color>
+    <color name="danger_soft">#FEECEB</color>
+    <color name="bubble_tutor">#F4FFD2</color>
+    <color name="ring_inner">#33C4FA0B</color>
+    <color name="ring_outer">#00C4FA0B</color>
+    <color name="mic_listening">#EF4444</color>
+    <color name="mic_listening_soft">#FEECEC</color>
+    <color name="mic_listening_text">#D92D20</color>
+    <color name="live_caption_bg">#F4FFD2</color>
+    <color name="live_caption_stroke">#C4FA0B</color>
+    <color name="live_caption_label">#111111</color>
+    <color name="ic_launcher_background">#C4FA0B</color>
+</resources>

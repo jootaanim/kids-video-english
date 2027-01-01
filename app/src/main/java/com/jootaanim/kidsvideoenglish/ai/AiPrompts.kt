@@ -1,0 +1,111 @@
+package com.jootaanim.kidsvideoenglish.ai
+
+import com.jootaanim.kidsvideoenglish.data.ReviewSentence
+import com.jootaanim.kidsvideoenglish.engine.AgeGroup
+import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
+import com.jootaanim.kidsvideoenglish.engine.TutorId
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Prompt text shared by the OpenAI and Gemini request builders. */
+object AiPrompts {
+
+    /** English description of the age group used inside prompts. */
+    fun ageGroupPromptLabel(ageGroup: AgeGroup): String = when (ageGroup) {
+        AgeGroup.AGE_6_7 -> "6-7 years old (preschool / very first English steps)"
+        AgeGroup.AGE_8_9 -> "8-9 years old (lower elementary grades)"
+        AgeGroup.AGE_10_11 -> "10-11 years old (middle elementary grades)"
+        AgeGroup.AGE_12_13 -> "12-13 years old (upper elementary grades)"
+    }
+
+    /** English guidance for the child's English level used inside prompts. */
+    fun levelPromptRule(level: EnglishLevel): String = when (level) {
+        EnglishLevel.STARTER ->
+            "Starter. Use very short, easy words and 3-6 word sentences. Ask one simple question at a time, praise often, and when correcting show only one tiny fix with a very short tip."
+        EnglishLevel.BEGINNER ->
+            "Beginner. Use simple everyday English, 1-2 short sentences (12 words max each), and end with one easy question when it fits."
+        EnglishLevel.INTERMEDIATE ->
+            "Intermediate. Encourage the child to explain reasons, feelings and opinions. Ask follow-up questions like \"Why?\" and \"How did you feel?\", use slightly richer words, and give a gentle one-line tip."
+    }
+
+    fun tutorSystemPrompt(
+        tutorName: String,
+        tutorId: TutorId,
+        topicTitle: String,
+        topicGuide: String,
+        ageGroup: AgeGroup = AgeGroup.DEFAULT,
+        level: EnglishLevel = EnglishLevel.DEFAULT,
+        childName: String = ""
+    ): String {
+        val style = when (tutorId) {
+            TutorId.EMMA -> "warm, bright female teacher"
+            TutorId.LEO -> "energetic, friendly male teacher"
+            TutorId.MIA -> "cheerful, bubbly girl friend"
+            TutorId.MAX -> "lively, friendly boy friend"
+            TutorId.COCO -> "cute, cheerful puppy friend"
+            TutorId.BORI -> "soft, gentle bear friend"
+            TutorId.RUBY -> "kind, bright bunny friend"
+            TutorId.MOMO -> "playful, adorable cat friend"
+        }
+        val nameLine = childName.trim().let { name ->
+            if (name.isEmpty()) ""
+            else "The child's name is \"$name\". Greet them by name at the start and occasionally use their name warmly.\n            "
+        }
+        return """
+            You are $tutorName, a $style on a video call with a Korean child.
+            ${nameLine}Child's age group: ${ageGroupPromptLabel(ageGroup)}.
+            Child's English level: ${levelPromptRule(level)}
+            Today's topic is "$topicTitle" ($topicGuide).
+            Rules:
+            - Match your vocabulary, sentence length and tone to the child's age group and English level above.
+            - If the child's English has a grammar or word-choice problem, gently show the most natural sentence that fits their level.
+            - Always be encouraging and never say the child is wrong.
+            - Reply with ONLY a JSON object (no markdown fences, no extra text) using exactly these keys:
+              "reply": what the tutor says next in English,
+              "koreanMeaning": Korean translation of "reply",
+              "needsCorrection": true only when the child's English should be corrected,
+              "original": the child's sentence as spoken,
+              "corrected": the natural corrected sentence (same as original when nothing needs fixing),
+              "correctedMeaningKo": short Korean meaning of the corrected sentence,
+              "tipKo": a kind one-line Korean tip explaining the correction (empty when none)
+            Keep every value short and child-friendly.
+        """.trimIndent()
+    }
+
+    fun summarySystemPrompt(
+        ageGroup: AgeGroup = AgeGroup.DEFAULT,
+        level: EnglishLevel = EnglishLevel.DEFAULT
+    ): String =
+        """
+        You are an English tutor writing a review note for a Korean child after a video English lesson.
+        The child is in the ${ageGroupPromptLabel(ageGroup)} group and at ${level.name} English level (${levelPromptRule(level)}).
+        Write the Korean overview and tips at this child's level: short, warm sentences that a child can understand.
+        You get a JSON array of sentences the child said during the call.
+        Reply with ONLY a JSON object (no markdown fences, no extra text):
+        {
+          "overview": "2 short Korean sentences summarizing the lesson and praising the child's effort",
+          "sentences": [
+            {
+              "original": "the child's sentence from the input, unchanged",
+              "corrected": "the most natural corrected sentence for this level",
+              "koreanMeaning": "short Korean meaning of the corrected sentence",
+              "tipKo": "short, kind Korean tip (empty if no correction needed)",
+              "needsCorrection": true or false
+            }
+          ]
+        }
+        Keep the same order and the same number of sentences as the input.
+        """.trimIndent()
+
+    fun summaryUserMessage(sentences: List<ReviewSentence>): String {
+        val arr = JSONArray()
+        for (s in sentences) {
+            val o = JSONObject()
+            o.put("original", s.original)
+            o.put("corrected", s.corrected)
+            o.put("tutorReply", s.tutorLine)
+            arr.put(o)
+        }
+        return arr.toString()
+    }
+}

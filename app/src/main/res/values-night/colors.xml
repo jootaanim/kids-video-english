@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#F5F5F5</color>
+    <color name="on_primary">#111111</color>
+    <color name="primary_soft">#C4FA0B</color>
+    <color name="primary_soft_text">#111111</color>
+    <color name="accent_lime">#C4FA0B</color>
+    <color name="accent_orange">#FF6A2A</color>
+    <color name="ink">#111111</color>
+    <color name="background">#0E0E0E</color>
+    <color name="surface">#1B1B1B</color>
+    <color name="surface_variant">#242424</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#A6A6A6</color>
+    <color name="outline">#333333</color>
+    <color name="success">#3DDC97</color>
+    <color name="success_soft">#12281F</color>
+    <color name="warning">#FF7A3D</color>
+    <color name="warning_soft">#33200F</color>
+    <color name="danger">#FF7A70</color>
+    <color name="danger_soft">#2C1715</color>
+    <color name="bubble_tutor">#242E14</color>
+    <color name="ring_inner">#33C4FA0B</color>
+    <color name="ring_outer">#00C4FA0B</color>
+    <color name="mic_listening">#FF5A52</color>
+    <color name="mic_listening_soft">#3A1715</color>
+    <color name="mic_listening_text">#FFB4AE</color>
+    <color name="live_caption_bg">#242E14</color>
+    <color name="live_caption_stroke">#4A5A20</color>
+    <color name="live_caption_label">#C4FA0B</color>
+    <color name="ic_launcher_background">#C4FA0B</color>
+</resources>
