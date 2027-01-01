@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">다정한 여자 선생님 · 밝고 또렷한 목소리</string>
     <string name="tutor_leo_intro">든든한 남자 선생님 · 차분하고 낮은 목소리</string>
     <string name="tutor_selected">선택됨</string>
-    <string name="home_topic_section">오늘의 이야기 주제</string>
+    <string name="home_topic_section">오늘 어떤 얘기를 할까?</string>
     <string name="topic_self_intro">자기소개</string>
     <string name="topic_school">학교 생활</string>
     <string name="topic_favorites">좋아하는 것</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">음식</string>
     <string name="topic_travel">여행</string>
     <string name="topic_free_talk">자유 대화</string>
-    <string name="home_start">화상영어 시작하기</string>
+    <string name="home_start">대화 시작하기!</string>
     <string name="home_engine_builtin">지금은 기본 무료 모드로 대화해요</string>
     <string name="home_engine_ai">%1$s 연결됨 · %2$s</string>
     <string name="home_recent_title">최근 복습 노트</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">우리 아이 이름</string>
     <string name="home_child_name_hint">예: Eunsung, 은성</string>
     <string name="home_custom_topic_label">직접 입력</string>
-    <string name="home_custom_topic_hint">예: 포켓몬, 드래곤 마스터즈, 오늘 급식</string>
+    <string name="home_custom_topic_hint">원하는 주제 쓰기... (예: 눈썰매, 공룡)</string>
     <string name="home_age_short">나이</string>
     <string name="home_level_short">레벨</string>
     <string name="age_6_7">6~7세</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">문의 페이지</string>
     <string name="toast_open_failed">열 수 있는 앱이 없어요</string>
     <string name="toast_cant_open_browser">브라우저를 열 수 없어요</string>
+    <string name="home_kid_pill_default">우리 아이</string>
+    <string name="home_today_friend">오늘의 친구 · %1$s</string>
+    <string name="home_hero_subtitle">%1$s와 함께 영어로 대화해요!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · AI를 연결하면 어떤 주제든 자연스럽게 번역해요</string>
+    <string name="settings_profile_section">아이 정보</string>
+    <string name="settings_profile_desc">이름, 나이, 영어 레벨을 여기서 정해요.</string>
 </resources>

@@ -4,8 +4,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.widget.EditText
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import com.jootaanim.kidsvideoenglish.data.AppPrefs
+import com.jootaanim.kidsvideoenglish.engine.TutorId
+import com.jootaanim.kidsvideoenglish.security.SettingsRepository
 import com.jootaanim.kidsvideoenglish.ui.MainActivity
 import com.jootaanim.kidsvideoenglish.ui.MicState
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,6 +124,11 @@ class ScreenshotRenderTest {
     @Test
     @Config(sdk = [35], qualifiers = "ko-rKR-w411dp-h914dp-xxhdpi")
     fun renderKoreanStoreScreenshots() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.getSharedPreferences(SettingsRepository.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(AppPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        AppPrefs(context).childName = "은성"
+        SettingsRepository(context).saveSelectedTutor(TutorId.LEO)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
         render(activity, "store_ko_01_home")
@@ -163,6 +174,39 @@ class ScreenshotRenderTest {
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         render(activity, "store_ko_04_settings")
 
+        controller.pause().stop().destroy()
+    }
+
+    /**
+     * v1.2.0 verification: typing "눈썰매" in the home custom input shows "→ sledding" and the call
+     * opens with an all-English "Today let's talk about sledding!" tutor line (no raw Hangul).
+     */
+    @Test
+    @Config(sdk = [35], qualifiers = "ko-rKR-w411dp-h914dp-xxhdpi")
+    fun renderKoreanSnowSleddingCall() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.getSharedPreferences(SettingsRepository.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(AppPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        AppPrefs(context).childName = "은성"
+        SettingsRepository(context).saveSelectedTutor(TutorId.LEO)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val etCustom = activity.findViewById<EditText>(R.id.etCustomTopic)
+        etCustom.setText("눈썰매")
+        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
+        layoutRoot(activity)
+        render(activity, "store_ko_06_home_sledding_input")
+
+        activity.findViewById<View>(R.id.btnStart).performClick()
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
+        activity.applyMicStateForTest(MicState.SPEAKING)
+        layoutRoot(activity)
+        val line = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
+        assertTrue("Tutor should greet with English 'sledding': $line", line.contains("Today let's talk about sledding!"))
+        assertFalse("Tutor line must not contain the Hangul topic: $line", line.contains("눈썰매"))
+        val topic = activity.findViewById<TextView>(R.id.tvCallTopic).text.toString()
+        assertTrue("Call header shows the English topic: $topic", topic.contains("Sledding"))
+        render(activity, "store_ko_07_call_sledding")
         controller.pause().stop().destroy()
     }
 

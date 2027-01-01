@@ -3,6 +3,7 @@ package com.jootaanim.kidsvideoenglish
 import android.content.Context
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -23,6 +24,8 @@ import com.jootaanim.kidsvideoenglish.ui.MainActivity
 import com.jootaanim.kidsvideoenglish.ui.MicState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -160,9 +163,15 @@ class AutoMicAndPersonalizationTest {
 
         val custom = smart.opening(TutorId.MOMO, TopicId.FREE_TALK, childName = "은성", customTopic = "포켓몬")
         assertTrue(custom.en.contains("Hi, 은성! I'm Momo."))
-        assertTrue(custom.en.contains("Today let's talk about 포켓몬!"))
+        // v1.2.0: a Korean custom topic is spoken in English, never as raw Hangul.
+        assertTrue(custom.en.contains("Today let's talk about Pokémon!"))
         assertTrue(custom.en.contains("What do you like most about it?"))
+        assertFalse("English line must not leak Hangul topic: ${custom.en}", custom.en.contains("포켓몬"))
         assertTrue(custom.ko.contains("포켓몬"))
+
+        val sledding = smart.opening(TutorId.LEO, TopicId.FREE_TALK, childName = "은성", customTopic = "눈썰매")
+        assertTrue(sledding.en.contains("Today let's talk about sledding!"))
+        assertFalse("눈썰매 must never appear in the English line: ${sledding.en}", sledding.en.contains("눈썰매"))
     }
 
     @Test
@@ -179,13 +188,18 @@ class AutoMicAndPersonalizationTest {
         val orchestrator = ConversationOrchestrator()
         val opening = orchestrator.opening(ctx)
         assertTrue(opening.en.contains("Hi, 은성! I'm Mia."))
-        assertTrue(opening.en.contains("포켓몬"))
+        assertTrue("Korean custom topic becomes English: ${opening.en}", opening.en.contains("Pokémon"))
+        assertFalse("No raw Korean topic in English opening: ${opening.en}", opening.en.contains("포켓몬"))
+        assertTrue(opening.ko.contains("포켓몬"))
 
         val prompt = orchestrator.tutorSystemPrompt(ctx)
         assertTrue(prompt.contains("The child's name is \"은성\"."))
         assertTrue(prompt.contains("Greet them by name at the start"))
-        assertTrue(prompt.contains("Today's topic is \"포켓몬\""))
+        assertTrue(prompt.contains("Today's topic is \"Pokémon\""))
         assertTrue(prompt.contains("the child's own chosen topic"))
+        // v1.2.0: the AI is told to translate Korean topics and to answer in English only.
+        assertTrue(prompt.contains("translate it into simple, natural kid-friendly English"))
+        assertTrue(prompt.contains("Speak and write ONLY English"))
 
         // Without a child name the prompt has no name line (existing behaviour).
         val noName = AiPrompts.tutorSystemPrompt("Emma", TutorId.EMMA, "Animals", "animals")
@@ -195,39 +209,68 @@ class AutoMicAndPersonalizationTest {
     @Test
     fun homeInputsSaveAndStartCallShowsCustomTopicAndNameGreeting() {
         val activity = launch()
+        // v1.2.0: the child's name now lives in Settings.
+        activity.findViewById<View>(R.id.tabSettings).performClick()
+        idle()
         val etChildName = activity.findViewById<EditText>(R.id.etChildName)
+        activity.findViewById<View>(R.id.tabHome).performClick()
+        idle()
         val etCustomTopic = activity.findViewById<EditText>(R.id.etCustomTopic)
-        val chips = activity.findViewById<ChipGroup>(R.id.chipGroupTopics)
 
         etChildName.setText("은성")
         etCustomTopic.setText("포켓몬")
         idle()
         assertEquals("은성", AppPrefs(activity).childName)
         assertEquals("포켓몬", AppPrefs(activity).customTopic)
-        assertEquals("Custom topic deselects the built-in topic chips", View.NO_ID, chips.checkedChipId)
+        assertEquals("은성", activity.findViewById<TextView>(R.id.tvKidPill).text.toString())
+        assertEquals("→ Pokémon", activity.topicPreviewTextForTest)
 
         startCall(activity)
-        assertEquals("포켓몬", activity.findViewById<TextView>(R.id.tvCallTopic).text.toString())
+        assertEquals("Pokémon", activity.findViewById<TextView>(R.id.tvCallTopic).text.toString())
         val tutorLine = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
         assertTrue("Greeting should call the child by name", tutorLine.contains("Hi, 은성!"))
-        assertTrue("Offline greeting should mention the custom topic", tutorLine.contains("포켓몬"))
+        assertTrue("Offline greeting should use the English custom topic", tutorLine.contains("Pokémon"))
+        assertFalse("Raw Korean topic must never be spoken: $tutorLine", tutorLine.contains("포켓몬"))
 
         // Re-launch: both inputs are restored from AppPrefs.
         val reloaded = launch()
         assertEquals("은성", reloaded.findViewById<EditText>(R.id.etChildName).text.toString())
         assertEquals("포켓몬", reloaded.findViewById<EditText>(R.id.etCustomTopic).text.toString())
 
-        // Choosing a built-in topic chip clears the custom topic input.
-        val chipGroup = reloaded.findViewById<ChipGroup>(R.id.chipGroupTopics)
-        (chipGroup.getChildAt(0) as Chip).performClick()
+        // Choosing a detail situation clears the custom topic input.
+        val situationChip = reloaded.situationChipForTest("play_sledding")
+        assertNotNull("play_sledding chip should be visible in the first category", situationChip)
+        situationChip!!.performClick()
         idle()
         assertEquals("", AppPrefs(reloaded).customTopic)
         assertEquals("", reloaded.findViewById<EditText>(R.id.etCustomTopic).text.toString())
+        assertEquals("play_sledding", AppPrefs(reloaded).selectedSituation)
     }
 
     @Test
-    fun levelDescriptionSummaryIsHiddenOnHome() {
+    fun profileControlsLiveInSettingsNotOnHome() {
         val activity = launch()
-        assertEquals(View.GONE, activity.findViewById<View>(R.id.tvProfileSummary).visibility)
+        val home = activity.findViewById<View>(R.id.screenHome)
+        val settings = activity.findViewById<View>(R.id.screenSettings)
+        // v1.2.0: name, age and level were moved from Home to the top of Settings.
+        assertNull("Name input must not be on Home", findById(home, R.id.etChildName))
+        assertNull("Age chips must not be on Home", findById(home, R.id.chipGroupAges))
+        assertNull("Level chips must not be on Home", findById(home, R.id.chipGroupLevels))
+        assertNull("Profile summary must not be on Home", findById(home, R.id.tvProfileSummary))
+        assertNotNull(findById(settings, R.id.etChildName))
+        assertNotNull(findById(settings, R.id.chipGroupAges))
+        assertNotNull(findById(settings, R.id.chipGroupLevels))
+        assertEquals(4, activity.findViewById<ChipGroup>(R.id.chipGroupAges).childCount)
+        assertEquals(3, activity.findViewById<ChipGroup>(R.id.chipGroupLevels).childCount)
+    }
+
+    private fun findById(root: View, id: Int): View? {
+        if (root.id == id) return root
+        if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                findById(root.getChildAt(i), id)?.let { return it }
+            }
+        }
+        return null
     }
 }

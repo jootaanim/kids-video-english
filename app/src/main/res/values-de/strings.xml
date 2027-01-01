@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">Freundliche Lehrerin · helle, klare Stimme</string>
     <string name="tutor_leo_intro">Ruhiger Lehrer · tiefe, feste Stimme</string>
     <string name="tutor_selected">Ausgewählt</string>
-    <string name="home_topic_section">Thema von heute</string>
+    <string name="home_topic_section">Worüber sprechen wir heute?</string>
     <string name="topic_self_intro">Über mich</string>
     <string name="topic_school">Schulalltag</string>
     <string name="topic_favorites">Lieblingssachen</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">Essen</string>
     <string name="topic_travel">Reisen</string>
     <string name="topic_free_talk">Freies Sprechen</string>
-    <string name="home_start">Video-Englisch starten</string>
+    <string name="home_start">Losreden starten!</string>
     <string name="home_engine_builtin">Du sprichst im kostenlosen Modus</string>
     <string name="home_engine_ai">%1$s verbunden · %2$s</string>
     <string name="home_recent_title">Letzte Wiederholung</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">Name des Kindes</string>
     <string name="home_child_name_hint">z. B. Eunsung, 은성</string>
     <string name="home_custom_topic_label">Eigenes Thema</string>
-    <string name="home_custom_topic_hint">z. B. Pokémon, Dragon Masters, das heutige Mittagessen</string>
+    <string name="home_custom_topic_hint">Schreib dein Thema… (z. B. Schlitten, Dinosaurier)</string>
     <string name="home_age_short">Alter</string>
     <string name="home_level_short">Niveau</string>
     <string name="age_6_7">6–7</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">Kontaktseite</string>
     <string name="toast_open_failed">Keine App kann dies öffnen</string>
     <string name="toast_cant_open_browser">Browser konnte nicht geöffnet werden</string>
+    <string name="home_kid_pill_default">Mein Kind</string>
+    <string name="home_today_friend">Heutiger Freund · %1$s</string>
+    <string name="home_hero_subtitle">Lass uns mit %1$s auf Englisch plaudern!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · Mit KI wird jedes Thema übersetzt</string>
+    <string name="settings_profile_section">Angaben zu meinem Kind</string>
+    <string name="settings_profile_desc">Lege hier Name, Alter und Englischniveau fest.</string>
 </resources>

@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">Professora gentil · voz clara e animada</string>
     <string name="tutor_leo_intro">Professor calmo · voz grave e firme</string>
     <string name="tutor_selected">Selecionado</string>
-    <string name="home_topic_section">Tema de hoje</string>
+    <string name="home_topic_section">Sobre o que vamos falar hoje?</string>
     <string name="topic_self_intro">Quem sou eu</string>
     <string name="topic_school">Vida escolar</string>
     <string name="topic_favorites">Meus favoritos</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">Comida</string>
     <string name="topic_travel">Viagens</string>
     <string name="topic_free_talk">Conversa livre</string>
-    <string name="home_start">Começar inglês em vídeo</string>
+    <string name="home_start">Começar a conversar!</string>
     <string name="home_engine_builtin">Agora conversando no modo gratuito</string>
     <string name="home_engine_ai">%1$s conectado · %2$s</string>
     <string name="home_recent_title">Última revisão</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">Nome do seu filho(a)</string>
     <string name="home_child_name_hint">Ex.: Eunsung, 은성</string>
     <string name="home_custom_topic_label">Tema personalizado</string>
-    <string name="home_custom_topic_hint">Ex.: Pokémon, Dragon Masters, o almoço de hoje</string>
+    <string name="home_custom_topic_hint">Escreva seu tema… (ex.: trenó, dinossauros)</string>
     <string name="home_age_short">Idade</string>
     <string name="home_level_short">Nível</string>
     <string name="age_6_7">6–7</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">Página de contato</string>
     <string name="toast_open_failed">Nenhum app pode abrir isto</string>
     <string name="toast_cant_open_browser">Não foi possível abrir o navegador</string>
+    <string name="home_kid_pill_default">Meu filho/a</string>
+    <string name="home_today_friend">Amigo de hoje · %1$s</string>
+    <string name="home_hero_subtitle">Vamos conversar em inglês com %1$s!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · Conecte a IA para traduzir qualquer tema</string>
+    <string name="settings_profile_section">Dados do meu filho/a</string>
+    <string name="settings_profile_desc">Defina aqui o nome, a idade e o nível de inglês.</string>
 </resources>

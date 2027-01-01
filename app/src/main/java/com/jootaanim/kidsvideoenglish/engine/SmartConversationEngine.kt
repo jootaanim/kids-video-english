@@ -60,7 +60,8 @@ class SmartConversationEngine(
         level: EnglishLevel = EnglishLevel.DEFAULT,
         ageGroup: AgeGroup = AgeGroup.DEFAULT,
         customTopic: String = "",
-        childName: String = ""
+        childName: String = "",
+        customTopicKo: String = ""
     ): Bilingual {
         val name = childName.trim()
         val tutor = tutorName(tutorId)
@@ -73,11 +74,21 @@ class SmartConversationEngine(
             greetingEn = "Hi! I'm $tutor."
             greetingKo = "안녕! 나는 ${tutor}야."
         }
-        val custom = customTopic.trim()
-        if (custom.isNotEmpty()) {
+        val customRaw = customTopic.trim()
+        if (customRaw.isNotEmpty()) {
+            // v1.2.0: a Korean topic is always spoken in English ("눈썰매" → "sledding").
+            val customEn = TopicTranslator.toEnglish(customRaw)
+            val koWording = customTopicKo.trim().ifEmpty {
+                if (TopicTranslator.containsHangul(customRaw)) customRaw else ""
+            }
+            val koreanLine = if (koWording.isNotEmpty()) {
+                "$greetingKo 오늘은 ${koWording}에 대해 이야기해 보자! 가장 좋아하는 게 뭐야?"
+            } else {
+                "$greetingKo 오늘은 ${customEn}에 대해 이야기해 보자! 가장 좋아하는 게 뭐야?"
+            }
             return Bilingual(
-                "$greetingEn Today let's talk about $custom! What do you like most about it?",
-                "$greetingKo 오늘은 ${custom}에 대해 이야기해 보자! 가장 좋아하는 게 뭐야?"
+                "$greetingEn Today let's talk about $customEn! What do you like most about it?",
+                koreanLine
             )
         }
         val script = scriptFor(topicId, level)

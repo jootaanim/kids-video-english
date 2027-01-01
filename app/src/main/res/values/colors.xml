@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- v1.1.1 Nixtio kids gamified redesign: off-white canvas, white cards, vivid orange + lime + deep black -->
+    <!-- v1.2.0 pastel card theme (2안): warm ivory canvas, deep navy titles, soft pastel cards -->
     <color name="primary">#111111</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_soft">#C4FA0B</color>
@@ -8,26 +8,47 @@
     <color name="accent_lime">#C4FA0B</color>
     <color name="accent_orange">#FF5A16</color>
     <color name="ink">#111111</color>
-    <color name="background">#F2F2F2</color>
+    <color name="background">#FAF8F3</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#F6F6F6</color>
-    <color name="text_primary">#111111</color>
-    <color name="text_secondary">#6B6B6B</color>
-    <color name="outline">#E6E6E6</color>
+    <color name="surface_variant">#F6F2EA</color>
+    <color name="text_primary">#1F2430</color>
+    <color name="text_secondary">#7B7568</color>
+    <color name="outline">#ECE4D6</color>
     <color name="success">#12B76A</color>
     <color name="success_soft">#E7F8F0</color>
-    <color name="warning">#FF5A16</color>
-    <color name="warning_soft">#FFE9DF</color>
+    <color name="warning">#E38B00</color>
+    <color name="warning_soft">#FFF1D6</color>
     <color name="danger">#F04438</color>
     <color name="danger_soft">#FEECEB</color>
-    <color name="bubble_tutor">#F4FFD2</color>
-    <color name="ring_inner">#33C4FA0B</color>
-    <color name="ring_outer">#00C4FA0B</color>
+    <color name="bubble_tutor">#EEF6FE</color>
+    <color name="ring_inner">#339FD8F5</color>
+    <color name="ring_outer">#009FD8F5</color>
     <color name="mic_listening">#EF4444</color>
     <color name="mic_listening_soft">#FEECEC</color>
     <color name="mic_listening_text">#D92D20</color>
-    <color name="live_caption_bg">#F4FFD2</color>
-    <color name="live_caption_stroke">#C4FA0B</color>
-    <color name="live_caption_label">#111111</color>
+    <color name="live_caption_bg">#EAF4FD</color>
+    <color name="live_caption_stroke">#9FC8EC</color>
+    <color name="live_caption_label">#1F2D4D</color>
     <color name="ic_launcher_background">#C4FA0B</color>
+
+    <!-- v1.2.0 pastel palette -->
+    <color name="navy">#1F2D4D</color>
+    <color name="hero_text">#46608A</color>
+    <color name="pastel_sky">#DCEBF9</color>
+    <color name="pastel_sky_soft">#EDF5FC</color>
+    <color name="pastel_pink">#FADCE4</color>
+    <color name="pastel_yellow">#FBEBC0</color>
+    <color name="pastel_cream">#FBEDD9</color>
+    <color name="pastel_mint">#D6F0E1</color>
+    <color name="pastel_peach">#FCE1C8</color>
+    <color name="pastel_lilac">#E8DFF8</color>
+    <color name="pastel_lime">#E4F4C8</color>
+    <color name="pastel_border">#7FB2E5</color>
+    <color name="pastel_card_stroke">#F0E7D8</color>
+    <color name="input_stroke">#E6DCC8</color>
+    <color name="kid_pill_bg">#FFF6DC</color>
+    <color name="kid_pill_stroke">#F2C14E</color>
+    <color name="cta_warm">#F7A928</color>
+    <color name="on_cta">#FFFFFF</color>
+    <color name="chip_selected_stroke">#F09A1A</color>
 </resources>

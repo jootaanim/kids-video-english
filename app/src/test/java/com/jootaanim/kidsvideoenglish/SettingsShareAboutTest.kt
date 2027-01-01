@@ -82,11 +82,14 @@ class SettingsShareAboutTest {
     fun headersHaveOnlyTitles_onHomeReviewAndSettings() {
         val activity = launch()
 
-        // Home hero title row
+        // Home header row: navy title on the left + small kid name pill on the right (v1.2.0),
+        // still no contact icon/button.
         val homeRow = activity.findViewById<View>(R.id.tvAppTitle).parent as ViewGroup
-        assertEquals(1, homeRow.childCount)
+        assertEquals(2, homeRow.childCount)
         assertEquals("키즈영어친구", (homeRow.getChildAt(0) as TextView).text.toString())
+        assertEquals(R.id.tvKidPill, homeRow.getChildAt(1).id)
         assertFalse("home header must not have a contact button", headerContainsContact(homeRow))
+        assertFalse("kid pill must stay non-clickable", homeRow.getChildAt(1).isClickable)
 
         // Review list header row
         activity.findViewById<View>(R.id.tabReview).performClick()
@@ -127,7 +130,7 @@ class SettingsShareAboutTest {
         assertEquals("psdus", activity.findViewById<TextView>(R.id.tvContactValue).text.toString())
         val version = activity.findViewById<TextView>(R.id.tvVersion).text.toString()
         assertTrue("version starts with v: $version", version.matches(Regex("v\\d+\\.\\d+\\.\\d+")))
-        assertTrue(version.startsWith("v1.1"))
+        assertEquals("v1.2.0", version)
         activity.finish()
     }
 

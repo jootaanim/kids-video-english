@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">やさしい女性の先生・明るくはっきりした声</string>
     <string name="tutor_leo_intro">頼れる男性の先生・落ち着いた低い声</string>
     <string name="tutor_selected">選択中</string>
-    <string name="home_topic_section">今日のテーマ</string>
+    <string name="home_topic_section">今日はどんな話をする？</string>
     <string name="topic_self_intro">自己紹介</string>
     <string name="topic_school">学校生活</string>
     <string name="topic_favorites">好きなもの</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">食べ物</string>
     <string name="topic_travel">旅行</string>
     <string name="topic_free_talk">フリートーク</string>
-    <string name="home_start">ビデオ英会話をはじめる</string>
+    <string name="home_start">おしゃべりを始める！</string>
     <string name="home_engine_builtin">今は無料モードで話しています</string>
     <string name="home_engine_ai">%1$s 接続中・%2$s</string>
     <string name="home_recent_title">最新の復習ノート</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">お子さまの名前</string>
     <string name="home_child_name_hint">例：Eunsung、은성</string>
     <string name="home_custom_topic_label">自分で入力</string>
-    <string name="home_custom_topic_hint">例：ポケモン、ドラゴンマスターズ、今日の給食</string>
+    <string name="home_custom_topic_hint">好きなテーマを書いてね…（例：そり、恐竜）</string>
     <string name="home_age_short">年齢</string>
     <string name="home_level_short">レベル</string>
     <string name="age_6_7">6〜7歳</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">お問い合わせページ</string>
     <string name="toast_open_failed">開けるアプリがありません</string>
     <string name="toast_cant_open_browser">ブラウザを開けませんでした</string>
+    <string name="home_kid_pill_default">うちの子</string>
+    <string name="home_today_friend">今日の友だち・%1$s</string>
+    <string name="home_hero_subtitle">%1$sと一緒に英語で楽しくおしゃべりしよう！</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s・AIにつなぐとどんなテーマも自然に翻訳します</string>
+    <string name="settings_profile_section">子どもの情報</string>
+    <string name="settings_profile_desc">名前・年齢・英語レベルはここで設定します。</string>
 </resources>

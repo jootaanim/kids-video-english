@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">溫柔的女老師・明亮清晰的聲音</string>
     <string name="tutor_leo_intro">穩重的男老師・低沉沉穩的聲音</string>
     <string name="tutor_selected">已選擇</string>
-    <string name="home_topic_section">今天的話題</string>
+    <string name="home_topic_section">今天想聊什麼呢？</string>
     <string name="topic_self_intro">自我介紹</string>
     <string name="topic_school">學校生活</string>
     <string name="topic_favorites">喜歡的事物</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">食物</string>
     <string name="topic_travel">旅行</string>
     <string name="topic_free_talk">自由聊天</string>
-    <string name="home_start">開始視訊英語</string>
+    <string name="home_start">開始聊天！</string>
     <string name="home_engine_builtin">目前使用免費模式對話</string>
     <string name="home_engine_ai">已連接 %1$s · %2$s</string>
     <string name="home_recent_title">最近的複習筆記</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">孩子名字</string>
     <string name="home_child_name_hint">例：Eunsung、은성</string>
     <string name="home_custom_topic_label">自行輸入</string>
-    <string name="home_custom_topic_hint">例：寶可夢、龍族大師、今天的午餐</string>
+    <string name="home_custom_topic_hint">輸入想要的主題…（例：滑雪橇、恐龍）</string>
     <string name="home_age_short">年齡</string>
     <string name="home_level_short">程度</string>
     <string name="age_6_7">6–7歲</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">聯絡頁面</string>
     <string name="toast_open_failed">沒有可開啟的應用程式</string>
     <string name="toast_cant_open_browser">無法開啟瀏覽器</string>
+    <string name="home_kid_pill_default">我家寶貝</string>
+    <string name="home_today_friend">今天的朋友 · %1$s</string>
+    <string name="home_hero_subtitle">和 %1$s 一起用英語開心聊天吧！</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · 連接 AI 就能自然翻譯任何主題</string>
+    <string name="settings_profile_section">孩子的資訊</string>
+    <string name="settings_profile_desc">在這裡設定孩子的名字、年齡與英語程度。</string>
 </resources>

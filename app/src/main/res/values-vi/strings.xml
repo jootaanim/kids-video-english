@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">Cô giáo dịu dàng · giọng trong trẻo</string>
     <string name="tutor_leo_intro">Thầy giáo điềm tĩnh · giọng trầm ấm</string>
     <string name="tutor_selected">Đã chọn</string>
-    <string name="home_topic_section">Chủ đề hôm nay</string>
+    <string name="home_topic_section">Hôm nay mình nói về gì nhé?</string>
     <string name="topic_self_intro">Giới thiệu bản thân</string>
     <string name="topic_school">Đời sống ở trường</string>
     <string name="topic_favorites">Điều yêu thích</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">Đồ ăn</string>
     <string name="topic_travel">Du lịch</string>
     <string name="topic_free_talk">Nói chuyện tự do</string>
-    <string name="home_start">Bắt đầu học tiếng Anh</string>
+    <string name="home_start">Bắt đầu trò chuyện!</string>
     <string name="home_engine_builtin">Đang ở chế độ miễn phí</string>
     <string name="home_engine_ai">Đã kết nối %1$s · %2$s</string>
     <string name="home_recent_title">Ghi chú ôn tập gần đây</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">Tên con của bạn</string>
     <string name="home_child_name_hint">Ví dụ: Eunsung, 은성</string>
     <string name="home_custom_topic_label">Chủ đề tự nhập</string>
-    <string name="home_custom_topic_hint">Ví dụ: Pokémon, Dragon Masters, bữa trưa hôm nay</string>
+    <string name="home_custom_topic_hint">Viết chủ đề của bé… (vd: trượt tuyết, khủng long)</string>
     <string name="home_age_short">Tuổi</string>
     <string name="home_level_short">Trình độ</string>
     <string name="age_6_7">6–7 tuổi</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">Trang liên hệ</string>
     <string name="toast_open_failed">Không có ứng dụng nào mở được</string>
     <string name="toast_cant_open_browser">Không thể mở trình duyệt</string>
+    <string name="home_kid_pill_default">Bé nhà tôi</string>
+    <string name="home_today_friend">Bạn hôm nay · %1$s</string>
+    <string name="home_hero_subtitle">Cùng trò chuyện tiếng Anh với %1$s nhé!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · Kết nối AI để dịch mọi chủ đề</string>
+    <string name="settings_profile_section">Thông tin của bé</string>
+    <string name="settings_profile_desc">Đặt tên, tuổi và trình độ tiếng Anh của bé tại đây.</string>
 </resources>

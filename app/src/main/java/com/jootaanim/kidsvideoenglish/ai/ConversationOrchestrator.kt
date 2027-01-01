@@ -10,6 +10,7 @@ import com.jootaanim.kidsvideoenglish.engine.Phrasebook
 import com.jootaanim.kidsvideoenglish.engine.SmartContext
 import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
 import com.jootaanim.kidsvideoenglish.engine.TopicId
+import com.jootaanim.kidsvideoenglish.engine.TopicTranslator
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import kotlinx.coroutines.CancellationException
 
@@ -20,8 +21,13 @@ data class CallContext(
     val topicTitle: String,
     val ageGroup: AgeGroup = AgeGroup.DEFAULT,
     val level: EnglishLevel = EnglishLevel.DEFAULT,
+    /** The child's own topic in English (a chosen situation's English phrase, or a translated custom topic). */
     val customTopic: String = "",
-    val childName: String = ""
+    val childName: String = "",
+    /** v1.2.0: what the child actually typed (Korean or English) for the custom topic, if any. */
+    val customTopicRaw: String = "",
+    /** v1.2.0: Korean wording of the topic, only used for the optional (hidden by default) Korean line. */
+    val customTopicKo: String = ""
 )
 
 /** Result of one child turn, already decided between AI and the offline engine. */
@@ -58,15 +64,43 @@ class ConversationOrchestrator(
     private val ai: ConversationAi? = null
 ) {
 
+    /** v1.2.0: the custom topic in English only. Raw Korean typed by the child is translated here. */
+    private fun englishCustomTopic(ctx: CallContext): String {
+        val english = ctx.customTopic.trim().ifEmpty { ctx.customTopicRaw.trim() }
+        return if (english.isEmpty()) "" else TopicTranslator.toEnglish(english)
+    }
+
+    private fun koreanCustomTopic(ctx: CallContext): String {
+        for (candidate in listOf(ctx.customTopicKo, ctx.customTopicRaw, ctx.customTopic)) {
+            val raw = candidate.trim()
+            if (raw.isNotEmpty() && TopicTranslator.containsHangul(raw)) return raw
+        }
+        return ""
+    }
+
     fun opening(ctx: CallContext): Bilingual =
-        smart.opening(ctx.tutorId, ctx.topicId, ctx.level, ctx.ageGroup, ctx.customTopic, ctx.childName)
+        smart.opening(
+            ctx.tutorId,
+            ctx.topicId,
+            ctx.level,
+            ctx.ageGroup,
+            englishCustomTopic(ctx),
+            ctx.childName,
+            koreanCustomTopic(ctx)
+        )
 
     fun activeEngineName(): String = ai?.provider?.key ?: AiProvider.BUILT_IN.key
 
     fun tutorSystemPrompt(ctx: CallContext): String {
-        val custom = ctx.customTopic.trim()
+        val custom = englishCustomTopic(ctx)
+        val raw = ctx.customTopicRaw.trim().ifEmpty { ctx.customTopic.trim() }
         val guide = if (custom.isNotEmpty()) {
-            "the child's own chosen topic \"$custom\". Keep the conversation naturally on this topic and ask simple questions about it"
+            val base = "the child's own chosen topic \"$custom\". Keep the conversation naturally on this topic and ask simple questions about it"
+            if (TopicTranslator.containsHangul(raw)) {
+                "$base. The child typed the topic in Korean as \"$raw\" — translate it into simple, natural kid-friendly English (\"$custom\") and talk about that English topic"
+            } else {
+                base
+            }
         } else {
             smart.topicGuide(ctx.topicId, ctx.level)
         }
@@ -80,6 +114,10 @@ class ConversationOrchestrator(
             childName = ctx.childName
         )
     }
+
+    /** Never lets Korean letters reach the tutor's English speech bubble or TTS. */
+    private fun englishOnly(line: String, ctx: CallContext): String =
+        TopicTranslator.ensureEnglishOnly(line, listOf(ctx.childName))
 
     suspend fun respond(
         childText: String,
@@ -97,8 +135,9 @@ class ConversationOrchestrator(
             } catch (e: Exception) {
                 null
             }
-            if (aiResult != null && aiResult.reply.isNotBlank()) {
-                return fromAi(aiResult, trimmed, engine.provider.key)
+            val safeReply = aiResult?.reply?.let { englishOnly(it, ctx) }.orEmpty()
+            if (aiResult != null && safeReply.isNotBlank()) {
+                return fromAi(aiResult.copy(reply = safeReply), trimmed, engine.provider.key)
             }
         }
         return fromBuiltIn(trimmed, ctx, turnIndex, fallbackNotice = engine != null)
@@ -180,7 +219,7 @@ class ConversationOrchestrator(
             } catch (e: Exception) {
                 null
             }
-            val reply = aiResult?.reply?.trim().orEmpty()
+            val reply = aiResult?.reply?.let { englishOnly(it, ctx) }.orEmpty().trim()
             if (reply.isNotBlank()) {
                 return Bilingual(reply, aiResult?.koreanMeaning?.trim().orEmpty())
             }

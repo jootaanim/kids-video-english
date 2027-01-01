@@ -19,14 +19,35 @@
     <color name="warning_soft">#33200F</color>
     <color name="danger">#FF7A70</color>
     <color name="danger_soft">#2C1715</color>
-    <color name="bubble_tutor">#242E14</color>
-    <color name="ring_inner">#33C4FA0B</color>
-    <color name="ring_outer">#00C4FA0B</color>
+    <color name="bubble_tutor">#1C2A3A</color>
+    <color name="ring_inner">#339FD8F5</color>
+    <color name="ring_outer">#009FD8F5</color>
     <color name="mic_listening">#FF5A52</color>
     <color name="mic_listening_soft">#3A1715</color>
     <color name="mic_listening_text">#FFB4AE</color>
-    <color name="live_caption_bg">#242E14</color>
-    <color name="live_caption_stroke">#4A5A20</color>
-    <color name="live_caption_label">#C4FA0B</color>
+    <color name="live_caption_bg">#1C2A3A</color>
+    <color name="live_caption_stroke">#3E5F80</color>
+    <color name="live_caption_label">#BFD8F2</color>
     <color name="ic_launcher_background">#C4FA0B</color>
+
+    <!-- v1.2.0 pastel palette (dark equivalents) -->
+    <color name="navy">#EEF2F9</color>
+    <color name="hero_text">#C3D2E6</color>
+    <color name="pastel_sky">#223245</color>
+    <color name="pastel_sky_soft">#1B2837</color>
+    <color name="pastel_pink">#3A2630</color>
+    <color name="pastel_yellow">#3C3320</color>
+    <color name="pastel_cream">#3A3123</color>
+    <color name="pastel_mint">#1F3A30</color>
+    <color name="pastel_peach">#3D2C1F</color>
+    <color name="pastel_lilac">#2E2842</color>
+    <color name="pastel_lime">#2A3820</color>
+    <color name="pastel_border">#5E8FC7</color>
+    <color name="pastel_card_stroke">#33302A</color>
+    <color name="input_stroke">#3A362E</color>
+    <color name="kid_pill_bg">#3A3120</color>
+    <color name="kid_pill_stroke">#8A6A2A</color>
+    <color name="cta_warm">#E99A25</color>
+    <color name="on_cta">#FFFFFF</color>
+    <color name="chip_selected_stroke">#F2B44A</color>
 </resources>

@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">Guru perempuan ramah · suara cerah dan jelas</string>
     <string name="tutor_leo_intro">Guru laki-laki tenang · suara rendah dan mantap</string>
     <string name="tutor_selected">Dipilih</string>
-    <string name="home_topic_section">Topik hari ini</string>
+    <string name="home_topic_section">Mau ngobrol apa hari ini?</string>
     <string name="topic_self_intro">Perkenalan diri</string>
     <string name="topic_school">Kehidupan sekolah</string>
     <string name="topic_favorites">Kesukaan</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">Makanan</string>
     <string name="topic_travel">Liburan</string>
     <string name="topic_free_talk">Obrolan bebas</string>
-    <string name="home_start">Mulai video bahasa Inggris</string>
+    <string name="home_start">Mulai ngobrol!</string>
     <string name="home_engine_builtin">Saat ini memakai mode gratis</string>
     <string name="home_engine_ai">%1$s terhubung · %2$s</string>
     <string name="home_recent_title">Catatan ulasan terbaru</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">Nama anak Anda</string>
     <string name="home_child_name_hint">Contoh: Eunsung, 은성</string>
     <string name="home_custom_topic_label">Topik sendiri</string>
-    <string name="home_custom_topic_hint">Contoh: Pokémon, Dragon Masters, makan siang hari ini</string>
+    <string name="home_custom_topic_hint">Tulis topikmu… (mis. kereta salju, dinosaurus)</string>
     <string name="home_age_short">Usia</string>
     <string name="home_level_short">Level</string>
     <string name="age_6_7">6–7</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">Halaman kontak</string>
     <string name="toast_open_failed">Tidak ada aplikasi untuk membukanya</string>
     <string name="toast_cant_open_browser">Tidak dapat membuka browser</string>
+    <string name="home_kid_pill_default">Anakku</string>
+    <string name="home_today_friend">Teman hari ini · %1$s</string>
+    <string name="home_hero_subtitle">Ayo ngobrol bahasa Inggris dengan %1$s!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · Hubungkan AI untuk menerjemahkan topik apa pun</string>
+    <string name="settings_profile_section">Info anakku</string>
+    <string name="settings_profile_desc">Atur nama, usia, dan level bahasa Inggris di sini.</string>
 </resources>

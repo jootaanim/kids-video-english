@@ -102,7 +102,10 @@ class LocalizationTest {
             // v1.1.3: settings share / developer apps / contact · app info
             "settings_section_share", "settings_share_app", "settings_share_app_desc", "share_app_text",
             "settings_more_apps", "settings_more_apps_desc", "settings_contact", "settings_privacy",
-            "privacy_policy", "settings_version", "contact_page", "toast_open_failed", "toast_cant_open_browser"
+            "privacy_policy", "settings_version", "contact_page", "toast_open_failed", "toast_cant_open_browser",
+            // v1.2.0: pastel home (kid pill, hero card, custom topic preview) + settings profile card
+            "home_kid_pill_default", "home_today_friend", "home_hero_subtitle", "home_topic_preview",
+            "home_topic_preview_fallback", "settings_profile_section", "settings_profile_desc"
         )
         for (locale in locales) {
             val strings = stringsOf(locale)

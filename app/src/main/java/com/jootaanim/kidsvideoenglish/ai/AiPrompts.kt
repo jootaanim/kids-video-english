@@ -57,6 +57,8 @@ object AiPrompts {
             Child's English level: ${levelPromptRule(level)}
             Today's topic is "$topicTitle" ($topicGuide).
             Rules:
+            - Speak and write ONLY English in "reply". Never put Korean (Hangul) letters inside "reply".
+            - If the child's topic or words are in Korean, first translate them silently into natural kid-friendly English, then talk about that English topic. For example, if the child typed "눈썰매", say "sledding" — never "Let's talk about 눈썰매".
             - Match your vocabulary, sentence length and tone to the child's age group and English level above.
             - If the child's English has a grammar or word-choice problem, gently show the most natural sentence that fits their level.
             - Always be encouraging and never say the child is wrong.
@@ -80,6 +82,7 @@ object AiPrompts {
     fun repeatContinuationRule(repeatedSentence: String): String =
         """
         The child has just repeated the corrected sentence "$repeatedSentence" twice correctly.
+        Write "reply" in English only and never include Korean (Hangul) letters.
         Now continue the conversation: in "reply", say the next short line the tutor says to move on —
         ask one simple next question about today's topic that fits the child's age and level.
         Do not correct the child again and do not repeat the correction tip.

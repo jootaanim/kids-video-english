@@ -11,8 +11,8 @@ android {
         applicationId = "com.jootaanim.kidsvideoenglish"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.1.3"
+        versionCode = 6
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -59,7 +59,8 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                it.maxHeapSize = "1024m"
+                // Test JVM heap. Defaults to 1 GB; small build containers can lower it with TEST_MAX_HEAP.
+                it.maxHeapSize = System.getenv("TEST_MAX_HEAP") ?: "1024m"
                 // Robolectric sandboxes accumulate native graphics memory across classes; restart the
                 // test JVM every couple of classes so the full suite (unit + Robolectric + screenshots)
                 // stays within the container memory limit.

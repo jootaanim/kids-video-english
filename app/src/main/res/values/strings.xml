@@ -12,7 +12,7 @@
     <string name="tutor_emma_intro">Warm female tutor · bright, clear voice</string>
     <string name="tutor_leo_intro">Calm male tutor · deep, steady voice</string>
     <string name="tutor_selected">Selected</string>
-    <string name="home_topic_section">Today\'s topic</string>
+    <string name="home_topic_section">What shall we talk about today?</string>
     <string name="topic_self_intro">Introducing myself</string>
     <string name="topic_school">School life</string>
     <string name="topic_favorites">Favorites</string>
@@ -21,7 +21,7 @@
     <string name="topic_food">Food</string>
     <string name="topic_travel">Travel</string>
     <string name="topic_free_talk">Free talk</string>
-    <string name="home_start">Start video English</string>
+    <string name="home_start">Start talking!</string>
     <string name="home_engine_builtin">Talking in free mode right now</string>
     <string name="home_engine_ai">%1$s connected · %2$s</string>
     <string name="home_recent_title">Latest review note</string>
@@ -114,7 +114,7 @@
     <string name="home_child_name_label">Your child\'s name</string>
     <string name="home_child_name_hint">e.g. Eunsung</string>
     <string name="home_custom_topic_label">Custom topic</string>
-    <string name="home_custom_topic_hint">e.g. Pokémon, Dragon Masters, today\'s lunch</string>
+    <string name="home_custom_topic_hint">Type your own topic... (e.g. sledding, dinosaurs)</string>
     <string name="home_age_short">Age</string>
     <string name="home_level_short">Level</string>
     <string name="age_6_7">6–7</string>
@@ -233,4 +233,11 @@
     <string name="contact_page">Contact page</string>
     <string name="toast_open_failed">No app can open this</string>
     <string name="toast_cant_open_browser">Could not open the browser</string>
+    <string name="home_kid_pill_default">My kid</string>
+    <string name="home_today_friend">Today\'s friend · %1$s</string>
+    <string name="home_hero_subtitle">Let\'s chat in English with %1$s!</string>
+    <string name="home_topic_preview">→ %1$s</string>
+    <string name="home_topic_preview_fallback">→ %1$s · Connect AI to translate any topic</string>
+    <string name="settings_profile_section">My child\'s info</string>
+    <string name="settings_profile_desc">Set your child\'s name, age and English level here.</string>
 </resources>

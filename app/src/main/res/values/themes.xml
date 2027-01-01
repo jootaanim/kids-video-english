@@ -47,6 +47,16 @@
         <item name="android:textColor">@color/on_primary</item>
     </style>
 
+    <!-- v1.2.0 pastel home CTA: warm yellow-orange rounded pill -->
+    <style name="Widget.Kids.Button.Cta" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/cta_warm</item>
+        <item name="android:textColor">@color/on_cta</item>
+    </style>
+
     <style name="Widget.Kids.Button.Soft" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minHeight">44dp</item>
         <item name="cornerRadius">16dp</item>

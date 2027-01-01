@@ -69,8 +69,9 @@ import com.jootaanim.kidsvideoenglish.engine.CorrectionEngine
 import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
 import com.jootaanim.kidsvideoenglish.engine.RepeatPracticeTracker
 import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
-import com.jootaanim.kidsvideoenglish.engine.TopicCatalog
 import com.jootaanim.kidsvideoenglish.engine.TopicId
+import com.jootaanim.kidsvideoenglish.engine.TopicSituations
+import com.jootaanim.kidsvideoenglish.engine.TopicTranslator
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import com.jootaanim.kidsvideoenglish.reminder.ReminderSchedule
 import com.jootaanim.kidsvideoenglish.reminder.ReminderScheduler
@@ -111,14 +112,16 @@ class MainActivity : AppCompatActivity() {
     private var selectedTopic = TopicId.SELF_INTRO
     private var selectedAgeGroup = AgeGroup.DEFAULT
     private var selectedLevel = EnglishLevel.DEFAULT
-    private var showAllTopics = false
-    private val topicChipIds = mutableMapOf<Int, TopicId>()
+    private var selectedCategoryId = TopicSituations.categories.first().id
+    private val categoryChipIds = mutableMapOf<Int, String>()
+    private val situationChipIds = mutableMapOf<Int, String>()
     private val ageChipIds = mutableMapOf<Int, AgeGroup>()
     private val levelChipIds = mutableMapOf<Int, EnglishLevel>()
     private val dayChipIds = mutableMapOf<Int, Int>()
     private val speedChipIds = mutableMapOf<Int, Float>()
     private var updatingSpeedChips = false
-    private var updatingChips = false
+    private var updatingCategoryChips = false
+    private var updatingSituationChips = false
     private var updatingProfileChips = false
     private var updatingReminderChips = false
     private var updatingReminderSwitch = false
@@ -216,9 +219,9 @@ class MainActivity : AppCompatActivity() {
 
         setupBottomNav()
         setupCall()
+        setupSettings()
         setupHome()
         setupReview()
-        setupSettings()
         setupBanner()
         setupBackHandling()
 
@@ -378,111 +381,93 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------------------------------------------------------------------
-    // Home: age & level, recommended topics, tutor
+    // Home: pastel hero, 8 tutor cards, custom topic → categories → situations
     // ---------------------------------------------------------------------
 
     private fun setupHome() {
-        binding.screenHome.btnStart.setOnClickListener { startCall() }
-        binding.screenHome.btnToggleTopics.setOnClickListener {
-            showAllTopics = !showAllTopics
-            rebuildTopicChips()
-        }
+        val home = binding.screenHome
+        home.btnStart.setOnClickListener { startCall() }
         buildTutorCards()
-        setupChildNameAndCustomTopic()
-        buildProfileChips()
-        rebuildTopicChips()
+        setupHomeTopicSelector()
         applyProfileSelection()
         applyTutorSelection()
+        refreshKidPill()
     }
 
-    private data class TutorCardRef(val card: MaterialCardView, val badge: TextView)
+    private data class TutorCardRef(val card: MaterialCardView, val name: TextView)
 
     private val tutorCards = mutableMapOf<TutorId, TutorCardRef>()
 
+    /** Pastel card background for each of the 8 3D friends. */
+    private fun tutorPastelColor(tutor: TutorId): Int = ContextCompat.getColor(
+        this,
+        when (tutor) {
+            TutorId.EMMA -> R.color.pastel_pink
+            TutorId.LEO -> R.color.pastel_sky
+            TutorId.MIA -> R.color.pastel_yellow
+            TutorId.MAX -> R.color.pastel_mint
+            TutorId.COCO -> R.color.pastel_cream
+            TutorId.BORI -> R.color.pastel_lime
+            TutorId.RUBY -> R.color.pastel_pink
+            TutorId.MOMO -> R.color.pastel_lilac
+        }
+    )
+
     /**
-     * v1.1.1: builds one card for each of the 8 tutor/animal friends into the horizontal scroll
-     * row on the home screen (image, name, selected badge, one-line intro).
+     * v1.2.0: rounded pastel square avatar cards for the 8 3D friends on the home screen
+     * (2안 pastel card style: pastel background, avatar, name, thick border when selected).
      */
     private fun buildTutorCards() {
         val row = binding.screenHome.tutorRow
         row.removeAllViews()
         tutorCards.clear()
-        val primarySoftText = ContextCompat.getColor(this, R.color.primary_soft_text)
-        val outline = ContextCompat.getColor(this, R.color.outline)
-        val textPrimary = ContextCompat.getColor(this, R.color.text_primary)
-        val textSecondary = ContextCompat.getColor(this, R.color.text_secondary)
-        val surface = ContextCompat.getColor(this, R.color.surface)
+        val navy = ContextCompat.getColor(this, R.color.navy)
+        val unselectedStroke = ContextCompat.getColor(this, R.color.pastel_card_stroke)
         for (tutor in TutorId.entries) {
             val card = MaterialCardView(this).apply {
-                radius = dp(18).toFloat()
+                radius = dp(20).toFloat()
                 cardElevation = 0f
-                setCardBackgroundColor(surface)
-                strokeColor = outline
+                setCardBackgroundColor(tutorPastelColor(tutor))
+                strokeColor = unselectedStroke
                 strokeWidth = dp(1)
                 isClickable = true
                 isFocusable = true
-                layoutParams = LinearLayout.LayoutParams(dp(132), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                contentDescription = tutorName(tutor)
+                layoutParams = LinearLayout.LayoutParams(dp(84), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     marginEnd = dp(8)
                 }
                 setOnClickListener { selectTutor(tutor) }
             }
             val content = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(6), dp(8), dp(6), dp(8))
             }
             val image = ImageView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(104))
+                layoutParams = LinearLayout.LayoutParams(dp(60), dp(60))
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setImageResource(tutorImage(tutor))
                 contentDescription = tutorName(tutor)
             }
             content.addView(image)
-
-            val nameRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(6)
-                }
-            }
             val name = TextView(this).apply {
                 text = tutorName(tutor)
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(textPrimary)
+                setTextColor(navy)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(5) }
             }
-            val badge = TextView(this).apply {
-                text = getString(R.string.tutor_selected)
-                textSize = 9f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(primarySoftText)
-                setBackgroundResource(R.drawable.bg_pill_soft)
-                setPadding(dp(5), dp(1), dp(5), dp(1))
-                visibility = View.GONE
-            }
-            nameRow.addView(name)
-            nameRow.addView(badge)
-            content.addView(nameRow)
-
-            val intro = TextView(this).apply {
-                text = getString(tutorShortRes(tutor))
-                textSize = 10f
-                setTextColor(textSecondary)
-                maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(1)
-                }
-            }
-            content.addView(intro)
+            content.addView(name)
             card.addView(content)
             row.addView(card)
-            tutorCards[tutor] = TutorCardRef(card, badge)
+            tutorCards[tutor] = TutorCardRef(card, name)
         }
-        // Selected card stroke uses the theme primary.
         applyTutorSelection()
         // Keep the chosen card visible when the row is first laid out.
         binding.screenHome.svTutors.post {
@@ -492,19 +477,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupChildNameAndCustomTopic() {
+    /**
+     * v1.2.0: home topic selector — custom input on top, then pastel category tabs, then the
+     * detail situations for the selected category. Typing a custom topic overrides a situation;
+     * tapping a situation clears the custom override.
+     */
+    private fun setupHomeTopicSelector() {
         val home = binding.screenHome
-        updatingChildName = true
-        home.etChildName.setText(appPrefs.childName)
-        updatingChildName = false
-        home.etChildName.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (updatingChildName) return
-                appPrefs.childName = s?.toString().orEmpty()
-            }
-        })
         updatingCustomTopic = true
         home.etCustomTopic.setText(appPrefs.customTopic)
         updatingCustomTopic = false
@@ -515,15 +494,209 @@ class MainActivity : AppCompatActivity() {
                 if (updatingCustomTopic) return
                 val topic = s?.toString()?.trim().orEmpty()
                 appPrefs.customTopic = topic
-                if (topic.isNotBlank()) {
-                    updatingChips = true
-                    home.chipGroupTopics.clearCheck()
-                    updatingChips = false
-                } else {
-                    ensureTopicChecked()
+                if (topic.isNotBlank() && appPrefs.selectedSituation.isNotBlank()) {
+                    appPrefs.selectedSituation = ""
+                    applySituationSelection()
                 }
+                updateTopicPreview()
             }
         })
+        // Restore the last category tab and situation selection.
+        val savedSituation = TopicSituations.findSituation(appPrefs.selectedSituation)
+        selectedCategoryId = savedSituation?.categoryId
+            ?: TopicSituations.findCategory(appPrefs.selectedCategoryId).id
+        buildCategoryChips()
+        rebuildSituationChips()
+        applyCategorySelection()
+        applySituationSelection()
+        updateTopicPreview()
+    }
+
+    private fun isKoreanLocale(): Boolean =
+        resources.configuration.locales[0].language.equals("ko", ignoreCase = true)
+
+    private fun categoryLabel(category: com.jootaanim.kidsvideoenglish.engine.TopicCategory): String =
+        category.label(isKoreanLocale())
+
+    private fun situationLabel(situation: com.jootaanim.kidsvideoenglish.engine.TopicSituation): String =
+        situation.label(isKoreanLocale())
+
+    private fun pastelForCategory(categoryId: String): Int = ContextCompat.getColor(
+        this,
+        when (categoryId) {
+            "play" -> R.color.pastel_pink
+            "food" -> R.color.pastel_yellow
+            "sports" -> R.color.pastel_mint
+            "animals" -> R.color.pastel_peach
+            "school" -> R.color.pastel_sky
+            "travel" -> R.color.pastel_lilac
+            "season" -> R.color.pastel_cream
+            else -> R.color.pastel_lime
+        }
+    )
+
+    private fun styleCategoryChip(chip: Chip, categoryId: String) {
+        val pastel = pastelForCategory(categoryId)
+        val selectedStroke = ContextCompat.getColor(this, R.color.chip_selected_stroke)
+        val transparent = android.graphics.Color.TRANSPARENT
+        val navy = ContextCompat.getColor(this, R.color.navy)
+        chip.isCheckable = true
+        chip.isCheckedIconVisible = false
+        chip.chipBackgroundColor = ColorStateList.valueOf(pastel)
+        chip.chipStrokeColor = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(selectedStroke, transparent)
+        )
+        chip.chipStrokeWidth = dp(2).toFloat()
+        chip.setTextColor(navy)
+        chip.chipCornerRadius = dp(18).toFloat()
+        chip.textSize = 14f
+        chip.chipStartPadding = dp(8).toFloat()
+        chip.chipEndPadding = dp(8).toFloat()
+        chip.chipMinHeight = dp(46).toFloat()
+        chip.setTextStartPadding(0f)
+        chip.setTextEndPadding(0f)
+        chip.setEnsureMinTouchTargetSize(false)
+        chip.typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun styleSituationChip(chip: Chip) {
+        val surface = ContextCompat.getColor(this, R.color.surface)
+        val checkedBg = ContextCompat.getColor(this, R.color.pastel_sky_soft)
+        val outline = ContextCompat.getColor(this, R.color.pastel_border)
+        val selectedStroke = ContextCompat.getColor(this, R.color.chip_selected_stroke)
+        val navy = ContextCompat.getColor(this, R.color.navy)
+        chip.isCheckable = true
+        chip.isCheckedIconVisible = false
+        chip.chipBackgroundColor = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(checkedBg, surface)
+        )
+        chip.chipStrokeColor = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(selectedStroke, outline)
+        )
+        chip.chipStrokeWidth = 1.5f * resources.displayMetrics.density
+        chip.setTextColor(navy)
+        chip.chipCornerRadius = dp(14).toFloat()
+        chip.textSize = 13f
+        chip.chipStartPadding = dp(8).toFloat()
+        chip.chipEndPadding = dp(8).toFloat()
+        chip.chipMinHeight = dp(40).toFloat()
+        chip.setTextStartPadding(0f)
+        chip.setTextEndPadding(0f)
+        chip.setEnsureMinTouchTargetSize(false)
+    }
+
+    private fun buildCategoryChips() {
+        val group = binding.screenHome.chipGroupCategories
+        group.removeAllViews()
+        categoryChipIds.clear()
+        updatingCategoryChips = true
+        for (category in TopicSituations.categories) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleCategoryChip(chip, category.id)
+            chip.text = "${category.emoji} ${categoryLabel(category)}"
+            chip.isChecked = category.id == selectedCategoryId
+            categoryChipIds[chip.id] = category.id
+            group.addView(chip)
+        }
+        updatingCategoryChips = false
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (updatingCategoryChips) return@setOnCheckedStateChangeListener
+            val id = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val categoryId = categoryChipIds[id] ?: return@setOnCheckedStateChangeListener
+            if (categoryId == selectedCategoryId) return@setOnCheckedStateChangeListener
+            selectedCategoryId = categoryId
+            appPrefs.selectedCategoryId = categoryId
+            // A situation that belongs to another category is cleared when the tab changes.
+            val current = appPrefs.selectedSituation
+            if (current.isNotBlank() && TopicSituations.findSituation(current)?.categoryId != categoryId) {
+                appPrefs.selectedSituation = ""
+            }
+            rebuildSituationChips()
+            applySituationSelection()
+        }
+    }
+
+    private fun applyCategorySelection() {
+        updatingCategoryChips = true
+        val group = binding.screenHome.chipGroupCategories
+        val target = categoryChipIds.entries.firstOrNull { it.value == selectedCategoryId }?.key
+        if (target != null) group.check(target) else group.clearCheck()
+        updatingCategoryChips = false
+    }
+
+    /** Rebuilds the detail situation chips for the selected category (3–5 concrete situations). */
+    private fun rebuildSituationChips() {
+        val group = binding.screenHome.chipGroupSituations
+        group.removeAllViews()
+        situationChipIds.clear()
+        updatingSituationChips = true
+        val situations = TopicSituations.situationsFor(selectedCategoryId)
+        val selectedSituation = appPrefs.selectedSituation
+        for (situation in situations) {
+            val chip = Chip(this).apply { id = View.generateViewId() }
+            styleSituationChip(chip)
+            chip.text = situationLabel(situation)
+            chip.isChecked = situation.id == selectedSituation
+            situationChipIds[chip.id] = situation.id
+            group.addView(chip)
+        }
+        updatingSituationChips = false
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (updatingSituationChips) return@setOnCheckedStateChangeListener
+            val id = checkedIds.firstOrNull()
+            val situationId = if (id != null) situationChipIds[id] else null
+            appPrefs.selectedSituation = situationId.orEmpty()
+            if (!situationId.isNullOrBlank() && appPrefs.customTopic.isNotBlank()) {
+                // Picking a situation clears the custom topic override.
+                appPrefs.customTopic = ""
+                updatingCustomTopic = true
+                binding.screenHome.etCustomTopic.setText("")
+                updatingCustomTopic = false
+                updateTopicPreview()
+            }
+        }
+    }
+
+    private fun applySituationSelection() {
+        updatingSituationChips = true
+        val group = binding.screenHome.chipGroupSituations
+        val target = situationChipIds.entries.firstOrNull { it.value == appPrefs.selectedSituation }?.key
+        if (target != null) group.check(target) else group.clearCheck()
+        updatingSituationChips = false
+    }
+
+    /** Tiny English preview badge under the custom input when Korean is typed (e.g. "→ sledding"). */
+    private fun updateTopicPreview() {
+        val home = binding.screenHome
+        val raw = appPrefs.customTopic
+        if (raw.isBlank() || !TopicTranslator.containsHangul(raw)) {
+            home.tvTopicPreview.visibility = View.GONE
+            home.tvTopicPreview.text = ""
+            return
+        }
+        val translation = TopicTranslator.translate(raw)
+        home.tvTopicPreview.visibility = View.VISIBLE
+        home.tvTopicPreview.text = if (translation.matched) {
+            getString(R.string.home_topic_preview, translation.english)
+        } else {
+            getString(R.string.home_topic_preview_fallback, translation.english)
+        }
+    }
+
+    internal val topicPreviewTextForTest: String
+        get() = binding.screenHome.tvTopicPreview.text?.toString().orEmpty()
+
+    internal fun situationChipForTest(id: String): Chip? {
+        val target = situationChipIds.entries.firstOrNull { it.value == id }?.key ?: return null
+        return binding.screenHome.chipGroupSituations.findViewById(target)
+    }
+
+    internal fun categoryChipForTest(id: String): Chip? {
+        val target = categoryChipIds.entries.firstOrNull { it.value == id }?.key ?: return null
+        return binding.screenHome.chipGroupCategories.findViewById(target)
     }
 
     private fun chipColors(): Pair<ColorStateList, ColorStateList> {
@@ -563,11 +736,12 @@ class MainActivity : AppCompatActivity() {
         chip.setTextEndPadding(0f)
     }
 
+    /** v1.2.0: age / level chips now live at the top of the Settings tab. */
     private fun buildProfileChips() {
-        val home = binding.screenHome
+        val s = binding.screenSettings
         updatingProfileChips = true
 
-        home.chipGroupAges.removeAllViews()
+        s.chipGroupAges.removeAllViews()
         ageChipIds.clear()
         for (age in AgeGroup.entries) {
             val chip = Chip(this).apply { id = View.generateViewId() }
@@ -575,19 +749,18 @@ class MainActivity : AppCompatActivity() {
             chip.text = ageShortLabel(age)
             chip.isChecked = age == selectedAgeGroup
             ageChipIds[chip.id] = age
-            home.chipGroupAges.addView(chip)
+            s.chipGroupAges.addView(chip)
         }
-        home.chipGroupAges.setOnCheckedChangeListener { _, checkedId ->
+        s.chipGroupAges.setOnCheckedChangeListener { _, checkedId ->
             if (updatingProfileChips) return@setOnCheckedChangeListener
             val age = ageChipIds[checkedId] ?: return@setOnCheckedChangeListener
             if (age == selectedAgeGroup) return@setOnCheckedChangeListener
             selectedAgeGroup = age
             settingsRepo.saveSelectedAgeGroup(age)
             applyProfileSelection()
-            rebuildTopicChips()
         }
 
-        home.chipGroupLevels.removeAllViews()
+        s.chipGroupLevels.removeAllViews()
         levelChipIds.clear()
         for (level in EnglishLevel.entries) {
             val chip = Chip(this).apply { id = View.generateViewId() }
@@ -595,33 +768,32 @@ class MainActivity : AppCompatActivity() {
             chip.text = levelLabel(level)
             chip.isChecked = level == selectedLevel
             levelChipIds[chip.id] = level
-            home.chipGroupLevels.addView(chip)
+            s.chipGroupLevels.addView(chip)
         }
-        home.chipGroupLevels.setOnCheckedChangeListener { _, checkedId ->
+        s.chipGroupLevels.setOnCheckedChangeListener { _, checkedId ->
             if (updatingProfileChips) return@setOnCheckedChangeListener
             val level = levelChipIds[checkedId] ?: return@setOnCheckedChangeListener
             if (level == selectedLevel) return@setOnCheckedChangeListener
             selectedLevel = level
             settingsRepo.saveSelectedLevel(level)
             applyProfileSelection()
-            rebuildTopicChips()
         }
         updatingProfileChips = false
     }
 
     private fun applyProfileSelection() {
         updatingProfileChips = true
-        val home = binding.screenHome
+        val s = binding.screenSettings
         val ageTarget = ageChipIds.entries.firstOrNull { it.value == selectedAgeGroup }?.key
-        if (ageTarget != null && home.chipGroupAges.checkedChipId != ageTarget) {
-            home.chipGroupAges.check(ageTarget)
+        if (ageTarget != null && s.chipGroupAges.checkedChipId != ageTarget) {
+            s.chipGroupAges.check(ageTarget)
         }
         val levelTarget = levelChipIds.entries.firstOrNull { it.value == selectedLevel }?.key
-        if (levelTarget != null && home.chipGroupLevels.checkedChipId != levelTarget) {
-            home.chipGroupLevels.check(levelTarget)
+        if (levelTarget != null && s.chipGroupLevels.checkedChipId != levelTarget) {
+            s.chipGroupLevels.check(levelTarget)
         }
         updatingProfileChips = false
-        home.tvProfileSummary.text = getString(
+        s.tvProfileSummary.text = getString(
             R.string.home_profile_summary,
             ageShortLabel(selectedAgeGroup),
             ageDescLabel(selectedAgeGroup),
@@ -630,71 +802,12 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun rebuildTopicChips() {
-        val home = binding.screenHome
-        val group = home.chipGroupTopics
-        group.removeAllViews()
-        topicChipIds.clear()
-        val recommended = TopicCatalog.recommended(selectedAgeGroup, selectedLevel)
-        val topics = if (showAllTopics) {
-            TopicCatalog.orderedFor(selectedAgeGroup, selectedLevel).map { it.id }
+    private fun refreshKidPill() {
+        val name = appPrefs.childName.trim()
+        binding.screenHome.tvKidPill.text = if (name.isNotEmpty()) {
+            name
         } else {
-            recommended.map { it.id }
-        }
-        // Keep the selection inside the visible list; otherwise pick the first recommended topic.
-        if (topics.none { it == selectedTopic }) {
-            val fallback = recommended.firstOrNull()?.id ?: topics.firstOrNull()
-            if (fallback != null) {
-                selectedTopic = fallback
-                settingsRepo.saveSelectedTopic(fallback)
-            }
-        }
-        updatingChips = true
-        for (topic in topics) {
-            val chip = Chip(this).apply { id = View.generateViewId() }
-            styleChoiceChip(chip)
-            chip.text = getString(topicTitleRes(topic))
-            chip.isChecked = topic == selectedTopic
-            topicChipIds[chip.id] = topic
-            group.addView(chip)
-        }
-        updatingChips = false
-        group.setOnCheckedChangeListener { _, checkedId ->
-            if (updatingChips) return@setOnCheckedChangeListener
-            val topic = topicChipIds[checkedId] ?: return@setOnCheckedChangeListener
-            selectedTopic = topic
-            settingsRepo.saveSelectedTopic(topic)
-            // Picking a built-in topic chip clears a custom topic typed on the home screen.
-            if (appPrefs.customTopic.isNotBlank()) {
-                appPrefs.customTopic = ""
-                updatingCustomTopic = true
-                home.etCustomTopic.setText("")
-                updatingCustomTopic = false
-            }
-        }
-        home.tvTopicCount.text = getString(R.string.home_topic_count_recommended, recommended.size)
-        home.btnToggleTopics.text = if (showAllTopics) {
-            getString(R.string.home_topics_show_less, recommended.size)
-        } else {
-            getString(R.string.home_topics_show_all, TopicId.entries.size)
-        }
-        if (appPrefs.customTopic.isBlank()) {
-            ensureTopicChecked()
-        } else {
-            updatingChips = true
-            group.clearCheck()
-            updatingChips = false
-        }
-    }
-
-    private fun ensureTopicChecked() {
-        val group = binding.screenHome.chipGroupTopics
-        if (appPrefs.customTopic.isNotBlank()) return
-        val targetId = topicChipIds.entries.firstOrNull { it.value == selectedTopic }?.key
-        if (targetId != null && group.checkedChipId != targetId) {
-            updatingChips = true
-            group.check(targetId)
-            updatingChips = false
+            getString(R.string.home_kid_pill_default)
         }
     }
 
@@ -705,14 +818,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyTutorSelection() {
-        val primary = ContextCompat.getColor(this, R.color.primary)
-        val outline = ContextCompat.getColor(this, R.color.outline)
+        val selectedStroke = ContextCompat.getColor(this, R.color.pastel_border)
+        val unselectedStroke = ContextCompat.getColor(this, R.color.pastel_card_stroke)
         for ((tutor, ref) in tutorCards) {
             val isSelected = tutor == selectedTutor
-            ref.card.strokeColor = if (isSelected) primary else outline
+            ref.card.strokeColor = if (isSelected) selectedStroke else unselectedStroke
             ref.card.strokeWidth = dp(if (isSelected) 2 else 1)
-            ref.badge.visibility = if (isSelected) View.VISIBLE else View.GONE
         }
+
+        val home = binding.screenHome
+        home.tvHeroFriend.text = getString(R.string.home_today_friend, tutorName(selectedTutor))
+        home.tvHeroSubtitle.text = getString(R.string.home_hero_subtitle, tutorName(selectedTutor))
+        home.ivHeroTutor.setImageResource(tutorImage(selectedTutor))
+        home.ivHeroTutor.contentDescription = tutorName(selectedTutor)
 
         val call = binding.screenCall
         call.ivTutor.setImageResource(tutorImage(selectedTutor))
@@ -730,9 +848,12 @@ class MainActivity : AppCompatActivity() {
         } else {
             getString(R.string.home_engine_builtin)
         }
+        refreshKidPill()
         applyProfileSelection()
         applyTutorSelection()
-        ensureTopicChecked()
+        applyCategorySelection()
+        applySituationSelection()
+        updateTopicPreview()
 
         val latest = sessionStore.latest()
         if (latest == null) {
@@ -927,16 +1048,45 @@ class MainActivity : AppCompatActivity() {
         val topic = selectedTopic
         val tutor = selectedTutor
         val childName = appPrefs.childName
-        val customTopic = appPrefs.customTopic
-        val effectiveTopicTitle = if (customTopic.isNotBlank()) customTopic else getString(topicTitleRes(topic))
+        // v1.2.0: the session topic can come from the custom input (Korean is translated to
+        // English) or from the chosen detail situation. Raw Hangul never reaches the tutor line.
+        val rawCustom = appPrefs.customTopic.trim()
+        val situation = TopicSituations.findSituation(appPrefs.selectedSituation)
+        val translation = if (rawCustom.isNotBlank()) TopicTranslator.translate(rawCustom) else null
+        val topicTitle: String
+        val customEnglish: String
+        val customRaw: String
+        val customKorean: String
+        when {
+            translation != null -> {
+                topicTitle = translation.display
+                customEnglish = translation.english
+                customRaw = rawCustom
+                customKorean = rawCustom
+            }
+            situation != null -> {
+                topicTitle = situation.displayEnglish
+                customEnglish = situation.english
+                customRaw = ""
+                customKorean = situationLabel(situation)
+            }
+            else -> {
+                topicTitle = getString(topicTitleRes(topic))
+                customEnglish = ""
+                customRaw = ""
+                customKorean = ""
+            }
+        }
         val ctx = CallContext(
             tutorId = tutor,
             topicId = topic,
-            topicTitle = effectiveTopicTitle,
+            topicTitle = topicTitle,
             ageGroup = selectedAgeGroup,
             level = selectedLevel,
-            customTopic = customTopic,
-            childName = childName
+            customTopic = customEnglish,
+            childName = childName,
+            customTopicRaw = customRaw,
+            customTopicKo = customKorean
         )
         val settings = settingsRepo.load()
         val builtOrchestrator = orchestratorOverrideForTest ?: ConversationOrchestrator(
@@ -970,7 +1120,7 @@ class MainActivity : AppCompatActivity() {
         call.etInput.setText("")
         updateRepeatUi()
         refreshSendButton()
-        call.tvCallTopic.text = effectiveTopicTitle
+        call.tvCallTopic.text = topicTitle
         call.tvTutorBadge.text = getString(
             R.string.call_tutor_meta,
             tutorName(tutor),
@@ -990,13 +1140,21 @@ class MainActivity : AppCompatActivity() {
         speakTutor(opening.en)
     }
 
+    /** Korean tokens allowed inside English lines: only the child's own name (e.g. "Hi, 은성!"). */
+    private fun englishKeepTokens(): List<String> {
+        val name = appPrefs.childName.trim()
+        return if (name.isEmpty()) emptyList() else listOf(name)
+    }
+
     /**
      * v1.1.2: [forceEnglish] marks correction guidance (the "Almost! Try saying …" line and repeat
      * feedback) which must always be shown in English even when the English-text setting is OFF.
+     * v1.2.0: the English line is sanitised so Korean topic words never appear inside it.
      */
     private fun renderTutorLine(english: String, korean: String, forceEnglish: Boolean = false) {
         val call = binding.screenCall
-        lastTutorEnglish = english
+        val safeEnglish = TopicTranslator.ensureEnglishOnly(english, englishKeepTokens())
+        lastTutorEnglish = safeEnglish
         lastTutorLineForceEnglish = forceEnglish
         applyTutorLineText()
         lastTutorKo = korean
@@ -1054,14 +1212,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun speakTutor(text: String, slowdown: Float = 1f) {
-        if (text.isBlank()) return
+        val safeText = TopicTranslator.ensureEnglishOnly(text, englishKeepTokens())
+        if (safeText.isBlank()) return
         val tutor = selectedTutor
         if (micController.state != MicState.LISTENING) {
             micController.render(MicState.SPEAKING, tutorName = tutorName(tutor))
         }
         callAnimator.setSpeaking(true)
         speech.speak(
-            text = text,
+            text = safeText,
             gender = tutorVoiceGender(tutor),
             preferredPitch = tutor.pitch,
             preferredRate = effectiveRateFor(tutor, slowdown),
@@ -1936,6 +2095,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSettings() {
         val s = binding.screenSettings
+        // v1.2.0: the child's name, age and English level moved from the Home screen to the top
+        // of Settings. The kid name pill on the Home header mirrors the name typed here.
+        updatingChildName = true
+        s.etChildName.setText(appPrefs.childName)
+        updatingChildName = false
+        s.etChildName.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (updatingChildName) return
+                appPrefs.childName = s?.toString().orEmpty()
+                refreshKidPill()
+            }
+        })
+        buildProfileChips()
+
         s.rgProvider.setOnCheckedChangeListener { _: RadioGroup, _: Int ->
             if (updatingSettings) return@setOnCheckedChangeListener
             showProviderFields(selectedProvider())
@@ -2191,6 +2366,11 @@ class MainActivity : AppCompatActivity() {
     private fun populateSettings() {
         val s = binding.screenSettings
         val settings = settingsRepo.load()
+        updatingChildName = true
+        if (s.etChildName.text?.toString() != appPrefs.childName) {
+            s.etChildName.setText(appPrefs.childName)
+        }
+        updatingChildName = false
         updatingSettings = true
         s.rgProvider.check(
             when (settings.provider) {
@@ -2207,6 +2387,7 @@ class MainActivity : AppCompatActivity() {
         refreshSpeechSpeedUi()
         updateApiSttSwitchState()
         s.tvVersion.text = "v" + appVersionName()
+        applyProfileSelection()
         showProviderFields(settings.provider)
         refreshReminderUi()
     }
@@ -2445,9 +2626,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.3"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.0"
     } catch (e: Exception) {
-        "1.1.3"
+        "1.2.0"
     }
 
     // ---------------------------------------------------------------------

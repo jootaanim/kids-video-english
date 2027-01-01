@@ -76,6 +76,20 @@ class AppPrefs(context: Context) {
             prefs.edit().putString(KEY_CHILD_NAME, value.trim().take(MAX_CHILD_NAME)).apply()
         }
 
+    /** v1.2.0: last pastel category tab picked on the home topic selector (blank = first tab). */
+    var selectedCategoryId: String
+        get() = prefs.getString(KEY_SELECTED_CATEGORY, "").orEmpty().trim()
+        set(value) {
+            prefs.edit().putString(KEY_SELECTED_CATEGORY, value.trim().take(40)).apply()
+        }
+
+    /** v1.2.0: chosen detail situation card id on the home topic selector (blank = none). */
+    var selectedSituation: String
+        get() = prefs.getString(KEY_SELECTED_SITUATION, "").orEmpty().trim()
+        set(value) {
+            prefs.edit().putString(KEY_SELECTED_SITUATION, value.trim().take(40)).apply()
+        }
+
     companion object {
         const val PREFS_NAME = "app_prefs"
         const val KEY_SHOW_KOREAN_TRANSLATION = "show_korean_translation"
@@ -85,6 +99,8 @@ class AppPrefs(context: Context) {
         const val KEY_USE_API_STT = "use_api_stt"
         const val KEY_CUSTOM_TOPIC = "custom_topic"
         const val KEY_CHILD_NAME = "child_name"
+        const val KEY_SELECTED_CATEGORY = "selected_category_id"
+        const val KEY_SELECTED_SITUATION = "selected_situation_id"
         const val MAX_CUSTOM_TOPIC = 40
         const val MAX_CHILD_NAME = 24
 
