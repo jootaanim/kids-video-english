@@ -194,7 +194,8 @@ class AutoMicAndPersonalizationTest {
 
         val prompt = orchestrator.tutorSystemPrompt(ctx)
         assertTrue(prompt.contains("The child's name is \"은성\"."))
-        assertTrue(prompt.contains("Greet them by name at the start"))
+        assertTrue("v1.2.2: the model is told the name is already known", prompt.contains("You already know their name"))
+        assertTrue("v1.2.2: the model must never ask the name again", prompt.contains("NEVER ask their name"))
         assertTrue(prompt.contains("Today's topic is \"Pokémon\""))
         assertTrue(prompt.contains("the child's own chosen topic"))
         // v1.2.0: the AI is told to translate Korean topics and to answer in English only.
@@ -237,14 +238,14 @@ class AutoMicAndPersonalizationTest {
         assertEquals("은성", reloaded.findViewById<EditText>(R.id.etChildName).text.toString())
         assertEquals("포켓몬", reloaded.findViewById<EditText>(R.id.etCustomTopic).text.toString())
 
-        // Choosing a detail situation clears the custom topic input.
-        val situationChip = reloaded.situationChipForTest("play_sledding")
-        assertNotNull("play_sledding chip should be visible in the first category", situationChip)
-        situationChip!!.performClick()
+        // v1.2.2: choosing a basic topic clears the custom topic input.
+        val topicChip = reloaded.topicChipForTest(TopicId.DINOSAURS)
+        assertNotNull("dinosaur topic chip should be in the one-screen topic picker", topicChip)
+        topicChip!!.performClick()
         idle()
         assertEquals("", AppPrefs(reloaded).customTopic)
         assertEquals("", reloaded.findViewById<EditText>(R.id.etCustomTopic).text.toString())
-        assertEquals("play_sledding", AppPrefs(reloaded).selectedSituation)
+        assertEquals(TopicId.DINOSAURS, SettingsRepository(reloaded).selectedTopic())
     }
 
     @Test

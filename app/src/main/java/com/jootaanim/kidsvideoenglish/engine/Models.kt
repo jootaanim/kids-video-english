@@ -68,7 +68,7 @@ enum class EnglishLevel(val key: String, val rank: Int) {
     }
 }
 
-/** Conversation topics shown on the home screen (24 topics). */
+/** Conversation topics shown on the home screen (35 basic topics, v1.2.2). */
 enum class TopicId(val key: String) {
     // Starter / younger learners
     SELF_INTRO("self_intro"),
@@ -98,6 +98,20 @@ enum class TopicId(val key: String) {
     WORLD_CULTURE("world_culture"),
     SPACE_SCIENCE("space_science"),
     MINI_DEBATE("mini_debate"),
+
+    // v1.2.2: more everyday basic topics children ask for
+    WINTER_PLAY("winter_play"),
+    SUMMER_BEACH("summer_beach"),
+    DINOSAURS("dinosaurs"),
+    MUSIC_DANCE("music_dance"),
+    SHOPPING("shopping"),
+    HEALTH_BODY("health_body"),
+    TRANSPORT("transport"),
+    COOKING_BAKING("cooking_baking"),
+    ROBOTS_SCIENCE("robots_science"),
+    ART_CRAFT("art_craft"),
+    NATURE_INSECTS("nature_insects"),
+
     FREE_TALK("free_talk");
 
     companion object {

@@ -250,4 +250,18 @@
     <string name="call_child_label">Ich</string>
     <string name="call_no_answer">Ich höre zu. Sag etwas auf Englisch!</string>
     <string name="picker_close">Schließen</string>
+    <string name="topic_winter_play">Schlitten &amp; Winter Spaß</string>
+    <string name="topic_summer_beach">Strand &amp; Sommerferien</string>
+    <string name="topic_dinosaurs">Dinosaurier</string>
+    <string name="topic_music_dance">Musik &amp; Tanzen</string>
+    <string name="topic_shopping">Einkaufen &amp; Supermarkt</string>
+    <string name="topic_health_body">Krankenhaus &amp; Gesundheit</string>
+    <string name="topic_transport">Verkehrsmittel</string>
+    <string name="topic_cooking_baking">Kochen &amp; Backen</string>
+    <string name="topic_robots_science">Roboter &amp; Wissenschaft</string>
+    <string name="topic_art_craft">Zeichnen &amp; Basteln</string>
+    <string name="topic_nature_insects">Natur und Insekten</string>
+    <string name="call_conversation_ended">Das Gespräch ist beendet</string>
+    <string name="call_new_conversation">Neues Gespräch starten</string>
+    <string name="call_view_review">Meine Wiederholung ansehen</string>
 </resources>

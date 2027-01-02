@@ -250,4 +250,18 @@
     <string name="call_child_label">我</string>
     <string name="call_no_answer">我在聽，用英文說說看吧！</string>
     <string name="picker_close">關閉</string>
+    <string name="topic_winter_play">雪橇・冬季玩樂</string>
+    <string name="topic_summer_beach">海邊・暑假</string>
+    <string name="topic_dinosaurs">恐龍</string>
+    <string name="topic_music_dance">音樂・跳舞</string>
+    <string name="topic_shopping">購物・超市</string>
+    <string name="topic_health_body">醫院・健康</string>
+    <string name="topic_transport">交通工具</string>
+    <string name="topic_cooking_baking">料理・烘焙</string>
+    <string name="topic_robots_science">機器人・科學</string>
+    <string name="topic_art_craft">畫畫・手作</string>
+    <string name="topic_nature_insects">自然・昆蟲</string>
+    <string name="call_conversation_ended">對話結束了</string>
+    <string name="call_new_conversation">開始新對話</string>
+    <string name="call_view_review">查看複習</string>
 </resources>

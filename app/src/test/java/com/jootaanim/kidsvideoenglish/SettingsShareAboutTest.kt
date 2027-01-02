@@ -121,8 +121,9 @@ class SettingsShareAboutTest {
         val all = texts(activity.window.decorView)
         assertTrue(all.contains("앱 공유하기"))
         assertTrue(all.contains("개발자의 다른 앱 보기"))
-        assertTrue(all.contains("친구에게 키즈영어친구를 알려 주세요"))
-        assertTrue(all.contains("개발자가 만든 다른 앱을 둘러보세요"))
+        // v1.2.2 (rule 16): self-explanatory rows carry no gray description under the title.
+        assertFalse("rule 16: no description under 앱 공유하기", all.contains("친구에게 키즈영어친구를 알려 주세요"))
+        assertFalse("rule 16: no description under 개발자의 다른 앱 보기", all.contains("개발자가 만든 다른 앱을 둘러보세요"))
         assertTrue(all.contains("문의하기 · 앱 정보"))
         assertTrue(all.contains("개인정보처리방침"))
         assertTrue(all.contains("버전"))
@@ -130,7 +131,7 @@ class SettingsShareAboutTest {
         assertEquals("psdus", activity.findViewById<TextView>(R.id.tvContactValue).text.toString())
         val version = activity.findViewById<TextView>(R.id.tvVersion).text.toString()
         assertTrue("version starts with v: $version", version.matches(Regex("v\\d+\\.\\d+\\.\\d+")))
-        assertEquals("v1.2.1", version)
+        assertEquals("v1.2.2", version)
         activity.finish()
     }
 

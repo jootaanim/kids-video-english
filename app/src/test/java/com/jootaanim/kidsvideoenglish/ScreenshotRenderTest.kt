@@ -13,6 +13,8 @@ import com.jootaanim.kidsvideoenglish.engine.TutorId
 import com.jootaanim.kidsvideoenglish.security.SettingsRepository
 import com.jootaanim.kidsvideoenglish.ui.MainActivity
 import com.jootaanim.kidsvideoenglish.ui.MicState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,14 +22,13 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
 /**
- * Renders the real Android views with Robolectric native graphics so the v1.2.1 design can be
+ * Renders the real Android views with Robolectric native graphics so the v1.2.2 screens can be
  * inspected as actual PNGs without a device.
  * Output: PNG files in app/build/screenshots (and copied for pickup when project.root is set).
  */
@@ -69,8 +70,7 @@ class ScreenshotRenderTest {
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         layoutRoot(activity)
         val callScroll = activity.findViewById<ScrollView?>(R.id.callScroll)
-        val cardCorrection = activity.findViewById<View?>(R.id.cardCorrection)
-        if (callScroll != null && cardCorrection?.visibility == View.VISIBLE) {
+        if (callScroll != null && activity.findViewById<View>(R.id.screenCall).visibility == View.VISIBLE) {
             val content = callScroll.getChildAt(0)
             if (content != null) {
                 callScroll.scrollTo(0, (content.bottom - callScroll.height).coerceAtLeast(0))
@@ -98,91 +98,65 @@ class ScreenshotRenderTest {
         save(bitmap, name)
     }
 
-    /** Draws the popup window exactly as the device shows it (rounded dialog + scrim omitted). */
-    private fun renderDialog(name: String) {
-        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
-        val decor = ShadowDialog.getLatestDialog()?.window?.decorView
-            ?: throw AssertionError("dialog window not available")
-        renderView(decor, name)
-    }
-
-    private fun thomeScrollToBottom(activity: MainActivity) {
-        val homeScroll = activity.findViewById<ScrollView>(R.id.screenHome)
-        val content = homeScroll.getChildAt(0) ?: return
-        homeScroll.scrollTo(0, (content.bottom - homeScroll.height).coerceAtLeast(0))
-    }
-
     @Test
-    fun renderV121Screens() {
+    fun renderV122Screens() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         context.getSharedPreferences(SettingsRepository.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
         context.getSharedPreferences(AppPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
-        AppPrefs(context).childName = "은성"
-        SettingsRepository(context).saveSelectedTutor(TutorId.LEO)
+        AppPrefs(context).childName = "Ella"
+        SettingsRepository(context).saveSelectedTutor(TutorId.COCO)
+        SettingsRepository(context).saveSelectedTopic(com.jootaanim.kidsvideoenglish.engine.TopicId.SELF_INTRO)
 
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
 
         // 1. Home (pastel, friend/topic picker rows, 대화 엔진 heading, no review note).
-        render(activity, "v121_01_home")
-        thomeScrollToBottom(activity)
-        layoutRoot(activity)
-        render(activity, "v121_02_home_engine_section")
-        activity.findViewById<ScrollView>(R.id.screenHome).scrollTo(0, 0)
-        layoutRoot(activity)
+        render(activity, "v122_01_home")
 
-        // 2. Friend popup: all 8 friends in one grid.
-        activity.findViewById<View>(R.id.cardFriendPicker).performClick()
-        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
-        assertTrue("friend popup opens", activity.isFriendPickerShowing())
-        renderView(activity.friendPickerContentForTest, "v121_03_friend_popup")
-        activity.closePickersForTest()
-        ShadowLooper.idleMainLooper(200, TimeUnit.MILLISECONDS)
-
-        // 3. Topic popup: 8 categories + the 4 situations of the chosen category.
-        activity.categoryChipForTest("food")?.performClick()
-        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
+        // 2. Topic popup: every basic topic (35) in one screen, no sub-topic step.
         activity.findViewById<View>(R.id.cardTopicPicker).performClick()
         ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
         assertTrue("topic popup opens", activity.isTopicPickerShowing())
-        renderView(activity.topicPickerContentForTest, "v121_04_topic_popup")
+        renderView(activity.topicPickerContentForTest, "v122_02_topic_picker")
         activity.closePickersForTest()
         ShadowLooper.idleMainLooper(200, TimeUnit.MILLISECONDS)
 
-        // 4. Call with several turns of history (tutor line, child line, correction card).
+        // 3. Self-introduction first call with the child's name already set:
+        //    greeting uses "Ella" and asks another question (age), never "What's your name?".
         activity.findViewById<View>(R.id.btnStart).performClick()
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         activity.applyMicStateForTest(MicState.SPEAKING)
         layoutRoot(activity)
-        sendTurn(activity, "My name is Mina.")
-        sendTurn(activity, "I go to school yesterday")
-        activity.applyMicStateForTest(MicState.SPEAKING)
-        layoutRoot(activity)
-        render(activity, "v121_05_call_history_correction")
+        val opening = activity.lastTutorEnglishForTest
+        assertTrue("greets by name: $opening", opening.contains("Hi, Ella!"))
+        assertFalse("never asks the name again: $opening", opening.contains("your name", ignoreCase = true))
+        assertTrue("moves on to another question: $opening", opening.contains("?"))
+        render(activity, "v122_03_self_intro_call")
 
-        // 5. End the call -> review detail, then the review tab and Settings.
-        activity.findViewById<View>(R.id.btnEndCall).performClick()
-        val detail = activity.findViewById<View>(R.id.screenReviewDetail)
-        var waited = 0
-        while (detail.visibility != View.VISIBLE && waited < 60) {
-            ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
-            Thread.sleep(50)
-            waited++
-        }
-        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
+        // 4. Two farewells: the first goodbye is answered, the second ends the conversation
+        //    cleanly with the "chat ended / new chat / see review" card and disabled input row.
+        sendTurn(activity, "See you next time.")
+        assertFalse("first goodbye does not end the chat", activity.isConversationOverForTest)
+        sendTurn(activity, "Have a wonderful day.")
+        assertTrue("second goodbye ends the chat", activity.isConversationOverForTest)
+        activity.applyMicStateForTest(MicState.IDLE)
         layoutRoot(activity)
-        render(activity, "v121_06_review_detail")
+        render(activity, "v122_04_farewell_ended")
 
-        activity.findViewById<View>(R.id.btnBackReview).performClick()
-        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
-        layoutRoot(activity)
-        render(activity, "v121_07_review_list")
+        controller.pause().stop().destroy()
+    }
 
+    @Test
+    fun renderSettingsTopShareCard() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.getSharedPreferences(SettingsRepository.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(AppPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
         activity.findViewById<View>(R.id.tabSettings).performClick()
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         layoutRoot(activity)
-        render(activity, "v121_08_settings")
-
+        render(activity, "v122_05_settings")
         controller.pause().stop().destroy()
     }
 
@@ -198,13 +172,13 @@ class ScreenshotRenderTest {
     fun renderEnglishHomeAndSettings() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        render(activity, "v121_09_home_en")
+        render(activity, "v122_06_home_en")
         activity.findViewById<View>(R.id.tabSettings).performClick()
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         activity.findViewById<View>(R.id.rbOpenai).performClick()
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
         layoutRoot(activity)
-        render(activity, "v121_10_settings_en")
+        render(activity, "v122_07_settings_en")
         controller.pause().stop().destroy()
     }
 
@@ -218,6 +192,10 @@ class ScreenshotRenderTest {
         assertTrue("engine heading", engine.isNotBlank())
         assertTrue(activity.findViewById<TextView>(R.id.tvFriendPickerCta).text.toString().isNotBlank())
         assertTrue(activity.findViewById<TextView>(R.id.tvTopicPickerCta).text.toString().isNotBlank())
+        assertEquals(
+            "지금 주제 · 🙋 자기소개",
+            activity.findViewById<TextView>(R.id.tvTopicPickerValue).text.toString()
+        )
         controller.pause().stop().destroy()
     }
 }

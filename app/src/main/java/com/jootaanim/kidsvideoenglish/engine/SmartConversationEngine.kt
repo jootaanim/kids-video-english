@@ -8,8 +8,35 @@ data class SmartContext(
     val childText: String,
     val correction: CorrectionResult,
     val ageGroup: AgeGroup = AgeGroup.DEFAULT,
-    val level: EnglishLevel = EnglishLevel.DEFAULT
+    val level: EnglishLevel = EnglishLevel.DEFAULT,
+    /** v1.2.2: when set, the tutor already knows the child's name and never asks for it again. */
+    val childName: String = ""
 )
+
+/**
+ * v1.2.2: recognizes questions that ask the child's own name ("What is your name?",
+ * "Tell me your name again.", "이름이 뭐야?"). Questions about someone else's name (for example
+ * "What is your dog's name?") are NOT name-of-the-child questions and stay untouched.
+ */
+object ChildNameQuestions {
+
+    private val english = Regex(
+        "(?i)\\b(" +
+            "what('s| is| was) your name|" +
+            "tell me your name|" +
+            "say your name|" +
+            "your name again|" +
+            "how do you spell your name|" +
+            "can you tell me your name|" +
+            "what do people call you" +
+            ")\\b"
+    )
+
+    private val korean = Regex("이름이\\s*뭐|이름은\\s*뭐|이름을\\s*(한\\s*번\\s*더\\s*|다시\\s*)?말해|네\\s*이름")
+
+    fun asksChildName(text: String): Boolean =
+        english.containsMatchIn(text) || korean.containsMatchIn(text)
+}
 
 /**
  * Offline, free conversation engine. It keeps a natural multi-turn flow per topic and English level,
@@ -52,6 +79,12 @@ class SmartConversationEngine(
         "Almost! Say \"%s\". " to "거의 다 왔어! \"%s\"라고 말해 보자. "
     )
 
+    /** Used when a topic opening asks the name but the name is already known. */
+    private val fallbackNamedQuestion = Bilingual(
+        "What do you like to do for fun?",
+        "재미있게 뭐 하는 걸 좋아해?"
+    )
+
     fun tutorName(tutorId: TutorId): String = tutorId.displayName
 
     fun opening(
@@ -92,19 +125,30 @@ class SmartConversationEngine(
             )
         }
         val script = scriptFor(topicId, level)
+        // v1.2.2: with the child's name already known, never open by asking the name again —
+        // jump straight to the next real question (age, favorites, hobbies, food, school, family…).
+        val question = if (name.isNotEmpty() && ChildNameQuestions.asksChildName(script.opening.en)) {
+            script.prompts.firstOrNull { !ChildNameQuestions.asksChildName(it.en) } ?: fallbackNamedQuestion
+        } else {
+            script.opening
+        }
         return Bilingual(
-            "$greetingEn ${script.opening.en}",
-            "$greetingKo ${script.opening.ko}"
+            "$greetingEn ${question.en}",
+            "$greetingKo ${question.ko}"
         )
     }
 
     fun reply(ctx: SmartContext): Bilingual {
+        // v1.2.2: a goodbye gets one short goodbye back (the call screen caps the exchange at two).
+        if (FarewellPolicy.isFarewell(ctx.childText)) {
+            return FarewellPolicy.firstFarewell(ctx.childName)
+        }
         val script = scriptFor(ctx.topicId, ctx.level)
         val praiseList = praiseByLevel.getValue(ctx.level)
         val (praiseEn, praiseKo) = praiseList[Math.floorMod(ctx.turnIndex, praiseList.size)]
 
         val keyword = findKeywordReply(ctx.childText)
-        val nextPrompt = nextPrompt(script, ctx.turnIndex)
+        val nextPrompt = nextPrompt(script, ctx.turnIndex, ctx.childName)
 
         if (keyword != null) {
             val changedHead = correctionHead(ctx.correction, ctx.level)
@@ -140,11 +184,27 @@ class SmartConversationEngine(
         }
     }
 
-    fun nextPrompt(script: TopicScript, turnIndex: Int): Bilingual {
-        return if (turnIndex < script.prompts.size) {
-            script.prompts[turnIndex]
+    /**
+     * The question for [turnIndex]. v1.2.2: when [childName] is already known, any question that
+     * asks the child's name is skipped so the conversation keeps moving forward instead of asking
+     * "What's your name?" again.
+     */
+    fun nextPrompt(script: TopicScript, turnIndex: Int, childName: String = ""): Bilingual {
+        val nameKnown = childName.trim().isNotEmpty()
+        val prompts = if (nameKnown) {
+            script.prompts.filterNot { ChildNameQuestions.asksChildName(it.en) }.ifEmpty { script.prompts }
         } else {
-            script.followUps[Math.floorMod(turnIndex - script.prompts.size, script.followUps.size)]
+            script.prompts
+        }
+        val followUps = if (nameKnown) {
+            script.followUps.filterNot { ChildNameQuestions.asksChildName(it.en) }.ifEmpty { script.followUps }
+        } else {
+            script.followUps
+        }
+        return if (turnIndex < prompts.size) {
+            prompts[turnIndex]
+        } else {
+            followUps[Math.floorMod(turnIndex - prompts.size, followUps.size)]
         }
     }
 

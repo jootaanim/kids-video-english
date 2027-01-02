@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v1.2.1: one-screen topic picker. The 8 categories wrap into rows and the 4 situations of the
-     selected category sit right below them - no horizontal paging at all. -->
+<!-- v1.2.2: one-screen basic topic picker. There is no sub-topic (situation) step any more —
+     every basic topic of TopicCatalog sits in one wrapping grid so the child can tap any of them. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/topicPickerContent"
@@ -30,51 +30,37 @@
         android:layout_marginTop="4dp"
         android:text="@string/home_topic_picker_hint" />
 
-    <androidx.core.widget.NestedScrollView
+    <TextView
+        android:id="@+id/tvTopicPickerSelected"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_pill_sky"
+        android:paddingStart="12dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp"
+        android:text="@string/home_topic_picker_none"
+        android:textColor="@color/navy"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- Fixed scroll window so the dialog always fits on a phone screen: 35 basic topics scroll
+         inside this area instead of pushing the dialog past the bottom edge. -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="440dp"
+        android:layout_marginTop="10dp"
         android:scrollbars="none">
 
-        <LinearLayout
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupTopics"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupCategories"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:chipSpacingHorizontal="6dp"
-                app:chipSpacingVertical="6dp"
-                app:selectionRequired="true"
-                app:singleLine="false"
-                app:singleSelection="true" />
-
-            <TextView
-                android:id="@+id/tvTopicPickerSelected"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_pill_sky"
-                android:paddingStart="12dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:text="@string/home_topic_picker_none"
-                android:textColor="@color/navy"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupSituations"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:chipSpacingHorizontal="6dp"
-                app:chipSpacingVertical="6dp"
-                app:singleLine="false"
-                app:singleSelection="true" />
-        </LinearLayout>
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="6dp"
+            app:selectionRequired="false"
+            app:singleLine="false"
+            app:singleSelection="true" />
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

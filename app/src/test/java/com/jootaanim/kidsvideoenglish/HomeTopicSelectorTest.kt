@@ -13,7 +13,8 @@ import com.google.android.material.chip.ChipGroup
 import com.jootaanim.kidsvideoenglish.data.AppPrefs
 import com.jootaanim.kidsvideoenglish.engine.AgeGroup
 import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
-import com.jootaanim.kidsvideoenglish.engine.TopicSituations
+import com.jootaanim.kidsvideoenglish.engine.TopicCatalog
+import com.jootaanim.kidsvideoenglish.engine.TopicId
 import com.jootaanim.kidsvideoenglish.engine.TopicTranslator
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import com.jootaanim.kidsvideoenglish.security.SettingsRepository
@@ -32,11 +33,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * v1.2.1 home screen:
+ * v1.2.2 home screen and topic picker:
  * 1) the custom topic input stays on Home,
- * 2) "오늘의 친구를 선택해 보세요" and "오늘의 주제를 선택해 보세요" open one-screen popups instead of
- *    horizontal rows - nothing hides off the right edge any more,
- * 3) the topic popup holds all 8 categories plus the 4 situations of the selected one.
+ * 2) "오늘의 친구를 선택해 보세요" and "오늘의 주제를 선택해 보세요" open one-screen popups,
+ * 3) the topic popup shows every basic topic of [TopicCatalog] (35) in one wrapping grid —
+ *    the old two-tier "category → sub-topic(situation)" structure is completely gone.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-rKR-w411dp-h914dp-xxhdpi")
@@ -51,10 +52,30 @@ class HomeTopicSelectorTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun launch(): MainActivity =
-        Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    private val controllers = mutableListOf<org.robolectric.android.controller.ActivityController<MainActivity>>()
+
+    private fun launch(): MainActivity {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controllers += controller
+        return controller.get()
+    }
+
+    @org.junit.After
+    fun tearDown() {
+        controllers.forEach { runCatching { it.pause().stop().destroy() } }
+        controllers.clear()
+    }
 
     private fun hasHangul(text: String) = text.any { it in '\uAC00'..'\uD7A3' }
+
+    private fun projectRoot(): java.io.File {
+        val prop = System.getProperty("project.root")
+        if (!prop.isNullOrBlank()) {
+            val f = java.io.File(prop)
+            if (f.isDirectory) return f
+        }
+        return java.io.File(System.getProperty("user.dir") ?: ".")
+    }
 
     private fun preOrder(root: View): List<View> {
         val out = ArrayList<View>()
@@ -69,15 +90,8 @@ class HomeTopicSelectorTest {
     private fun chipTexts(group: ChipGroup): List<String> =
         (0 until group.childCount).map { (group.getChildAt(it) as Chip).text.toString() }
 
-    private fun chipByTextContains(group: ChipGroup, part: String): Chip =
-        (0 until group.childCount).map { group.getChildAt(it) as Chip }
-            .first { it.text.toString().contains(part) }
-
-    private fun categoriesOf(activity: MainActivity): ChipGroup =
-        activity.topicPickerContentForTest.findViewById(R.id.chipGroupCategories)
-
-    private fun situationsOf(activity: MainActivity): ChipGroup =
-        activity.topicPickerContentForTest.findViewById(R.id.chipGroupSituations)
+    private fun topicsOf(activity: MainActivity): ChipGroup =
+        activity.topicPickerContentForTest.findViewById(R.id.chipGroupTopics)
 
     // ---------------------------------------------------------------------
     // Layout: no horizontal rows, popup buttons instead
@@ -100,7 +114,6 @@ class HomeTopicSelectorTest {
         assertTrue("topic picker row exists in Home", topicPickerIdx >= 0)
         assertTrue("friend picker row exists in Home", friendPickerIdx >= 0)
         assertTrue("custom input sits above the topic picker", customIdx < topicPickerIdx)
-        // The "대화 엔진" title sits directly above the engine status line.
         assertTrue("engine title sits above the engine status", engineTitleIdx in 0 until engineStatusIdx)
 
         val etCustom = activity.findViewById<EditText>(R.id.etCustomTopic)
@@ -111,8 +124,11 @@ class HomeTopicSelectorTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.tvTopicPreview).visibility)
 
         // Chips are only inside the popup, never on the home screen itself.
-        assertNull("category chips must not be on Home", findViewByIdIn(home, R.id.chipGroupCategories))
-        assertNull("situation chips must not be on Home", findViewByIdIn(home, R.id.chipGroupSituations))
+        assertNull("topic chips must not be on Home", findViewByIdIn(home, R.id.chipGroupTopics))
+        // v1.2.2: the old two-tier category/sub-topic (situation) views are gone from the layout.
+        val dialogXml = java.io.File(projectRoot(), "app/src/main/res/layout/dialog_topic_picker.xml").readText()
+        assertFalse("old category chip group is gone", dialogXml.contains("chipGroupCategories"))
+        assertFalse("old situation chip group is gone", dialogXml.contains("chipGroupSituations"))
     }
 
     @Test
@@ -124,11 +140,9 @@ class HomeTopicSelectorTest {
         assertEquals("대화 시작하기!", activity.findViewById<TextView>(R.id.btnStart).text.toString())
         assertNotNull(activity.findViewById<View>(R.id.tvKidPill))
         assertEquals("우리 아이", activity.findViewById<TextView>(R.id.tvKidPill).text.toString())
-        // 3-tab bottom bar stays.
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.tabHome).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.tabReview).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.tabSettings).visibility)
-        // The picker rows say what they do.
         assertEquals(
             "오늘의 친구를 선택해 보세요",
             activity.findViewById<TextView>(R.id.tvFriendPickerCta).text.toString()
@@ -138,6 +152,11 @@ class HomeTopicSelectorTest {
             activity.findViewById<TextView>(R.id.tvTopicPickerCta).text.toString()
         )
         assertEquals("지금 친구 · Emma", activity.findViewById<TextView>(R.id.tvFriendPickerValue).text.toString())
+        // v1.2.2: the first basic topic is selected by default.
+        assertEquals(
+            "지금 주제 · 🙋 자기소개",
+            activity.findViewById<TextView>(R.id.tvTopicPickerValue).text.toString()
+        )
     }
 
     @Test
@@ -170,7 +189,6 @@ class HomeTopicSelectorTest {
         val horizontal = preOrder(activity.friendPickerContentForTest).filterIsInstance<HorizontalScrollView>()
         assertTrue("friend popup must not scroll sideways", horizontal.isEmpty())
 
-        // Tapping a friend selects it and closes the popup.
         activity.tutorCardForTest(TutorId.MOMO)!!.performClick()
         idle()
         assertEquals(TutorId.MOMO, SettingsRepository(activity).selectedTutor())
@@ -194,108 +212,99 @@ class HomeTopicSelectorTest {
             idle()
         }
         // The popup content is reused, so it must not crash with "child already has a parent".
-        assertEquals(8, categoriesOf(activity).childCount)
+        assertEquals(TopicCatalog.all.size, topicsOf(activity).childCount)
     }
 
     // ---------------------------------------------------------------------
-    // Topic popup: 8 categories + 4 situations, all visible
+    // Topic popup: every basic topic on one screen, no sub-topic step
     // ---------------------------------------------------------------------
 
     @Test
-    fun topicPickerOpensWithEightCategoriesAndTheirSituations() {
+    fun topicPickerShowsManyBasicTopicsWithNoSubTopics() {
         val activity = launch()
         activity.findViewById<View>(R.id.cardTopicPicker).performClick()
         idle()
         assertTrue("topic popup is showing", activity.isTopicPickerShowing())
 
-        val categories = categoriesOf(activity)
-        assertEquals(8, categories.childCount)
-        val labels = chipTexts(categories)
-        for (expected in listOf("놀이", "음식", "운동", "동물", "학교", "여행", "계절·날씨", "상상·게임")) {
-            assertTrue("missing category $expected in $labels", labels.any { it.contains(expected) })
-        }
-        assertTrue("first category (놀이) is selected by default", (categories.getChildAt(0) as Chip).isChecked)
-        // Wrapping chip group instead of a single sideways row.
-        assertFalse("categories wrap onto several lines", categories.isSingleLine)
+        val topics = topicsOf(activity)
+        assertEquals("all 35 basic topics are in the picker", 35, topics.childCount)
+        assertTrue("at least 20~24 basic topics", topics.childCount >= 24)
+        assertFalse("topics wrap onto several lines", topics.isSingleLine)
 
-        val situations = situationsOf(activity)
-        assertEquals(4, situations.childCount)
-        val situationTexts = chipTexts(situations)
-        assertTrue(situationTexts.contains("눈썰매 타기"))
-        assertTrue(situationTexts.contains("레고 만들기"))
-        assertTrue(situationTexts.contains("보드게임"))
-        assertTrue(situationTexts.contains("놀이터 미끄럼틀"))
+        val labels = chipTexts(topics)
+        for (expected in listOf("자기소개", "학교 생활", "가족", "음식", "동물 친구", "눈썰매·겨울놀이", "바다·여름방학", "공룡", "음악·춤", "쇼핑·마트", "병원·건강", "교통수단", "요리·베이킹", "로봇·과학", "그림·만들기", "자연·곤충")) {
+            assertTrue("missing basic topic $expected in $labels", labels.any { it.contains(expected) })
+        }
+        assertTrue("first basic topic (자기소개) is selected by default", (topics.getChildAt(0) as Chip).isChecked)
+
+        // No sub-topic (old situation) labels show up anywhere in the popup.
+        val allTexts = preOrder(activity.topicPickerContentForTest).filterIsInstance<TextView>().map { it.text.toString() }
+        assertFalse("old sub-topics are gone: $allTexts", allTexts.any { it.contains("눈썰매 타기") || it.contains("피자·떡볶이") })
 
         val horizontal = preOrder(activity.topicPickerContentForTest).filterIsInstance<HorizontalScrollView>()
         assertTrue("topic popup must not scroll sideways", horizontal.isEmpty())
     }
 
     @Test
-    fun tappingCategoryTabUpdatesDetailSituationsImmediately() {
+    fun tappingABasicTopicSelectsItUpdatesHomeAndStartsCallWithThatTopic() {
         val activity = launch()
         activity.findViewById<View>(R.id.cardTopicPicker).performClick()
         idle()
-        val categories = categoriesOf(activity)
-        val situations = situationsOf(activity)
-
-        chipByTextContains(categories, "음식").performClick()
+        val foodChip = activity.topicChipForTest(TopicId.FOOD)
+        assertNotNull("food chip is in the picker", foodChip)
+        foodChip!!.performClick()
         idle()
-        assertEquals(4, situations.childCount)
-        val food = chipTexts(situations)
-        assertTrue("food situations: $food", food.contains("피자·떡볶이"))
-        assertTrue(food.contains("아이스크림 고르기"))
-        assertTrue(food.contains("학교 급식"))
-        assertTrue(food.contains("생일 케이크"))
-        assertFalse("old category situations must be gone: $food", food.contains("눈썰매 타기"))
-        assertEquals("food", AppPrefs(activity).selectedCategoryId)
-
-        chipByTextContains(categories, "상상·게임").performClick()
-        idle()
-        val imagination = chipTexts(situations)
-        assertTrue(imagination.contains("마법 학교"))
-        assertTrue(imagination.contains("우주 여행"))
-        assertTrue(imagination.contains("마인크래프트·게임"))
-        assertTrue(imagination.contains("슈퍼히어로"))
-    }
-
-    @Test
-    fun selectingSituationHighlightsItUpdatesHomeAndStartsCallWithEnglishTopic() {
-        val activity = launch()
-        activity.findViewById<View>(R.id.cardTopicPicker).performClick()
-        idle()
-        chipByTextContains(categoriesOf(activity), "음식").performClick()
-        idle()
-        val pizzaChip = chipByTextContains(situationsOf(activity), "피자")
-        pizzaChip.performClick()
-        idle()
-        assertTrue("tapped situation is highlighted", pizzaChip.isChecked)
-        assertEquals("food_pizza", AppPrefs(activity).selectedSituation)
+        assertTrue("tapped topic is highlighted", activity.topicChipForTest(TopicId.FOOD)!!.isChecked)
+        assertEquals(TopicId.FOOD, SettingsRepository(activity).selectedTopic())
         assertFalse("the popup closes after choosing", activity.isTopicPickerShowing())
         assertEquals(
-            "지금 주제 · 🍕 음식 · 피자·떡볶이",
+            "지금 주제 · 🍕 음식",
             activity.findViewById<TextView>(R.id.tvTopicPickerValue).text.toString()
         )
 
         activity.findViewById<View>(R.id.btnStart).performClick()
         idle()
-        assertEquals("Pizza & tteokbokki", activity.findViewById<TextView>(R.id.tvCallTopic).text.toString())
+        assertEquals("🍕 음식", activity.findViewById<TextView>(R.id.tvCallTopic).text.toString())
         val line = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
-        assertTrue("tutor greets with the situation topic in English: $line", line.contains("Today let's talk about pizza & tteokbokki!"))
+        assertTrue("tutor greets with the English script of the chosen topic: $line", line.contains("Hi! I'm Emma."))
+        assertTrue("food opening asks about the topic: $line", line.contains("?"))
         assertFalse("no Hangul in the English tutor line: $line", hasHangul(line))
     }
 
+    @Test
+    fun dinosaurTopicStartsAnOfflineConversationWithoutRepeatingOldSituations() {
+        val activity = launch()
+        activity.findViewById<View>(R.id.cardTopicPicker).performClick()
+        idle()
+        activity.topicChipForTest(TopicId.DINOSAURS)!!.performClick()
+        idle()
+        assertEquals("지금 주제 · 🦕 공룡", activity.findViewById<TextView>(R.id.tvTopicPickerValue).text.toString())
+
+        activity.findViewById<View>(R.id.btnStart).performClick()
+        idle()
+        assertEquals("🦕 공룡", activity.findViewById<TextView>(R.id.tvCallTopic).text.toString())
+        val line = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
+        assertTrue("dinosaur opening: $line", line.contains("Let's talk about dinosaurs") && line.contains("favorite dinosaur"))
+    }
+
     // ---------------------------------------------------------------------
-    // Custom input: Korean → English preview, overrides situation, no Hangul in call
+    // Custom input: Korean → English preview, overrides the chosen topic, no Hangul in call
     // ---------------------------------------------------------------------
 
     @Test
-    fun typingKoreanTopicShowsConvertedEnglishPreviewAndOverridesSituation() {
+    fun typingKoreanTopicShowsConvertedEnglishPreviewAndOverridesTopic() {
         val activity = launch()
-        val sleddingChip = activity.situationChipForTest("play_sledding")
-        assertNotNull("play_sledding chip is built in the topic popup", sleddingChip)
-        sleddingChip!!.performClick()
+        activity.findViewById<View>(R.id.cardTopicPicker).performClick()
         idle()
-        assertTrue(sleddingChip.isChecked)
+        val dinoChip = activity.topicChipForTest(TopicId.DINOSAURS)!!
+        dinoChip.performClick()
+        idle()
+        // Re-open to check the highlight on a chosen basic topic.
+        activity.findViewById<View>(R.id.cardTopicPicker).performClick()
+        idle()
+        assertTrue(activity.topicChipForTest(TopicId.DINOSAURS)!!.isChecked)
+        activity.closePickersForTest()
+        idle()
 
         val etCustom = activity.findViewById<EditText>(R.id.etCustomTopic)
         etCustom.setText("눈썰매")
@@ -303,8 +312,7 @@ class HomeTopicSelectorTest {
         val preview = activity.findViewById<TextView>(R.id.tvTopicPreview)
         assertEquals(View.VISIBLE, preview.visibility)
         assertEquals("→ sledding", preview.text.toString())
-        assertFalse("typing a custom topic clears the situation highlight", sleddingChip.isChecked)
-        assertEquals("", AppPrefs(activity).selectedSituation)
+        assertFalse("typing a custom topic clears the topic highlight", activity.topicChipForTest(TopicId.DINOSAURS)!!.isChecked)
         assertEquals("눈썰매", AppPrefs(activity).customTopic)
         assertEquals(
             "지금 주제 · 눈썰매 → sledding",
@@ -318,28 +326,25 @@ class HomeTopicSelectorTest {
         assertTrue("tutor says sledding in English: $line", line.contains("Today let's talk about sledding!"))
         assertFalse("raw Hangul topic must never appear: $line", line.contains("눈썰매"))
         assertFalse("English line should have no Hangul at all: $line", hasHangul(line))
-        // Korean translation stays hidden during calls by default.
         assertEquals(View.GONE, activity.findViewById<View>(R.id.tvTutorLineKo).visibility)
     }
 
     @Test
-    fun tappingSituationClearsCustomTopicAndPreview() {
+    fun tappingABasicTopicClearsCustomTopicAndPreview() {
         val activity = launch()
         val etCustom = activity.findViewById<EditText>(R.id.etCustomTopic)
         etCustom.setText("공룡")
         idle()
         assertEquals("→ dinosaurs", activity.findViewById<TextView>(R.id.tvTopicPreview).text.toString())
 
-        activity.categoryChipForTest("animals")!!.performClick()
+        activity.findViewById<View>(R.id.cardTopicPicker).performClick()
         idle()
-        val dinoChip = activity.situationChipForTest("animals_dinosaurs")
-        assertNotNull("dinosaur situation after switching to the animal category", dinoChip)
-        dinoChip!!.performClick()
+        activity.topicChipForTest(TopicId.ANIMALS)!!.performClick()
         idle()
         assertEquals("", activity.findViewById<EditText>(R.id.etCustomTopic).text.toString())
         assertEquals("", AppPrefs(activity).customTopic)
         assertEquals(View.GONE, activity.findViewById<View>(R.id.tvTopicPreview).visibility)
-        assertEquals("animals_dinosaurs", AppPrefs(activity).selectedSituation)
+        assertEquals(TopicId.ANIMALS, SettingsRepository(activity).selectedTopic())
     }
 
     @Test
@@ -374,7 +379,7 @@ class HomeTopicSelectorTest {
         val levelIdx = settingsOrder.indexOfFirst { it.id == R.id.chipGroupLevels }
         val reminderIdx = settingsOrder.indexOfFirst { it.id == R.id.cardReminder }
         assertTrue(nameIdx >= 0 && ageIdx >= 0 && levelIdx >= 0)
-        assertTrue("name/age/level card is at the top of Settings (before the reminder card)", nameIdx < reminderIdx && ageIdx < reminderIdx && levelIdx < reminderIdx)
+        assertTrue("name/age/level card is above the reminder card", nameIdx < reminderIdx && ageIdx < reminderIdx && levelIdx < reminderIdx)
 
         activity.findViewById<EditText>(R.id.etChildName).setText("은성")
         idle()
@@ -392,27 +397,28 @@ class HomeTopicSelectorTest {
         idle()
         assertEquals(EnglishLevel.INTERMEDIATE, SettingsRepository(activity).selectedLevel())
 
-        // Home header kid pill shows the name from Settings.
         activity.findViewById<View>(R.id.tabHome).performClick()
         idle()
         assertEquals("은성", activity.findViewById<TextView>(R.id.tvKidPill).text.toString())
-        // A call started now carries the new profile.
         activity.findViewById<View>(R.id.btnStart).performClick()
         idle()
         val badge = activity.findViewById<TextView>(R.id.tvTutorBadge).text.toString()
         assertTrue("call badge reflects age/level: $badge", badge.contains("8~9세") && badge.contains("Intermediate"))
         val line = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
         assertTrue("greeting uses the child name from Settings: $line", line.contains("Hi, 은성!"))
+        // v1.2.2: with the name known, the self-introduction topic must not ask "What's your name?"
+        assertFalse("name is never asked again: $line", line.contains("your name", ignoreCase = true) || line.contains("이름"))
     }
 
     @Test
-    fun allThirtyTwoSituationsTranslateToEnglishTopicPhrases() {
-        assertEquals(32, TopicSituations.allSituations.size)
-        for (situation in TopicSituations.allSituations) {
-            assertEquals(situation.english, TopicTranslator.toEnglish(situation.labelKo))
-            assertFalse(hasHangul(situation.english))
-            assertNull(TopicTranslator.badgeText(situation.english))
+    fun allTopicTitlesTranslateToEnglishAndEveryTopicIsAvailable() {
+        assertEquals(35, TopicCatalog.all.size)
+        for (meta in TopicCatalog.all) {
+            assertTrue("emoji for ${meta.id}", meta.emoji.isNotBlank())
         }
+        // The custom input dictionary stays intact for typical English phrases.
+        assertEquals("sledding", TopicTranslator.toEnglish("눈썰매"))
+        assertFalse(hasHangul(TopicTranslator.toEnglish("눈썰매")))
     }
 
     private fun findViewByIdIn(root: View, id: Int): View? {

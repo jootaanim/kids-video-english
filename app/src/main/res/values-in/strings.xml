@@ -250,4 +250,18 @@
     <string name="call_child_label">Aku</string>
     <string name="call_no_answer">Aku mendengar. Coba bicara bahasa Inggris!</string>
     <string name="picker_close">Tutup</string>
+    <string name="topic_winter_play">Seluncur &amp; seru musim dingin</string>
+    <string name="topic_summer_beach">Pantai &amp; libur musim panas</string>
+    <string name="topic_dinosaurs">Dinosaurus</string>
+    <string name="topic_music_dance">Musik &amp; menari</string>
+    <string name="topic_shopping">Belanja &amp; supermarket</string>
+    <string name="topic_health_body">Rumah sakit &amp; kesehatan</string>
+    <string name="topic_transport">Alat transportasi</string>
+    <string name="topic_cooking_baking">Memasak &amp; memanggang</string>
+    <string name="topic_robots_science">Robot &amp; sains</string>
+    <string name="topic_art_craft">Menggambar &amp; berkarya</string>
+    <string name="topic_nature_insects">Alam &amp; serangga</string>
+    <string name="call_conversation_ended">Percakapan sudah selesai</string>
+    <string name="call_new_conversation">Mulai obrolan baru</string>
+    <string name="call_view_review">Lihat ulasan</string>
 </resources>

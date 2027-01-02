@@ -66,6 +66,21 @@ class RepeatPracticeTracker(
         fun guideMessage(natural: String): String =
             "Almost! Try saying: \"$natural\". Repeat after me!"
 
+        /**
+         * v1.2.2: the one tutor line shown after a correction. The offline engine already quotes
+         * the corrected sentence inside its reply ("Good try! We can say \"…\" instead."), so the
+         * guide line must not quote it a second time ("Good try…" overlap fix).
+         */
+        fun correctionLine(reply: String, natural: String): String {
+            val r = reply.trim()
+            val guide = guideMessage(natural)
+            if (r.isBlank()) return guide
+            val core = natural.trim().trimEnd('.', '!', '?').trim()
+            val alreadyQuoted = core.isNotEmpty() && r.contains(core, ignoreCase = true)
+            if (!alreadyQuoted) return "$r\n$guide"
+            return if (r.contains("Repeat after me", ignoreCase = true)) r else "$r Repeat after me!"
+        }
+
         fun successMessage(natural: String): String =
             "Great job! One more time: \"$natural\""
 

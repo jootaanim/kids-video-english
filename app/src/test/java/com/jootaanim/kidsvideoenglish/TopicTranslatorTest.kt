@@ -11,7 +11,6 @@ import com.jootaanim.kidsvideoenglish.ai.ConversationOrchestrator
 import com.jootaanim.kidsvideoenglish.data.ReviewSentence
 import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
 import com.jootaanim.kidsvideoenglish.engine.TopicId
-import com.jootaanim.kidsvideoenglish.engine.TopicSituations
 import com.jootaanim.kidsvideoenglish.engine.TopicTranslator
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import kotlinx.coroutines.test.runTest
@@ -166,22 +165,21 @@ class TopicTranslatorTest {
     }
 
     @Test
-    fun everySituationTranslatesConsistentlyWithItsTopicPhrase() {
-        assertEquals(8, TopicSituations.categories.size)
-        assertTrue("Each category has 4 detail situations", TopicSituations.allSituations.size == 32)
-        for (situation in TopicSituations.allSituations) {
-            val t = TopicTranslator.translate(situation.labelKo)
-            assertEquals(
-                "Situation ${situation.id} label \"${situation.labelKo}\" should translate to its English phrase",
-                situation.english,
-                t.english
-            )
-            assertTrue("Situation ${situation.id} must have an offline match", t.matched)
-            assertFalse(hasHangul(situation.english))
+    fun everyBasicTopicHasACleanEnglishOpeningAndTitle() {
+        // v1.2.2: the topic picker now shows basic topics (TopicId) instead of sub-topics.
+        assertTrue("at least 20 basic topics", com.jootaanim.kidsvideoenglish.engine.TopicId.entries.size >= 20)
+        for (topic in com.jootaanim.kidsvideoenglish.engine.TopicId.entries) {
+            val titleEn = com.jootaanim.kidsvideoenglish.engine.TopicCatalog.emoji(topic)
+            assertTrue("emoji for $topic", titleEn.isNotBlank())
             val opening = SmartConversationEngine().opening(
-                TutorId.LEO, TopicId.FREE_TALK, customTopic = situation.english, customTopicKo = situation.labelKo
+                TutorId.LEO, topic, childName = "Ella"
             )
-            assertFalse("Opening must be English only for ${situation.id}: ${opening.en}", hasHangul(opening.en))
+            assertFalse("Opening must be English only for $topic: ${opening.en}", hasHangul(opening.en))
+            assertTrue("Opening greets by name for $topic", opening.en.contains("Hi, Ella!"))
+            assertFalse(
+                "A known name must never be asked again for $topic: ${opening.en}",
+                com.jootaanim.kidsvideoenglish.engine.ChildNameQuestions.asksChildName(opening.en)
+            )
         }
     }
 

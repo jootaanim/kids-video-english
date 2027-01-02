@@ -71,15 +71,17 @@ import com.jootaanim.kidsvideoenglish.databinding.DialogFriendPickerBinding
 import com.jootaanim.kidsvideoenglish.databinding.DialogTopicPickerBinding
 import com.jootaanim.kidsvideoenglish.databinding.ItemChatChildBinding
 import com.jootaanim.kidsvideoenglish.databinding.ItemChatCorrectionBinding
+import com.jootaanim.kidsvideoenglish.databinding.ItemChatEndBinding
 import com.jootaanim.kidsvideoenglish.databinding.ItemChatNoticeBinding
 import com.jootaanim.kidsvideoenglish.databinding.ItemChatTutorBinding
 import com.jootaanim.kidsvideoenglish.engine.AgeGroup
 import com.jootaanim.kidsvideoenglish.engine.CorrectionEngine
 import com.jootaanim.kidsvideoenglish.engine.EnglishLevel
+import com.jootaanim.kidsvideoenglish.engine.FarewellPolicy
 import com.jootaanim.kidsvideoenglish.engine.RepeatPracticeTracker
 import com.jootaanim.kidsvideoenglish.engine.SmartConversationEngine
+import com.jootaanim.kidsvideoenglish.engine.TopicCatalog
 import com.jootaanim.kidsvideoenglish.engine.TopicId
-import com.jootaanim.kidsvideoenglish.engine.TopicSituations
 import com.jootaanim.kidsvideoenglish.engine.TopicTranslator
 import com.jootaanim.kidsvideoenglish.engine.TutorId
 import com.jootaanim.kidsvideoenglish.reminder.ReminderSchedule
@@ -121,9 +123,9 @@ class MainActivity : AppCompatActivity() {
     private var selectedTopic = TopicId.SELF_INTRO
     private var selectedAgeGroup = AgeGroup.DEFAULT
     private var selectedLevel = EnglishLevel.DEFAULT
-    private var selectedCategoryId = TopicSituations.categories.first().id
-    private val categoryChipIds = mutableMapOf<Int, String>()
-    private val situationChipIds = mutableMapOf<Int, String>()
+    // v1.2.2: one-screen picker of basic topics (no sub-topic step any more).
+    private val topicChipIds = mutableMapOf<Int, TopicId>()
+    private var updatingTopicChips = false
     // v1.2.1: the friend picker and the topic picker are one-screen popups. Their content views are
     // built once and reused, so selections survive every open/close and tests can drive the chips.
     private var friendPickerBinding: DialogFriendPickerBinding? = null
@@ -135,8 +137,6 @@ class MainActivity : AppCompatActivity() {
     private val dayChipIds = mutableMapOf<Int, Int>()
     private val speedChipIds = mutableMapOf<Int, Float>()
     private var updatingSpeedChips = false
-    private var updatingCategoryChips = false
-    private var updatingSituationChips = false
     private var updatingProfileChips = false
     private var updatingReminderChips = false
     private var updatingReminderSwitch = false
@@ -155,6 +155,12 @@ class MainActivity : AppCompatActivity() {
     private val callSentences = mutableListOf<ReviewSentence>()
     private val callHistory = mutableListOf<ChatTurn>()
     private var callTurnIndex = 0
+    /** v1.2.2: how many farewell exchanges happened in this call (capped at 2). */
+    private var callFarewellCount = 0
+    /** v1.2.2: true once the second (last) goodbye ended the conversation. */
+    private var callConversationOver = false
+    /** v1.2.2: the review saved when the conversation ended by itself. */
+    private var endedSessionRecord: SessionRecord? = null
     private var callStartMillis = 0L
     private var callEnded = false
     private var callSaving = false
@@ -182,6 +188,9 @@ class MainActivity : AppCompatActivity() {
         ) : ChatItem
 
         data class Notice(val text: String) : ChatItem
+
+        /** v1.2.2: end-of-conversation card with "start a new chat" / "see my review". */
+        data object End : ChatItem
     }
 
     private class TutorBubbleRef(
@@ -591,8 +600,9 @@ class MainActivity : AppCompatActivity() {
     internal fun isFriendPickerShowing(): Boolean = friendPickerDialog?.isShowing == true
 
     /**
-     * v1.2.1: home topic selector — the custom input stays on the home screen and every category
-     * and situation now lives in one popup, so nothing hides off the right edge.
+     * v1.2.2: home topic selector — no sub-topic step any more. The custom input stays on the
+     * home screen and the popup shows the full list of basic topics on one screen, so the child
+     * can tap any everyday topic right away.
      */
     private fun setupHomeTopicSelector() {
         val home = binding.screenHome
@@ -606,20 +616,13 @@ class MainActivity : AppCompatActivity() {
                 if (updatingCustomTopic) return
                 val topic = s?.toString()?.trim().orEmpty()
                 appPrefs.customTopic = topic
-                if (topic.isNotBlank() && appPrefs.selectedSituation.isNotBlank()) {
-                    appPrefs.selectedSituation = ""
-                    applySituationSelection()
-                }
                 updateTopicPreview()
+                applyTopicSelection()
             }
         })
-        // Restore the last category tab and situation selection.
-        val savedSituation = TopicSituations.findSituation(appPrefs.selectedSituation)
-        selectedCategoryId = savedSituation?.categoryId
-            ?: TopicSituations.findCategory(appPrefs.selectedCategoryId).id
+        selectedTopic = settingsRepo.selectedTopic()
         ensureTopicPicker()
-        applyCategorySelection()
-        applySituationSelection()
+        applyTopicSelection()
         updateTopicPreview()
         updateTopicPickerLabels()
     }
@@ -627,62 +630,18 @@ class MainActivity : AppCompatActivity() {
     private fun isKoreanLocale(): Boolean =
         resources.configuration.locales[0].language.equals("ko", ignoreCase = true)
 
-    private fun categoryLabel(category: com.jootaanim.kidsvideoenglish.engine.TopicCategory): String =
-        category.label(isKoreanLocale())
+    /** Text shown on a topic chip: emoji + localized topic title ("🦕 공룡"). */
+    private fun topicChipText(topic: TopicId): String =
+        "${TopicCatalog.emoji(topic)} ${getString(topicTitleRes(topic))}"
 
-    private fun situationLabel(situation: com.jootaanim.kidsvideoenglish.engine.TopicSituation): String =
-        situation.label(isKoreanLocale())
-
-    private fun pastelForCategory(categoryId: String): Int = ContextCompat.getColor(
-        this,
-        when (categoryId) {
-            "play" -> R.color.pastel_pink
-            "food" -> R.color.pastel_yellow
-            "sports" -> R.color.pastel_mint
-            "animals" -> R.color.pastel_peach
-            "school" -> R.color.pastel_sky
-            "travel" -> R.color.pastel_lilac
-            "season" -> R.color.pastel_cream
-            else -> R.color.pastel_lime
-        }
-    )
-
-    private fun styleCategoryChip(chip: Chip, categoryId: String) {
-        val pastel = pastelForCategory(categoryId)
-        val selectedStroke = ContextCompat.getColor(this, R.color.chip_selected_stroke)
-        val transparent = android.graphics.Color.TRANSPARENT
-        val navy = ContextCompat.getColor(this, R.color.navy)
-        chip.isCheckable = true
-        chip.isCheckedIconVisible = false
-        chip.chipBackgroundColor = ColorStateList.valueOf(pastel)
-        chip.chipStrokeColor = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(selectedStroke, transparent)
-        )
-        chip.chipStrokeWidth = dp(2).toFloat()
-        chip.setTextColor(navy)
-        chip.chipCornerRadius = dp(18).toFloat()
-        chip.textSize = 14f
-        chip.chipStartPadding = dp(8).toFloat()
-        chip.chipEndPadding = dp(8).toFloat()
-        chip.chipMinHeight = dp(44).toFloat()
-        chip.setTextStartPadding(0f)
-        chip.setTextEndPadding(0f)
-        chip.setEnsureMinTouchTargetSize(false)
-        chip.typeface = Typeface.DEFAULT_BOLD
-    }
-
-    private fun styleSituationChip(chip: Chip) {
+    private fun styleTopicChip(chip: Chip) {
         val surface = ContextCompat.getColor(this, R.color.pastel_cream)
-        val checkedBg = ContextCompat.getColor(this, R.color.pastel_sky)
         val outline = ContextCompat.getColor(this, R.color.pastel_card_stroke)
         val selectedStroke = ContextCompat.getColor(this, R.color.chip_selected_stroke)
         val navy = ContextCompat.getColor(this, R.color.navy)
         chip.isCheckable = true
         chip.isCheckedIconVisible = false
-        // v1.2.1: a single-colour fill (updated per state below) is drawn reliably inside the popup
-        // dialog, where a two-state colour list gets painted over with a surface overlay.
-        chip.chipBackgroundColor = ColorStateList.valueOf(if (chip.isChecked) checkedBg else surface)
+        chip.chipBackgroundColor = ColorStateList.valueOf(surface)
         chip.chipStrokeColor = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
             intArrayOf(selectedStroke, outline)
@@ -691,34 +650,31 @@ class MainActivity : AppCompatActivity() {
         chip.rippleColor = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
         chip.setTextColor(navy)
         chip.chipCornerRadius = dp(14).toFloat()
-        chip.textSize = 13f
-        chip.chipStartPadding = dp(8).toFloat()
-        chip.chipEndPadding = dp(8).toFloat()
+        chip.textSize = 13.5f
+        chip.chipStartPadding = dp(10).toFloat()
+        chip.chipEndPadding = dp(10).toFloat()
         chip.chipMinHeight = dp(40).toFloat()
         chip.setTextStartPadding(0f)
         chip.setTextEndPadding(0f)
         chip.setEnsureMinTouchTargetSize(false)
+        chip.typeface = Typeface.DEFAULT_BOLD
     }
 
-    /** v1.2.1: the category + situation picker content (built once, reused by every open). */
+    /** v1.2.2: the one-screen basic topic picker content (built once, reused by every open). */
     private fun ensureTopicPicker(): DialogTopicPickerBinding {
         topicPickerBinding?.let { return it }
         val dialogBinding = DialogTopicPickerBinding.inflate(layoutInflater)
         topicPickerBinding = dialogBinding
-        buildCategoryChips(dialogBinding)
-        applyCategorySelection()
-        rebuildSituationChips(dialogBinding)
-        applySituationSelection()
+        buildTopicChips(dialogBinding)
+        applyTopicSelection()
         updateTopicPickerLabels()
         return dialogBinding
     }
 
-    /** Opens the one-screen topic popup: the 8 categories and their 4 situations, all at once. */
+    /** Opens the one-screen topic popup: every basic topic of [TopicCatalog] at once. */
     private fun showTopicPicker() {
         val dialogBinding = ensureTopicPicker()
-        applyCategorySelection()
-        rebuildSituationChips(dialogBinding)
-        applySituationSelection()
+        applyTopicSelection()
         updateTopicPickerLabels()
         detachFromParent(dialogBinding.root)
         topicPickerDialog?.dismiss()
@@ -734,85 +690,48 @@ class MainActivity : AppCompatActivity() {
 
     internal fun isTopicPickerShowing(): Boolean = topicPickerDialog?.isShowing == true
 
-    private fun buildCategoryChips(dialogBinding: DialogTopicPickerBinding) {
-        val group = dialogBinding.chipGroupCategories
+    private fun buildTopicChips(dialogBinding: DialogTopicPickerBinding) {
+        val group = dialogBinding.chipGroupTopics
         group.removeAllViews()
-        categoryChipIds.clear()
-        updatingCategoryChips = true
-        for (category in TopicSituations.categories) {
+        topicChipIds.clear()
+        updatingTopicChips = true
+        for (meta in TopicCatalog.all) {
             val chip = Chip(this).apply { id = View.generateViewId() }
-            styleCategoryChip(chip, category.id)
-            chip.text = "${category.emoji} ${categoryLabel(category)}"
-            chip.isChecked = category.id == selectedCategoryId
-            categoryChipIds[chip.id] = category.id
+            styleTopicChip(chip)
+            chip.text = topicChipText(meta.id)
+            chip.contentDescription = getString(topicTitleRes(meta.id))
+            chip.isChecked = meta.id == selectedTopic && appPrefs.customTopic.isBlank()
+            topicChipIds[chip.id] = meta.id
             group.addView(chip)
         }
-        updatingCategoryChips = false
+        applyTopicChipFills(group)
+        updatingTopicChips = false
         group.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (updatingCategoryChips) return@setOnCheckedStateChangeListener
+            if (updatingTopicChips) return@setOnCheckedStateChangeListener
             val id = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
-            val categoryId = categoryChipIds[id] ?: return@setOnCheckedStateChangeListener
-            if (categoryId == selectedCategoryId) return@setOnCheckedStateChangeListener
-            selectedCategoryId = categoryId
-            appPrefs.selectedCategoryId = categoryId
-            // A situation that belongs to another category is cleared when the tab changes.
-            val current = appPrefs.selectedSituation
-            if (current.isNotBlank() && TopicSituations.findSituation(current)?.categoryId != categoryId) {
-                appPrefs.selectedSituation = ""
-            }
-            rebuildSituationChips()
-            applySituationSelection()
-            updateTopicPickerLabels()
+            val topic = topicChipIds[id] ?: return@setOnCheckedStateChangeListener
+            applyTopicChipFills(group)
+            selectTopic(topic)
         }
     }
 
-    private fun applyCategorySelection() {
-        updatingCategoryChips = true
-        val group = topicPickerBinding?.chipGroupCategories ?: return
-        val target = categoryChipIds.entries.firstOrNull { it.value == selectedCategoryId }?.key
-        if (target != null) group.check(target) else group.clearCheck()
-        updatingCategoryChips = false
+    /** Picks a basic topic, saves it and clears any custom topic typed on Home. */
+    private fun selectTopic(topic: TopicId) {
+        selectedTopic = topic
+        settingsRepo.saveSelectedTopic(topic)
+        if (appPrefs.customTopic.isNotBlank()) {
+            appPrefs.customTopic = ""
+            updatingCustomTopic = true
+            binding.screenHome.etCustomTopic.setText("")
+            updatingCustomTopic = false
+            updateTopicPreview()
+        }
+        updateTopicPickerLabels()
+        topicPickerDialog?.dismiss()
     }
 
-    /** Rebuilds the detail situation chips for the selected category (4 concrete situations). */
-    private fun rebuildSituationChips(dialogBinding: DialogTopicPickerBinding? = topicPickerBinding) {
-        val group = dialogBinding?.chipGroupSituations ?: return
-        group.removeAllViews()
-        situationChipIds.clear()
-        updatingSituationChips = true
-        val situations = TopicSituations.situationsFor(selectedCategoryId)
-        val selectedSituation = appPrefs.selectedSituation
-        for (situation in situations) {
-            val chip = Chip(this).apply { id = View.generateViewId() }
-            styleSituationChip(chip)
-            chip.text = situationLabel(situation)
-            chip.isChecked = situation.id == selectedSituation
-            situationChipIds[chip.id] = situation.id
-            group.addView(chip)
-        }
-        applySituationChipFills(group)
-        updatingSituationChips = false
-        group.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (updatingSituationChips) return@setOnCheckedStateChangeListener
-            val id = checkedIds.firstOrNull()
-            val situationId = if (id != null) situationChipIds[id] else null
-            applySituationChipFills(group)
-            appPrefs.selectedSituation = situationId.orEmpty()
-            if (!situationId.isNullOrBlank() && appPrefs.customTopic.isNotBlank()) {
-                // Picking a situation clears the custom topic override.
-                appPrefs.customTopic = ""
-                updatingCustomTopic = true
-                binding.screenHome.etCustomTopic.setText("")
-                updatingCustomTopic = false
-                updateTopicPreview()
-            }
-            updateTopicPickerLabels()
-            if (!situationId.isNullOrBlank()) topicPickerDialog?.dismiss()
-        }
-    }
-
-    /** Repaints the situation chips after a selection (single-colour fill per chip). */
-    private fun applySituationChipFills(group: com.google.android.material.chip.ChipGroup) {
+    /** Repaints the topic chips after a selection (single-colour fill per chip). */
+    private fun applyTopicChipFills(group: com.google.android.material.chip.ChipGroup) {
         val surface = ContextCompat.getColor(this, R.color.pastel_cream)
         val checkedBg = ContextCompat.getColor(this, R.color.pastel_sky)
         for (index in 0 until group.childCount) {
@@ -823,13 +742,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applySituationSelection() {
-        updatingSituationChips = true
-        val group = topicPickerBinding?.chipGroupSituations ?: return
-        val target = situationChipIds.entries.firstOrNull { it.value == appPrefs.selectedSituation }?.key
+    private fun applyTopicSelection() {
+        updatingTopicChips = true
+        val group = topicPickerBinding?.chipGroupTopics ?: return
+        val target = if (appPrefs.customTopic.isBlank()) {
+            topicChipIds.entries.firstOrNull { it.value == selectedTopic }?.key
+        } else {
+            null
+        }
         if (target != null) group.check(target) else group.clearCheck()
-        applySituationChipFills(group)
-        updatingSituationChips = false
+        applyTopicChipFills(group)
+        updatingTopicChips = false
     }
 
     /** The selected topic label shown on the home picker row and inside the popup. */
@@ -843,12 +766,7 @@ class MainActivity : AppCompatActivity() {
                 translation.english
             }
         }
-        val situation = TopicSituations.findSituation(appPrefs.selectedSituation)
-        if (situation != null) {
-            val category = TopicSituations.findCategory(situation.categoryId)
-            return "${category.emoji} ${categoryLabel(category)} · ${situationLabel(situation)}"
-        }
-        return ""
+        return topicChipText(selectedTopic)
     }
 
     /** Mirrors the current friend/topic choice onto the home rows and the popup headings. */
@@ -890,15 +808,16 @@ class MainActivity : AppCompatActivity() {
     internal val topicPreviewTextForTest: String
         get() = binding.screenHome.tvTopicPreview.text?.toString().orEmpty()
 
-    internal fun situationChipForTest(id: String): Chip? {
-        val target = situationChipIds.entries.firstOrNull { it.value == id }?.key ?: return null
-        return topicPickerBinding?.chipGroupSituations?.findViewById(target)
+    internal fun topicChipForTest(topic: TopicId): Chip? {
+        val target = topicChipIds.entries.firstOrNull { it.value == topic }?.key ?: return null
+        return topicPickerBinding?.chipGroupTopics?.findViewById(target)
     }
 
-    internal fun categoryChipForTest(id: String): Chip? {
-        val target = categoryChipIds.entries.firstOrNull { it.value == id }?.key ?: return null
-        return topicPickerBinding?.chipGroupCategories?.findViewById(target)
-    }
+    internal fun topicChipTextsForTest(): List<String> =
+        topicPickerBinding?.chipGroupTopics?.let { group ->
+            (0 until group.childCount).map { (group.getChildAt(it) as Chip).text.toString() }
+        } ?: emptyList()
+
 
     /**
      * v1.2.1: every selectable chip in Settings follows the pastel language of the home screen -
@@ -1066,8 +985,7 @@ class MainActivity : AppCompatActivity() {
         refreshKidPill()
         applyProfileSelection()
         applyTutorSelection()
-        applyCategorySelection()
-        applySituationSelection()
+        applyTopicSelection()
         updateTopicPreview()
         updateTopicPickerLabels()
     }
@@ -1143,6 +1061,17 @@ class MainActivity : AppCompatActivity() {
         TopicId.WORLD_CULTURE -> R.string.topic_world_culture
         TopicId.SPACE_SCIENCE -> R.string.topic_space_science
         TopicId.MINI_DEBATE -> R.string.topic_mini_debate
+        TopicId.WINTER_PLAY -> R.string.topic_winter_play
+        TopicId.SUMMER_BEACH -> R.string.topic_summer_beach
+        TopicId.DINOSAURS -> R.string.topic_dinosaurs
+        TopicId.MUSIC_DANCE -> R.string.topic_music_dance
+        TopicId.SHOPPING -> R.string.topic_shopping
+        TopicId.HEALTH_BODY -> R.string.topic_health_body
+        TopicId.TRANSPORT -> R.string.topic_transport
+        TopicId.COOKING_BAKING -> R.string.topic_cooking_baking
+        TopicId.ROBOTS_SCIENCE -> R.string.topic_robots_science
+        TopicId.ART_CRAFT -> R.string.topic_art_craft
+        TopicId.NATURE_INSECTS -> R.string.topic_nature_insects
         TopicId.FREE_TALK -> R.string.topic_free_talk
     }
 
@@ -1245,30 +1174,26 @@ class MainActivity : AppCompatActivity() {
         val topic = selectedTopic
         val tutor = selectedTutor
         val childName = appPrefs.childName
-        // v1.2.0: the session topic can come from the custom input (Korean is translated to
-        // English) or from the chosen detail situation. Raw Hangul never reaches the tutor line.
+        // v1.2.2: the session topic comes from the custom input (Korean is translated to English)
+        // or from the chosen basic topic. Raw Hangul never reaches the tutor line.
         val rawCustom = appPrefs.customTopic.trim()
-        val situation = TopicSituations.findSituation(appPrefs.selectedSituation)
         val translation = if (rawCustom.isNotBlank()) TopicTranslator.translate(rawCustom) else null
         val topicTitle: String
+        val callHeaderTitle: String
         val customEnglish: String
         val customRaw: String
         val customKorean: String
         when {
             translation != null -> {
                 topicTitle = translation.display
+                callHeaderTitle = translation.display
                 customEnglish = translation.english
                 customRaw = rawCustom
                 customKorean = rawCustom
             }
-            situation != null -> {
-                topicTitle = situation.displayEnglish
-                customEnglish = situation.english
-                customRaw = ""
-                customKorean = situationLabel(situation)
-            }
             else -> {
                 topicTitle = getString(topicTitleRes(topic))
+                callHeaderTitle = topicChipText(topic)
                 customEnglish = ""
                 customRaw = ""
                 customKorean = ""
@@ -1301,6 +1226,9 @@ class MainActivity : AppCompatActivity() {
         callEnded = false
         callSaving = false
         callProcessing = false
+        callFarewellCount = 0
+        callConversationOver = false
+        endedSessionRecord = null
         lastCorrected = ""
         lastPartialText = ""
         accumulatedTranscript = ""
@@ -1320,7 +1248,7 @@ class MainActivity : AppCompatActivity() {
         call.etInput.setText("")
         updateRepeatUi()
         refreshSendButton()
-        call.tvCallTopic.text = topicTitle
+        call.tvCallTopic.text = callHeaderTitle
         call.tvTutorBadge.text = getString(
             R.string.call_tutor_meta,
             tutorName(tutor),
@@ -1329,6 +1257,9 @@ class MainActivity : AppCompatActivity() {
         )
         call.ivTutor.setImageResource(tutorImage(tutor))
         call.btnEndCall.isEnabled = true
+        call.btnMic.isEnabled = true
+        call.btnMic.alpha = 1f
+        call.etInput.isEnabled = true
         micController.render(MicState.IDLE, tutorName = tutorName(tutor))
         applyTutorSelection()
 
@@ -1412,6 +1343,15 @@ class MainActivity : AppCompatActivity() {
             is ChatItem.Notice -> {
                 val itemBinding = ItemChatNoticeBinding.inflate(inflater, list, false)
                 itemBinding.root.text = item.text
+                list.addView(itemBinding.root)
+            }
+            is ChatItem.End -> {
+                // v1.2.2: the chat ended after the last goodbye — offer a fresh chat or the review.
+                val itemBinding = ItemChatEndBinding.inflate(inflater, list, false)
+                itemBinding.btnNewConversation.setOnClickListener {
+                    if (!callSaving) startCall()
+                }
+                itemBinding.btnViewReview.setOnClickListener { endCall() }
                 list.addView(itemBinding.root)
             }
         }
@@ -1951,6 +1891,16 @@ class MainActivity : AppCompatActivity() {
     internal val lastTutorEnglishForTest: String
         get() = lastTutorEnglish
 
+    /** v1.2.2: how many goodbye exchanges happened and whether the chat already ended. */
+    internal val callFarewellCountForTest: Int
+        get() = callFarewellCount
+
+    internal val isConversationOverForTest: Boolean
+        get() = callConversationOver
+
+    internal val endedSessionForTest: SessionRecord?
+        get() = endedSessionRecord
+
     internal val lastTutorLineForceEnglishForTest: Boolean
         get() = lastTutorLineForceEnglish
 
@@ -1980,10 +1930,10 @@ class MainActivity : AppCompatActivity() {
     private fun refreshSendButton() {
         val call = binding.screenCall
         val hasText = joinedSpeechBuffer().isNotBlank() || call.etInput.text?.toString()?.isNotBlank() == true
-        val canSend = hasText && isInCall() && !callProcessing && micController.state != MicState.THINKING
+        val canSend = hasText && isInCall() && !callProcessing && !callConversationOver && micController.state != MicState.THINKING
         call.btnSend.isEnabled = canSend
         call.btnSend.alpha = if (canSend) 1f else 0.45f
-        val canClear = hasText && isInCall() && !callProcessing
+        val canClear = hasText && isInCall() && !callProcessing && !callConversationOver
         call.btnClear.isEnabled = canClear
         call.btnClear.alpha = if (canClear) 1f else 0.45f
     }
@@ -2056,7 +2006,7 @@ class MainActivity : AppCompatActivity() {
         val active = orchestrator ?: return
         val message = text.trim()
         if (message.isEmpty()) return
-        if (callEnded || callProcessing) return
+        if (callEnded || callProcessing || callConversationOver) return
         callProcessing = true
         speechRetryCount = 0
         cancelMicRetry()
@@ -2068,16 +2018,63 @@ class MainActivity : AppCompatActivity() {
             handleRepeatAttempt(message)
             return
         }
+        val childFarewell = FarewellPolicy.isFarewell(message)
+        // v1.2.2: the goodbye exchange is capped at two. Once the tutor has already said goodbye,
+        // the child's next goodbye gets one short final line and the conversation ends cleanly —
+        // no AI call and no farewell loop.
+        if (childFarewell && callFarewellCount >= 1) {
+            callProcessing = false
+            finishWithLastFarewell(message, ctx, active)
+            return
+        }
         appendChatItem(ChatItem.Child(message))
         lifecycleScope.launch {
             try {
-                val outcome: TurnOutcome = active.respond(message, ctx, callHistory.toList(), callTurnIndex)
+                // v1.2.2: the first goodbye gets one fixed, short goodbye back in both offline and
+                // AI mode, so the model can never start a goodbye chain.
+                val outcome: TurnOutcome = if (childFarewell) {
+                    val first = FarewellPolicy.firstFarewell(ctx.childName)
+                    TurnOutcome(
+                        tutorReply = first.en,
+                        tutorReplyKo = first.ko,
+                        original = message,
+                        corrected = message,
+                        needsCorrection = false,
+                        meaningKo = "",
+                        tipKo = "",
+                        tipEn = "",
+                        engine = active.activeEngineName(),
+                        fallbackNotice = false
+                    )
+                } else {
+                    active.respond(message, ctx, callHistory.toList(), callTurnIndex)
+                }
                 if (callEnded) return@launch
                 // v1.2.1: a turn always ends with something the tutor says. If the engine hands
                 // back an empty line, the offline script's next question is used instead.
                 var reply = outcome.tutorReply.trim()
                 if (reply.isBlank()) reply = active.nextOfflineQuestion(ctx, callTurnIndex).en
                 if (reply.isBlank()) reply = getString(R.string.call_no_answer)
+                var replyKo = outcome.tutorReplyKo
+
+                // v1.2.2: count every goodbye exchange (child or tutor). The second one is the last.
+                val tutorFarewell = FarewellPolicy.isFarewell(reply)
+                if (childFarewell || tutorFarewell) {
+                    if (callFarewellCount >= 1) {
+                        val last = FarewellPolicy.lastFarewell(ctx.childName)
+                        reply = last.en
+                        replyKo = last.ko
+                        recordFarewellTurn(message, outcome, reply, replyKo, ctx)
+                        renderLastFarewell(reply, replyKo)
+                        enterConversationOver()
+                        return@launch
+                    }
+                    callFarewellCount = FarewellPolicy.nextFarewellCount(
+                        callFarewellCount,
+                        childFarewell,
+                        tutorFarewell
+                    )
+                }
                 callHistory += ChatTurn(ChatTurn.CHILD, message)
                 callHistory += ChatTurn(ChatTurn.TUTOR, reply)
                 callSentences += ReviewSentence(
@@ -2087,7 +2084,7 @@ class MainActivity : AppCompatActivity() {
                     tipKo = outcome.tipKo,
                     changed = outcome.needsCorrection,
                     tutorLine = reply,
-                    tutorLineKo = outcome.tutorReplyKo,
+                    tutorLineKo = replyKo,
                     atMillis = System.currentTimeMillis()
                 )
                 callTurnIndex++
@@ -2098,7 +2095,7 @@ class MainActivity : AppCompatActivity() {
                     repeatTracker.skip()
                     updateRepeatUi()
                     freezeLiveCorrection()
-                    renderTutorLine(reply, outcome.tutorReplyKo)
+                    renderTutorLine(reply, replyKo)
                     if (outcome.fallbackNotice) showMessage(getString(R.string.call_ai_fallback))
                     speakTutor(reply)
                 }
@@ -2122,6 +2119,133 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** v1.2.2: the child said goodbye again after one goodbye — answer with the last farewell. */
+    private fun finishWithLastFarewell(message: String, ctx: CallContext, active: ConversationOrchestrator) {
+        val last = FarewellPolicy.lastFarewell(ctx.childName)
+        val outcome = TurnOutcome(
+            tutorReply = last.en,
+            tutorReplyKo = last.ko,
+            original = message,
+            corrected = message,
+            needsCorrection = false,
+            meaningKo = "",
+            tipKo = "",
+            tipEn = "",
+            engine = active.activeEngineName(),
+            fallbackNotice = false
+        )
+        callProcessing = true
+        appendChatItem(ChatItem.Child(message))
+        recordFarewellTurn(message, outcome, last.en, last.ko, ctx)
+        renderLastFarewell(last.en, last.ko)
+        enterConversationOver()
+    }
+
+    private fun recordFarewellTurn(
+        message: String,
+        outcome: TurnOutcome,
+        reply: String,
+        replyKo: String,
+        ctx: CallContext
+    ) {
+        callHistory += ChatTurn(ChatTurn.CHILD, message)
+        callHistory += ChatTurn(ChatTurn.TUTOR, reply)
+        callSentences += ReviewSentence(
+            original = outcome.original.ifBlank { message },
+            corrected = outcome.corrected.ifBlank { outcome.original.ifBlank { message } },
+            meaningKo = outcome.meaningKo,
+            tipKo = outcome.tipKo,
+            changed = false,
+            tutorLine = reply,
+            tutorLineKo = replyKo,
+            atMillis = System.currentTimeMillis()
+        )
+        callTurnIndex++
+        callFarewellCount = FarewellPolicy.nextFarewellCount(callFarewellCount, true, true)
+        callProcessing = false
+        hideLiveCaption()
+        repeatTracker.skip()
+        updateRepeatUi()
+        freezeLiveCorrection()
+    }
+
+    private fun renderLastFarewell(reply: String, replyKo: String) {
+        renderTutorLine(reply, replyKo)
+        speakTutor(reply)
+    }
+
+    /**
+     * v1.2.2: after the last goodbye the conversation is over. The call stays on screen with a
+     * "start a new chat / see my review" card, input and mic are disabled, and the session is
+     * saved quietly so the review note is never lost.
+     */
+    private fun enterConversationOver() {
+        if (callEnded || callSaving) return
+        callConversationOver = true
+        callEnded = true
+        callSaving = true
+        cancelMicRetry()
+        speech.stopListening()
+        hideLiveCaption()
+        val call = binding.screenCall
+        call.cardCorrection.visibility = View.GONE
+        micController.render(MicState.IDLE, tutorName = tutorName(selectedTutor))
+        call.btnEndCall.isEnabled = false
+        // MicStateController.render re-enables btnMic, so lock the controls after rendering.
+        call.btnMic.isEnabled = false
+        call.btnMic.alpha = 0.45f
+        call.etInput.isEnabled = false
+        call.btnClear.isEnabled = false
+        call.btnClear.alpha = 0.45f
+        call.btnSend.isEnabled = false
+        call.btnSend.alpha = 0.45f
+        appendChatItem(ChatItem.End)
+
+        val ctx = callContext
+        val active = orchestrator
+        val sentences = callSentences.toList()
+        val base = SessionRecord(
+            id = callSessionId,
+            tutorId = selectedTutor.key,
+            topicId = selectedTopic.key,
+            startedAt = callStartMillis,
+            endedAt = System.currentTimeMillis(),
+            sentences = sentences,
+            overview = "",
+            engine = active?.activeEngineName() ?: AiProvider.BUILT_IN.key,
+            ageGroup = ctx?.ageGroup?.key ?: selectedAgeGroup.key,
+            level = ctx?.level?.key ?: selectedLevel.key
+        )
+        if (sentences.isEmpty() || active == null) {
+            callSaving = false
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val summary = active.summarize(sentences, ctx)
+                val overview = summary.overview ?: ReviewSummaryBuilder.buildOverview(
+                    summary.sentences,
+                    getString(R.string.review_overview_format),
+                    getString(R.string.review_overview_none)
+                )
+                val finished = base.copy(
+                    sentences = summary.sentences,
+                    overview = overview,
+                    engine = summary.engine
+                )
+                withContext(Dispatchers.IO) { sessionStore.save(finished) }
+                endedSessionRecord = finished
+                callSaving = false
+                callContext = null
+                orchestrator = null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                callSaving = false
+            }
+        }
+    }
+
     /**
      * v1.2.1: shows the corrected sentence, then "Repeat After Me" twice. The tutor's reply and the
      * guide line land in the history, and the correction card stays live (badge + replay) until the
@@ -2130,12 +2254,11 @@ class MainActivity : AppCompatActivity() {
     private fun beginCorrectionTurn(outcome: TurnOutcome, reply: String) {
         val natural = outcome.corrected.trim()
         lastCorrected = natural
-        val guide = RepeatPracticeTracker.guideMessage(natural)
         repeatTracker.start(natural)
         updateRepeatUi()
-        val fullLine = listOf(reply.trim(), guide)
-            .filter { it.isNotBlank() }
-            .joinToString("\n")
+        // v1.2.2: the offline reply already quotes the corrected sentence, so the guide line is
+        // not repeated a second time ("Good try…" overlap fix).
+        val fullLine = RepeatPracticeTracker.correctionLine(reply, natural)
         // Correction guidance always stays in English, even when showEnglishText is OFF.
         renderTutorLine(fullLine, outcome.tutorReplyKo, forceEnglish = true)
         showCorrectionCard(outcome)
@@ -2322,6 +2445,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun endCall() {
+        // v1.2.2: after the last goodbye the conversation is already over and saved quietly.
+        // "See my review" opens that saved review; back / end without a saved record goes home.
+        if (callConversationOver) {
+            val record = endedSessionRecord
+            if (record != null) {
+                openReviewDetail(record)
+            } else if (!callSaving) {
+                callContext = null
+                orchestrator = null
+                showScreen(Screen.HOME)
+                refreshHome()
+            }
+            return
+        }
         if (!isInCall() || callEnded || callSaving) return
         callEnded = true
         callSaving = true
@@ -3005,9 +3142,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.1"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.2"
     } catch (e: Exception) {
-        "1.2.1"
+        "1.2.2"
     }
 
     // ---------------------------------------------------------------------

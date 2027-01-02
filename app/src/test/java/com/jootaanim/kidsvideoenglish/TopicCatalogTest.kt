@@ -10,14 +10,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** v1.1.0: 24 topics, age/level tags, recommendation filtering and multi-turn scripts. */
+/** v1.1.0: topics, age/level tags, recommendation filtering and multi-turn scripts. v1.2.2: 35 basic topics. */
 class TopicCatalogTest {
 
     @Test
-    fun catalogHas24TopicsMatchingEnum() {
+    fun catalogHas35TopicsMatchingEnum() {
         val catalog = TopicCatalog.all
-        assertEquals(24, catalog.size)
-        assertEquals(24, TopicId.entries.size)
+        assertEquals(35, catalog.size)
+        assertEquals(35, TopicId.entries.size)
         assertEquals(TopicId.entries.toSet(), catalog.map { it.id }.toSet())
         for (meta in catalog) {
             assertTrue("${meta.id} age window", meta.minAge in 6..13 && meta.maxAge in meta.minAge..13)
@@ -54,9 +54,9 @@ class TopicCatalogTest {
                     assertTrue("$age/$level should match ${meta.id}", TopicCatalog.isRecommended(meta.id, age, level))
                 }
                 val ordered = TopicCatalog.orderedFor(age, level)
-                assertEquals(24, ordered.size)
+                assertEquals(35, ordered.size)
                 assertEquals(recommended.map { it.id }, ordered.take(recommended.size).map { it.id })
-                assertEquals(24, recommended.size + TopicCatalog.others(age, level).size)
+                assertEquals(35, recommended.size + TopicCatalog.others(age, level).size)
             }
         }
     }

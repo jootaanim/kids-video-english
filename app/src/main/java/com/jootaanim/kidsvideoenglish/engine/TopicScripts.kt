@@ -1032,6 +1032,456 @@ object TopicScripts {
                 )
             )
         ),
+        // ------------------------------------------------------------------
+        // v1.2.2: eleven more everyday basic topics kids ask for
+        // ------------------------------------------------------------------
+        TopicId.WINTER_PLAY to topic(
+            "winter fun: sledding, snowmen, snowball fights, and cold-weather play",
+            sc(
+                b("Hi! Do you like snow?", "안녕! 눈 좋아해?"),
+                listOf(
+                    b("Do you like sledding?", "눈썰매 타는 거 좋아해?"),
+                    b("What do you make with snow?", "눈으로 뭘 만들어?"),
+                    b("Do you wear gloves in winter?", "겨울에 장갑을 써?")
+                ),
+                listOf(
+                    b("Fun! What else do you do in winter?", "재미있겠다! 겨울에 또 뭐 해?"),
+                    b("Nice! Do you like snowy days?", "좋아! 눈 오는 날 좋아해?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about winter fun. What do you like to do in winter?", "안녕! 겨울 놀이에 대해 이야기해 보자. 겨울에 뭐 하는 걸 좋아해?"),
+                listOf(
+                    b("Have you ever been sledding? How was it?", "눈썰매 타 본 적 있어? 어땠어?"),
+                    b("Do you like making a snowman or having a snowball fight?", "눈사람 만들기와 눈싸움 중 뭐가 좋아?"),
+                    b("What do you wear to stay warm in winter?", "겨울에 따뜻하게 입으려면 뭘 입어?"),
+                    b("Which is more fun, winter or summer? Why?", "겨울과 여름 중 뭐가 더 재미있어? 왜?")
+                ),
+                listOf(
+                    b("Tell me more about your winter!", "네 겨울 이야기를 더 해 줘!"),
+                    b("What do you want to do in the snow next time?", "다음에 눈 오면 뭐 하고 싶어?")
+                )
+            ),
+            sc(
+                b("Let's talk about winter fun. What is the best thing about winter? Why?", "겨울 놀이에 대해 이야기해 보자. 겨울의 제일 좋은 점은 뭐야? 왜?"),
+                listOf(
+                    b("Why do many children love sledding?", "왜 많은 아이들이 눈썰매를 좋아할까?"),
+                    b("How do you feel when you see the first snow of the year?", "한 해의 첫눈을 보면 기분이 어때?"),
+                    b("What is a winter day you will never forget?", "잊을 수 없는 겨울날이 있어?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("How can we stay safe and warm when it is very cold?", "날씨가 아주 추울 때 어떻게 안전하고 따뜻하게 지낼까?")
+                )
+            )
+        ),
+        TopicId.SUMMER_BEACH to topic(
+            "summer vacation: the beach, swimming, ice cream, and sunny days",
+            sc(
+                b("Hi! Do you like the beach?", "안녕! 바다 좋아해?"),
+                listOf(
+                    b("Can you swim?", "수영할 수 있어?"),
+                    b("What do you play at the beach?", "바다에서 뭐 하고 놀아?"),
+                    b("Do you like ice cream in summer?", "여름에 아이스크림 좋아해?")
+                ),
+                listOf(
+                    b("Fun! What do you do in summer?", "재미있겠다! 여름에 뭐 해?"),
+                    b("Nice! Do you like the sun?", "좋아! 햇볕 좋아해?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about summer vacation. What do you do in summer?", "안녕! 여름방학에 대해 이야기해 보자. 여름에 뭐 해?"),
+                listOf(
+                    b("Do you like going to the beach or the pool? Why?", "바다와 수영장 중 어디 가는 걸 좋아해? 왜?"),
+                    b("What do you take with you to the beach?", "바다에 갈 때 뭘 가져가?"),
+                    b("What do you eat on a hot summer day?", "더운 여름날 뭐 먹어?"),
+                    b("How do you feel when summer vacation starts?", "여름방학이 시작되면 기분이 어때?")
+                ),
+                listOf(
+                    b("Tell me more about your summer!", "네 여름 이야기를 더 해 줘!"),
+                    b("What do you want to do this summer vacation?", "이번 여름방학에 뭐 하고 싶어?")
+                )
+            ),
+            sc(
+                b("Let's talk about summer vacation. What is your favorite thing about summer? Why?", "여름방학에 대해 이야기해 보자. 여름에서 제일 좋아하는 것은 뭐야? 왜?"),
+                listOf(
+                    b("How do you spend a very hot day?", "아주 더운 날은 어떻게 보내?"),
+                    b("What is a summer memory you really like? Why?", "정말 좋아하는 여름 기억은 뭐야? 왜?"),
+                    b("Why do people like to go to the beach in summer?", "사람들은 왜 여름에 바다에 갈까?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("What do you want to do before summer vacation ends?", "여름방학이 끝나기 전에 뭐 하고 싶어?")
+                )
+            )
+        ),
+        TopicId.DINOSAURS to topic(
+            "dinosaurs: favorite dinosaurs, what they ate, and why they disappeared",
+            sc(
+                b("Hi! Do you like dinosaurs?", "안녕! 공룡 좋아해?"),
+                listOf(
+                    b("What is your favorite dinosaur?", "제일 좋아하는 공룡은 뭐야?"),
+                    b("Are dinosaurs big or small?", "공룡은 커, 작아?"),
+                    b("What did dinosaurs eat?", "공룡은 뭘 먹었어?")
+                ),
+                listOf(
+                    b("Cool! Tell me more.", "멋지다! 더 말해 줘."),
+                    b("Nice! Do you want to see a dinosaur?", "좋아! 공룡을 보고 싶어?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about dinosaurs. What is your favorite dinosaur?", "안녕! 공룡에 대해 이야기해 보자. 제일 좋아하는 공룡은 뭐야?"),
+                listOf(
+                    b("What does a T-Rex eat?", "티라노사우루스는 뭘 먹어?"),
+                    b("Which dinosaur is the longest?", "제일 긴 공룡은 뭐야?"),
+                    b("Why are there no dinosaurs now?", "왜 지금은 공룡이 없어?")
+                ),
+                listOf(
+                    b("Why do you like that dinosaur?", "왜 그 공룡을 좋아해?"),
+                    b("Tell me more about dinosaurs!", "공룡에 대해 더 말해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about dinosaurs. Why do you think people are so curious about them?", "공룡에 대해 이야기해 보자. 사람들은 왜 공룡이 그렇게 궁금할까?"),
+                listOf(
+                    b("How do we learn about dinosaurs if they are gone?", "공룡은 사라졌는데 우리는 어떻게 공룡을 알게 됐을까? 왜?"),
+                    b("How would you feel if you saw a real dinosaur?", "진짜 공룡을 본다면 기분이 어떨 것 같아?"),
+                    b("If dinosaurs still lived, how would our life be different? Why?", "공룡이 아직 살아 있다면 우리 생활은 어떻게 달라질까? 왜?"),
+                    b("What is a fun fact you know about dinosaurs?", "공룡에 대해 알고 있는 재미있는 사실이 있어?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("Why did dinosaurs disappear? What do you think?", "공룡은 왜 사라졌을까? 어떻게 생각해?")
+                )
+            )
+        ),
+        TopicId.MUSIC_DANCE to topic(
+            "music and dance: favorite songs, instruments, and dancing",
+            sc(
+                b("Hi! Do you like music?", "안녕! 음악 좋아해?"),
+                listOf(
+                    b("What song do you like?", "무슨 노래를 좋아해?"),
+                    b("Can you dance?", "춤출 수 있어?"),
+                    b("What is your favorite instrument?", "제일 좋아하는 악기는 뭐야?")
+                ),
+                listOf(
+                    b("Fun! Tell me more.", "재미있겠다! 더 말해 줘."),
+                    b("Nice! Do you like to sing?", "좋아! 노래 부르는 거 좋아해?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about music and dance. What kind of music do you like?", "안녕! 음악과 춤에 대해 이야기해 보자. 어떤 음악을 좋아해?"),
+                listOf(
+                    b("What is your favorite song right now?", "요즘 제일 좋아하는 노래는 뭐야?"),
+                    b("Can you play an instrument?", "악기 하나 연주할 수 있어?"),
+                    b("Do you like singing or dancing more? Why?", "노래와 춤 중 뭐가 더 좋아? 왜?"),
+                    b("When do you listen to music?", "언제 음악을 들어?")
+                ),
+                listOf(
+                    b("Why do you like that song?", "왜 그 노래를 좋아해?"),
+                    b("Tell me more about it!", "그것에 대해 더 이야기해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about music and dance. How does music change your mood? Why?", "음악과 춤에 대해 이야기해 보자. 음악은 기분을 어떻게 바꿔 줘? 왜?"),
+                listOf(
+                    b("Why is music important to people?", "음악은 왜 사람들에게 중요할까?"),
+                    b("How do you feel when you listen to your favorite song?", "좋아하는 노래를 들으면 기분이 어때?"),
+                    b("If you could learn any instrument, which one would you choose? Why?", "악기를 하나 배울 수 있다면 뭘 고를래? 왜?"),
+                    b("What dance do you think is fun to watch?", "보면 재미있는 춤은 뭐라고 생각해?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("Can you explain it more?", "조금 더 설명해 줄래?")
+                )
+            )
+        ),
+        TopicId.SHOPPING to topic(
+            "shopping at the mart and stores: buying things, money, and choosing",
+            sc(
+                b("Hi! Do you go shopping with your family?", "안녕! 가족과 쇼핑 가?"),
+                listOf(
+                    b("What do you buy at the mart?", "마트에서 뭘 사?"),
+                    b("Do you like shopping?", "쇼핑 좋아해?"),
+                    b("What snack do you want?", "무슨 간식을 갖고 싶어?")
+                ),
+                listOf(
+                    b("Yummy! Tell me more.", "맛있겠다! 더 말해 줘."),
+                    b("Nice! What else do you see at the mart?", "좋아! 마트에서 또 뭐가 보여?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about shopping. What do you like to buy at the mart?", "안녕! 쇼핑에 대해 이야기해 보자. 마트에서 뭐 사는 걸 좋아해?"),
+                listOf(
+                    b("Who do you go shopping with?", "누구와 쇼핑 가?"),
+                    b("What do you want to buy today?", "오늘은 뭘 사고 싶어?"),
+                    b("How do you choose a snack?", "간식은 어떻게 골라?"),
+                    b("What is the best thing you bought recently?", "요즘 산 것 중에 제일 좋은 건 뭐야?")
+                ),
+                listOf(
+                    b("Why do you want it?", "왜 그게 갖고 싶어?"),
+                    b("Tell me more about your shopping!", "쇼핑 이야기를 더 해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about shopping. How do you decide what to buy? Why?", "쇼핑에 대해 이야기해 보자. 무엇을 살지 어떻게 정해? 왜?"),
+                listOf(
+                    b("Do you think it is better to buy things online or in a store? Why?", "물건은 온라인과 가게 중 어디서 사는 게 더 좋다고 생각해? 왜?"),
+                    b("Why do we need money?", "우리는 왜 돈이 필요할까?"),
+                    b("How do you feel when you buy something you really want?", "정말 갖고 싶은 걸 사면 기분이 어때?"),
+                    b("If you had 10,000 won, how would you spend it? Why?", "만 원이 있다면 어떻게 쓸 거야? 왜?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("What is something you saved your money for?", "돈을 모아서 사고 싶은 게 있어?")
+                )
+            )
+        ),
+        TopicId.HEALTH_BODY to topic(
+            "hospital and health: staying healthy, doctors, and taking care of your body",
+            sc(
+                b("Hi! How do you stay healthy?", "안녕! 어떻게 건강하게 지내?"),
+                listOf(
+                    b("Do you like vegetables?", "채소 좋아해?"),
+                    b("What do you do when you have a cold?", "감기에 걸리면 뭐 해?"),
+                    b("Do you sleep early at night?", "밤에 일찍 자?")
+                ),
+                listOf(
+                    b("Good! What else is healthy?", "좋아! 또 뭐가 건강에 좋아?"),
+                    b("Nice! How do you feel today?", "좋아! 오늘 기분이 어때?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about health. What do you do to stay healthy?", "안녕! 건강에 대해 이야기해 보자. 건강하게 지내려면 뭘 해?"),
+                listOf(
+                    b("What happens at the hospital?", "병원에서는 무슨 일이 있어?"),
+                    b("What do you eat to be healthy?", "건강해지려면 뭘 먹어야 해?"),
+                    b("How do you feel when you catch a cold?", "감기에 걸리면 기분이 어때?"),
+                    b("What do you do after school to stay strong?", "튼튼해지려고 방과 후에 뭐 해?")
+                ),
+                listOf(
+                    b("Why is that good for you?", "왜 그게 몸에 좋아?"),
+                    b("Tell me more about it!", "그것에 대해 더 이야기해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about health. Why is it important to take care of our bodies?", "건강에 대해 이야기해 보자. 왜 몸을 잘 돌보는 게 중요할까?"),
+                listOf(
+                    b("What is the best way for kids to stay healthy? Why?", "아이들이 건강하게 지내는 가장 좋은 방법은 뭐야? 왜?"),
+                    b("How do you feel when you do not sleep enough?", "잠을 충분히 못 자면 기분이 어때? 왜?"),
+                    b("What do you do when you are worried or stressed?", "걱정되거나 스트레스를 받을 때 뭐 해?"),
+                    b("How can we help a friend who is sick?", "아픈 친구를 어떻게 도와줄 수 있을까?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("Can you give an example?", "예를 하나 들어 줄래?")
+                )
+            )
+        ),
+        TopicId.TRANSPORT to topic(
+            "ways to get around: cars, buses, trains, planes, and bikes",
+            sc(
+                b("Hi! Do you like cars?", "안녕! 자동차 좋아해?"),
+                listOf(
+                    b("How do you go to school?", "학교에 어떻게 가?"),
+                    b("Do you like buses or trains?", "버스 좋아, 기차 좋아?"),
+                    b("What color is your car?", "우리 집 차는 무슨 색이야?")
+                ),
+                listOf(
+                    b("Fun! Where do you want to go?", "재미있겠다! 어디에 가고 싶어?"),
+                    b("Nice! How do you go there?", "좋아! 거기에는 어떻게 가?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about ways to get around. How do you go to school?", "안녕! 교통수단에 대해 이야기해 보자. 학교에 어떻게 가?"),
+                listOf(
+                    b("What is your favorite way to travel? Why?", "제일 좋아하는 이동 수단은 뭐야? 왜?"),
+                    b("How long does it take to get to school?", "학교까지 얼마나 걸려?"),
+                    b("Have you ever ridden a train or a plane?", "기차나 비행기를 타 본 적 있어?"),
+                    b("What can you see on the bus?", "버스에서 뭘 볼 수 있어?")
+                ),
+                listOf(
+                    b("Tell me more about your trip!", "네 여행 이야기를 더 해 줘!"),
+                    b("What do you like about it?", "그게 뭐가 좋아?")
+                )
+            ),
+            sc(
+                b("Let's talk about getting around. What is the best way to travel in a big city? Why?", "교통수단에 대해 이야기해 보자. 큰 도시에서는 어떻게 이동하는 게 제일 좋을까? 왜?"),
+                listOf(
+                    b("How do cars and bikes change our life?", "자동차와 자전거는 우리 생활을 어떻게 바꿀까?"),
+                    b("Why do people use buses and subways in big cities?", "사람들은 왜 큰 도시에서 버스와 지하철을 탈까?"),
+                    b("How do you feel when you ride a train or a plane?", "기차나 비행기를 타면 기분이 어때?")
+                ),
+                listOf(
+                    b("What is a fun trip you made in a car or a train?", "자동차나 기차로 한 재미있는 여행이 있어?"),
+                    b("If you could ride any vehicle, what would you choose? Why?", "아무 탈것이나 탈 수 있다면 뭘 고를래? 왜?")
+                )
+            )
+        ),
+        TopicId.COOKING_BAKING to topic(
+            "cooking and baking: making food, cakes, cookies, and helping in the kitchen",
+            sc(
+                b("Hi! Do you like cooking?", "안녕! 요리 좋아해?"),
+                listOf(
+                    b("Do you like cookies or cake?", "쿠키 좋아, 케이크 좋아?"),
+                    b("What do you help make in the kitchen?", "부엌에서 뭘 만드는 걸 도와?"),
+                    b("What is your favorite food to cook?", "제일 좋아하는 요리는 뭐야?")
+                ),
+                listOf(
+                    b("Yummy! Tell me more.", "맛있겠다! 더 말해 줘."),
+                    b("Nice! What do you want to make?", "좋아! 뭘 만들고 싶어?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about cooking and baking. What do you like to make in the kitchen?", "안녕! 요리와 베이킹에 대해 이야기해 보자. 부엌에서 뭘 만드는 걸 좋아해?"),
+                listOf(
+                    b("Who cooks at your home?", "집에서 누가 요리해?"),
+                    b("What do you need to make cookies?", "쿠키를 만들려면 뭐가 필요해?"),
+                    b("Do you like baking cakes? Why?", "케이크 굽는 거 좋아해? 왜?"),
+                    b("What is the most delicious food you made?", "네가 만든 것 중 제일 맛있는 음식은 뭐야?")
+                ),
+                listOf(
+                    b("Tell me how it is made!", "어떻게 만드는지 말해 줘!"),
+                    b("What do you want to make next?", "다음에는 뭘 만들고 싶어?")
+                )
+            ),
+            sc(
+                b("Let's talk about cooking and baking. Why do you think cooking together is fun?", "요리와 베이킹에 대해 이야기해 보자. 왜 함께 요리하는 게 재미있을까?"),
+                listOf(
+                    b("What is the hardest thing to cook? Why?", "제일 만들기 어려운 음식은 뭐야? 왜?"),
+                    b("How do you make a simple dish? Tell me the steps.", "간단한 요리는 어떻게 만들어? 순서대로 말해 줘."),
+                    b("Why is baking cakes more difficult than cooking soup?", "왜 케이크 굽기가 수프 끓이기보다 어려울까?"),
+                    b("How do you feel when you cook for your family?", "가족을 위해 요리하면 기분이 어때?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("What would you like to cook for your family?", "가족에게 어떤 요리를 해 주고 싶어?")
+                )
+            )
+        ),
+        TopicId.ROBOTS_SCIENCE to topic(
+            "robots and science: inventions, experiments, and how things work",
+            sc(
+                b("Hi! Do you like robots?", "안녕! 로봇 좋아해?"),
+                listOf(
+                    b("What can a robot do?", "로봇은 뭘 할 수 있어?"),
+                    b("Do you like science?", "과학 좋아해?"),
+                    b("What do you want to make?", "뭘 만들고 싶어?")
+                ),
+                listOf(
+                    b("Cool! Tell me more.", "멋지다! 더 말해 줘."),
+                    b("Nice! What is your favorite experiment?", "좋아! 제일 좋아하는 실험은 뭐야?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about robots and science. What do you think robots can do?", "안녕! 로봇과 과학에 대해 이야기해 보자. 로봇은 뭘 할 수 있다고 생각해?"),
+                listOf(
+                    b("Do you want a robot at home? What for?", "집에 로봇이 있고 싶어? 무슨 일을 하라고?"),
+                    b("What is a fun science experiment you tried?", "해 본 재미있는 과학 실험이 있어?"),
+                    b("How does a robot move?", "로봇은 어떻게 움직여?"),
+                    b("What do you like most about science?", "과학에서 제일 좋아하는 것은 뭐야?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("Tell me more about it!", "그것에 대해 더 이야기해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about robots and science. How do you think robots will change our life?", "로봇과 과학에 대해 이야기해 보자. 로봇은 우리 생활을 어떻게 바꿀까?"),
+                listOf(
+                    b("What is a good job for a robot? Why?", "로봇에게 좋은 일은 뭐야? 왜?"),
+                    b("Why are experiments important in science?", "과학에서 실험은 왜 중요할까?"),
+                    b("How do you feel when an experiment works?", "실험이 성공하면 기분이 어때?"),
+                    b("What invention would you like to make?", "어떤 발명품을 만들고 싶어?")
+                ),
+                listOf(
+                    b("What is a scientific question you would like to answer? Why?", "답을 찾고 싶은 과학 질문이 있어? 왜?"),
+                    b("Can you explain it more?", "조금 더 설명해 줄래?")
+                )
+            )
+        ),
+        TopicId.ART_CRAFT to topic(
+            "drawing and making things: art, paper craft, and creative ideas",
+            sc(
+                b("Hi! Do you like drawing?", "안녕! 그림 그리기 좋아해?"),
+                listOf(
+                    b("What do you like to draw?", "뭘 그리는 걸 좋아해?"),
+                    b("What color do you use?", "무슨 색을 써?"),
+                    b("Do you like making things?", "뭔가 만드는 거 좋아해?")
+                ),
+                listOf(
+                    b("Cool! Tell me more.", "멋지다! 더 말해 줘."),
+                    b("Nice! What do you want to make?", "좋아! 뭘 만들고 싶어?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about drawing and making things. What do you like to draw?", "안녕! 그림과 만들기에 대해 이야기해 보자. 뭘 그리는 걸 좋아해?"),
+                listOf(
+                    b("What do you need to make a paper craft?", "종이 공예를 만들려면 뭐가 필요해?"),
+                    b("Who do you draw with?", "누구와 그림을 그려?"),
+                    b("What is your favorite thing you made?", "네가 만든 것 중 제일 좋아하는 건 뭐야?"),
+                    b("What do you want to make next time?", "다음에 뭘 만들고 싶어?")
+                ),
+                listOf(
+                    b("What do you like about it?", "그게 뭐가 좋아?"),
+                    b("Tell me more about it!", "그것에 대해 더 이야기해 줘!")
+                )
+            ),
+            sc(
+                b("Let's talk about art and making things. Why do you think art is important for kids?", "그림과 만들기에 대해 이야기해 보자. 왜 아이들에게 미술이 중요할까?"),
+                listOf(
+                    b("How do you get ideas when you draw?", "그림을 그릴 때 어떻게 아이디어를 떠올려?"),
+                    b("Why do people like making things by hand?", "사람들은 왜 손으로 뭔가 만드는 걸 좋아할까?"),
+                    b("How did you feel when you finished your favorite artwork?", "제일 좋아하는 작품을 완성했을 때 기분이 어땠어?"),
+                    b("What is the most fun art project you have done? Why?", "해 본 미술 활동 중 제일 재미있었던 것은 뭐야? 왜?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("If you could make anything, what would you make?", "뭐든 만들 수 있다면 뭘 만들래?")
+                )
+            )
+        ),
+        TopicId.NATURE_INSECTS to topic(
+            "nature and bugs: parks, insects, flowers, and the outdoors",
+            sc(
+                b("Hi! Do you like bugs?", "안녕! 곤충 좋아해?"),
+                listOf(
+                    b("What bug do you like?", "어떤 곤충을 좋아해?"),
+                    b("Do you like flowers?", "꽃 좋아해?"),
+                    b("Where do you see bugs?", "곤충을 어디서 봐?")
+                ),
+                listOf(
+                    b("Cool! Tell me more.", "멋지다! 더 말해 줘."),
+                    b("Nice! What do you see in the park?", "좋아! 공원에서 뭘 봐?")
+                )
+            ),
+            sc(
+                b("Hello! Let's talk about nature and bugs. What bugs do you see in the park?", "안녕! 자연과 곤충에 대해 이야기해 보자. 공원에서 어떤 곤충을 봐?"),
+                listOf(
+                    b("What is your favorite flower or tree?", "제일 좋아하는 꽃이나 나무는 뭐야?"),
+                    b("Do you like ants or butterflies? Why?", "개미와 나비 중 뭐가 좋아? 왜?"),
+                    b("What do you do outside on a nice day?", "날씨가 좋은 날 밖에서 뭐 해?"),
+                    b("Why are bees important?", "벌은 왜 중요해?")
+                ),
+                listOf(
+                    b("Tell me more about nature!", "자연에 대해 더 말해 줘!"),
+                    b("What is your favorite place outside?", "밖에서 제일 좋아하는 곳은 어디야?")
+                )
+            ),
+            sc(
+                b("Let's talk about nature and insects. Why are insects important for the world?", "자연과 곤충에 대해 이야기해 보자. 곤충은 왜 세상에 중요할까?"),
+                listOf(
+                    b("How do plants and insects help each other?", "식물과 곤충은 어떻게 서로 도와?"),
+                    b("What can we do to protect nature near our home?", "우리 집 근처 자연을 지키려면 뭘 할 수 있을까?"),
+                    b("How do you feel when you are in the forest or a park?", "숲이나 공원에 있으면 기분이 어때?"),
+                    b("What is the most interesting bug you know? Why?", "알고 있는 곤충 중 제일 신기한 것은 뭐야? 왜?")
+                ),
+                listOf(
+                    b("Why do you think so?", "왜 그렇게 생각해?"),
+                    b("Can you give an example?", "예를 하나 들어 줄래?")
+                )
+            )
+        ),
         TopicId.FREE_TALK to topic(
             "free conversation about the child's day, feelings, dreams, and fun topics",
             sc(

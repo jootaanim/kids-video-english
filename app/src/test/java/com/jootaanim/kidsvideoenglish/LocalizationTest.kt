@@ -80,10 +80,10 @@ class LocalizationTest {
     }
 
     @Test
-    fun all24TopicTitlesExistInEveryLocale() {
+    fun allTopicTitlesExistInEveryLocale() {
         val topicKeys = com.jootaanim.kidsvideoenglish.engine.TopicId.entries.map { "topic_${it.key}" }
         // TopicId keys match string resource suffixes except the enum key is already snake_case.
-        assertEquals(24, topicKeys.size)
+        assertEquals(35, topicKeys.size)
         for (locale in locales) {
             val strings = stringsOf(locale)
             for (key in topicKeys) {
@@ -137,7 +137,9 @@ class LocalizationTest {
             "home_friend_picker_cta", "home_friend_picker_hint", "home_friend_picker_value",
             "home_topic_picker_cta", "home_topic_picker_hint", "home_topic_picker_value",
             "home_topic_picker_none", "call_retry_prompt", "call_mic_retry", "call_child_label",
-            "call_no_answer", "picker_close"
+            "call_no_answer", "picker_close",
+            // v1.2.2: end-of-conversation card after the last goodbye
+            "call_conversation_ended", "call_new_conversation", "call_view_review"
         )
         for (locale in locales) {
             val strings = stringsOf(locale)

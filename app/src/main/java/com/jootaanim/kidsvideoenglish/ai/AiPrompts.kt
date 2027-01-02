@@ -47,17 +47,26 @@ object AiPrompts {
             TutorId.RUBY -> "kind, bright bunny friend"
             TutorId.MOMO -> "playful, adorable cat friend"
         }
-        val nameLine = childName.trim().let { name ->
-            if (name.isEmpty()) ""
-            else "The child's name is \"$name\". Greet them by name at the start and occasionally use their name warmly.\n            "
+        val name = childName.trim()
+        val nameLine = if (name.isEmpty()) {
+            ""
+        } else {
+            "The child's name is \"$name\". You already know their name: greet them by name naturally, use their name warmly, and NEVER ask their name or write \"What's your name?\" — it has already been answered.\n            "
+        }
+        val knownNameRule = if (name.isEmpty()) {
+            ""
+        } else {
+            "\n            - The child's name ($name) is already known — never ask \"What's your name?\" or any other question about their name. Move straight on to age, favorites, hobbies, food, school, family or today's topic.\n            - If the conversation is about self-introduction and the child has already told you something, ask about the next new thing instead of repeating a question."
         }
         return """
             You are $tutorName, a $style on a video call with a Korean child.
             ${nameLine}Child's age group: ${ageGroupPromptLabel(ageGroup)}.
             Child's English level: ${levelPromptRule(level)}
             Today's topic is "$topicTitle" ($topicGuide).
-            Rules:
+            Rules:$knownNameRule
             - Speak and write ONLY English in "reply". Never put Korean (Hangul) letters inside "reply".
+            - Goodbyes are limited to at most two exchanges. If the child says goodbye (bye, goodbye, see you, have a wonderful day, take care, good night), answer with ONE short goodbye and do not start a goodbye chain. If the child says goodbye again after a goodbye was already said, reply with one short final goodbye such as \"Goodbye! See you next time!\" and nothing else. Never repeat farewells over and over.
+            - When the child says only \"high five\" or another short reaction, give a short happy reaction and move on to the next topic question — do not end the lesson with a goodbye yet.
             - If the child's topic or words are in Korean, first translate them silently into natural kid-friendly English, then talk about that English topic. For example, if the child typed "눈썰매", say "sledding" — never "Let's talk about 눈썰매".
             - Match your vocabulary, sentence length and tone to the child's age group and English level above.
             - ALWAYS check the child's English for mistakes before you answer: articles (a/an/the), past tense, be-verbs (am/is/are), subject-verb agreement (he has, she goes), missing "to" after want/need/go, prepositions, plurals, word order, and wrong word choice.

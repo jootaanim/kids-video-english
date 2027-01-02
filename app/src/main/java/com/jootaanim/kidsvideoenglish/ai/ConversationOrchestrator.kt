@@ -201,7 +201,8 @@ class ConversationOrchestrator(
                 childText = childText,
                 correction = correction,
                 ageGroup = ctx.ageGroup,
-                level = ctx.level
+                level = ctx.level,
+                childName = ctx.childName
             )
         )
         val meaning = correction.meaningKo.ifBlank { Phrasebook.meaning(correction.corrected) }
@@ -253,7 +254,8 @@ class ConversationOrchestrator(
     fun nextOfflineQuestion(ctx: CallContext, turnIndex: Int): Bilingual {
         val topicForReply = if (ctx.customTopic.isNotBlank()) TopicId.FREE_TALK else ctx.topicId
         val script = smart.scriptFor(topicForReply, ctx.level)
-        return smart.nextPrompt(script, (turnIndex - 1).coerceAtLeast(0))
+        // v1.2.2: pass the child's name so a known name is never asked for again.
+        return smart.nextPrompt(script, (turnIndex - 1).coerceAtLeast(0), ctx.childName)
     }
 
     /**

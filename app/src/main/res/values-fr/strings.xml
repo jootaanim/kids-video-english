@@ -250,4 +250,18 @@
     <string name="call_child_label">Moi</string>
     <string name="call_no_answer">Je t\'écoute. Dis-le en anglais !</string>
     <string name="picker_close">Fermer</string>
+    <string name="topic_winter_play">Luge et plaisirs d\'hiver</string>
+    <string name="topic_summer_beach">Plage et vacances d\'été</string>
+    <string name="topic_dinosaurs">Dinosaures</string>
+    <string name="topic_music_dance">Musique et danse</string>
+    <string name="topic_shopping">Courses et supermarché</string>
+    <string name="topic_health_body">Hôpital et santé</string>
+    <string name="topic_transport">Moyens de transport</string>
+    <string name="topic_cooking_baking">Cuisine et pâtisserie</string>
+    <string name="topic_robots_science">Robots et science</string>
+    <string name="topic_art_craft">Dessin et bricolage</string>
+    <string name="topic_nature_insects">Nature et insectes</string>
+    <string name="call_conversation_ended">La conversation est terminée</string>
+    <string name="call_new_conversation">Commencer une nouvelle conversation</string>
+    <string name="call_view_review">Voir mon résumé</string>
 </resources>
