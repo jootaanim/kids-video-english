@@ -101,10 +101,11 @@ class LocalizationTest {
     fun newFeatureStringsAndKeyHintsArePresentEverywhere() {
         val required = listOf(
             "home_profile_section", "age_6_7", "age_8_9", "age_10_11", "age_12_13",
-            "age_6_7_desc", "age_8_9_desc", "age_10_11_desc", "age_12_13_desc",
             "level_starter", "level_beginner", "level_intermediate",
-            "level_starter_desc", "level_beginner_desc", "level_intermediate_desc",
-            "home_profile_summary", "home_topic_count_recommended",
+            // v1.2.3: dropdown boxes + explanation box replace the repeated summary line
+            "settings_profile_diff_title", "level_diff_starter", "level_diff_beginner",
+            "level_diff_intermediate", "age_diff_note",
+            "home_topic_count_recommended",
             "home_topics_show_all", "home_topics_show_less",
             "call_mic_idle_badge", "call_mic_listening_badge", "call_mic_thinking_badge",
             "call_mic_speaking_badge", "call_mic_stop",
@@ -132,7 +133,7 @@ class LocalizationTest {
             "privacy_policy", "settings_version", "contact_page", "toast_open_failed", "toast_cant_open_browser",
             // v1.2.0: pastel home (kid pill, hero card, custom topic preview) + settings profile card
             "home_kid_pill_default", "home_today_friend", "home_hero_subtitle", "home_topic_preview",
-            "home_topic_preview_fallback", "settings_profile_section", "settings_profile_desc",
+            "home_topic_preview_fallback", "settings_profile_section",
             // v1.2.1: one-screen friend / topic pickers + speech retry wording
             "home_friend_picker_cta", "home_friend_picker_hint", "home_friend_picker_value",
             "home_topic_picker_cta", "home_topic_picker_hint", "home_topic_picker_value",

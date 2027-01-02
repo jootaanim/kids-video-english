@@ -131,7 +131,7 @@ class SettingsShareAboutTest {
         assertEquals("psdus", activity.findViewById<TextView>(R.id.tvContactValue).text.toString())
         val version = activity.findViewById<TextView>(R.id.tvVersion).text.toString()
         assertTrue("version starts with v: $version", version.matches(Regex("v\\d+\\.\\d+\\.\\d+")))
-        assertEquals("v1.2.2", version)
+        assertEquals("v1.2.3", version)
         activity.finish()
     }
 

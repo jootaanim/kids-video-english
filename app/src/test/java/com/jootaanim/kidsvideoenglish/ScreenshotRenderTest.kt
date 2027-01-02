@@ -160,6 +160,63 @@ class ScreenshotRenderTest {
         controller.pause().stop().destroy()
     }
 
+    /** v1.2.3: Settings child-info card with the Age/Level dropdown boxes and the explanation box. */
+    @Test
+    fun renderSettingsV123Dropdowns() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.getSharedPreferences(SettingsRepository.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(AppPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        activity.findViewById<View>(R.id.tabSettings).performClick()
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)
+        layoutRoot(activity)
+        render(activity, "v123_01_settings")
+
+        // Another level chosen from the dropdown: the explanation follows the selection.
+        activity.findViewById<android.widget.Spinner>(R.id.spLevelPicker).setSelection(2) // Intermediate
+        activity.findViewById<android.widget.Spinner>(R.id.spAgePicker).setSelection(3) // 12~13세
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+        layoutRoot(activity)
+        render(activity, "v123_02_settings_changed")
+
+        // Open the level dropdown list and draw the real popup view under its box.
+        val level = activity.findViewById<android.widget.Spinner>(R.id.spLevelPicker)
+        level.performClick()
+        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
+        val wmViews = org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowWindowManagerImpl>(activity.windowManager).views
+        val popupRoot = wmViews.lastOrNull { it !== activity.window.decorView && it !== activity.findViewById<View>(R.id.root) }
+            ?: error("level dropdown popup did not open")
+        run {
+            val box = activity.findViewById<View>(R.id.levelDropdownBox)
+            val loc = IntArray(2)
+            box.getLocationOnScreen(loc)
+            val rootLoc = IntArray(2)
+            activity.findViewById<View>(R.id.root).getLocationOnScreen(rootLoc)
+            val px = loc[0] - rootLoc[0]
+            val py = loc[1] - rootLoc[1] + box.height
+            val lp = popupRoot.layoutParams as? android.view.WindowManager.LayoutParams
+            val popupWidth = (lp?.width?.takeIf { it > 0 } ?: box.width)
+            val popupHeight = lp?.height?.takeIf { it > 0 }
+            popupRoot.measure(
+                View.MeasureSpec.makeMeasureSpec(popupWidth, View.MeasureSpec.EXACTLY),
+                if (popupHeight != null) View.MeasureSpec.makeMeasureSpec(popupHeight, View.MeasureSpec.EXACTLY)
+                else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            val contentHeight = popupRoot.measuredHeight.coerceAtLeast(1)
+            popupRoot.layout(0, 0, popupWidth, contentHeight)
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            activity.findViewById<View>(R.id.root).draw(canvas)
+            canvas.save()
+            canvas.translate(px.toFloat(), py.toFloat())
+            popupRoot.draw(canvas)
+            canvas.restore()
+            save(bitmap, "v123_03_dropdown_open")
+        }
+        controller.pause().stop().destroy()
+    }
+
     private fun sendTurn(activity: MainActivity, text: String) {
         activity.findViewById<EditText>(R.id.etInput).setText(text)
         activity.findViewById<View>(R.id.btnSend).performClick()

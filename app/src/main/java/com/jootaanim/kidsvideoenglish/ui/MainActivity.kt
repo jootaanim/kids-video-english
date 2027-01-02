@@ -132,12 +132,11 @@ class MainActivity : AppCompatActivity() {
     private var topicPickerBinding: DialogTopicPickerBinding? = null
     private var friendPickerDialog: AlertDialog? = null
     private var topicPickerDialog: AlertDialog? = null
-    private val ageChipIds = mutableMapOf<Int, AgeGroup>()
-    private val levelChipIds = mutableMapOf<Int, EnglishLevel>()
     private val dayChipIds = mutableMapOf<Int, Int>()
     private val speedChipIds = mutableMapOf<Int, Float>()
     private var updatingSpeedChips = false
-    private var updatingProfileChips = false
+    // v1.2.3: the age and level chips became two dropdown boxes (Spinners).
+    private var updatingProfilePickers = false
     private var updatingReminderChips = false
     private var updatingReminderSwitch = false
     private var updatingSettings = false
@@ -863,70 +862,71 @@ class MainActivity : AppCompatActivity() {
         chip.setEnsureMinTouchTargetSize(false)
     }
 
-    /** v1.2.0: age / level chips now live at the top of the Settings tab. */
-    private fun buildProfileChips() {
+    /**
+     * v1.2.3: the child's age and English level are two tidy dropdown boxes (Spinners) side by
+     * side in the Settings child-info card. Same SettingsRepository keys and same selection state
+     * as the old chips — only the look changed.
+     */
+    private fun buildProfilePickers() {
         val s = binding.screenSettings
-        updatingProfileChips = true
+        updatingProfilePickers = true
 
-        s.chipGroupAges.removeAllViews()
-        ageChipIds.clear()
-        for (age in AgeGroup.entries) {
-            val chip = Chip(this).apply { id = View.generateViewId() }
-            styleChoiceChip(chip)
-            chip.text = ageShortLabel(age)
-            chip.isChecked = age == selectedAgeGroup
-            ageChipIds[chip.id] = age
-            s.chipGroupAges.addView(chip)
+        val ageLabels = AgeGroup.entries.map { ageShortLabel(it) }
+        s.spAgePicker.adapter = ArrayAdapter(this, R.layout.item_profile_spinner, ageLabels).also {
+            it.setDropDownViewResource(R.layout.item_profile_spinner_dropdown)
         }
-        s.chipGroupAges.setOnCheckedChangeListener { _, checkedId ->
-            if (updatingProfileChips) return@setOnCheckedChangeListener
-            val age = ageChipIds[checkedId] ?: return@setOnCheckedChangeListener
-            if (age == selectedAgeGroup) return@setOnCheckedChangeListener
-            selectedAgeGroup = age
-            settingsRepo.saveSelectedAgeGroup(age)
-            applyProfileSelection()
+        val levelLabels = EnglishLevel.entries.map { levelLabel(it) }
+        s.spLevelPicker.adapter = ArrayAdapter(this, R.layout.item_profile_spinner, levelLabels).also {
+            it.setDropDownViewResource(R.layout.item_profile_spinner_dropdown)
         }
 
-        s.chipGroupLevels.removeAllViews()
-        levelChipIds.clear()
-        for (level in EnglishLevel.entries) {
-            val chip = Chip(this).apply { id = View.generateViewId() }
-            styleChoiceChip(chip)
-            chip.text = levelLabel(level)
-            chip.isChecked = level == selectedLevel
-            levelChipIds[chip.id] = level
-            s.chipGroupLevels.addView(chip)
+        s.spAgePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (updatingProfilePickers) return
+                if (s.spAgePicker.selectedItemPosition != position) return
+                val age = AgeGroup.entries.getOrNull(position) ?: return
+                if (age == selectedAgeGroup) return
+                selectedAgeGroup = age
+                settingsRepo.saveSelectedAgeGroup(age)
+                applyProfileSelection()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        s.chipGroupLevels.setOnCheckedChangeListener { _, checkedId ->
-            if (updatingProfileChips) return@setOnCheckedChangeListener
-            val level = levelChipIds[checkedId] ?: return@setOnCheckedChangeListener
-            if (level == selectedLevel) return@setOnCheckedChangeListener
-            selectedLevel = level
-            settingsRepo.saveSelectedLevel(level)
-            applyProfileSelection()
+        s.spLevelPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (updatingProfilePickers) return
+                if (s.spLevelPicker.selectedItemPosition != position) return
+                val level = EnglishLevel.entries.getOrNull(position) ?: return
+                if (level == selectedLevel) return
+                selectedLevel = level
+                settingsRepo.saveSelectedLevel(level)
+                applyProfileSelection()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        updatingProfileChips = false
+        updatingProfilePickers = false
     }
 
+    /**
+     * Reflects [selectedAgeGroup] / [selectedLevel] in the dropdown boxes and in the soft box that
+     * explains what the chosen level and age change. v1.2.3: the old repeated summary line is gone
+     * — only the real difference text stays.
+     */
     private fun applyProfileSelection() {
-        updatingProfileChips = true
+        updatingProfilePickers = true
         val s = binding.screenSettings
-        val ageTarget = ageChipIds.entries.firstOrNull { it.value == selectedAgeGroup }?.key
-        if (ageTarget != null && s.chipGroupAges.checkedChipId != ageTarget) {
-            s.chipGroupAges.check(ageTarget)
+        val agePosition = AgeGroup.entries.indexOf(selectedAgeGroup)
+        if (s.spAgePicker.selectedItemPosition != agePosition) {
+            s.spAgePicker.setSelection(agePosition, false)
         }
-        val levelTarget = levelChipIds.entries.firstOrNull { it.value == selectedLevel }?.key
-        if (levelTarget != null && s.chipGroupLevels.checkedChipId != levelTarget) {
-            s.chipGroupLevels.check(levelTarget)
+        val levelPosition = EnglishLevel.entries.indexOf(selectedLevel)
+        if (s.spLevelPicker.selectedItemPosition != levelPosition) {
+            s.spLevelPicker.setSelection(levelPosition, false)
         }
-        updatingProfileChips = false
-        s.tvProfileSummary.text = getString(
-            R.string.home_profile_summary,
-            ageShortLabel(selectedAgeGroup),
-            ageDescLabel(selectedAgeGroup),
-            levelLabel(selectedLevel),
-            levelDescLabel(selectedLevel)
-        )
+        updatingProfilePickers = false
+        s.tvLevelMeaning.text = levelDiffLabel(selectedLevel)
     }
 
     private fun refreshKidPill() {
@@ -1012,15 +1012,6 @@ class MainActivity : AppCompatActivity() {
         }
     )
 
-    private fun ageDescLabel(age: AgeGroup): String = getString(
-        when (age) {
-            AgeGroup.AGE_6_7 -> R.string.age_6_7_desc
-            AgeGroup.AGE_8_9 -> R.string.age_8_9_desc
-            AgeGroup.AGE_10_11 -> R.string.age_10_11_desc
-            AgeGroup.AGE_12_13 -> R.string.age_12_13_desc
-        }
-    )
-
     private fun levelLabel(level: EnglishLevel): String = getString(
         when (level) {
             EnglishLevel.STARTER -> R.string.level_starter
@@ -1029,11 +1020,15 @@ class MainActivity : AppCompatActivity() {
         }
     )
 
-    private fun levelDescLabel(level: EnglishLevel): String = getString(
+    /**
+     * v1.2.3: what the currently chosen level really changes in the conversation (basic and AI
+     * mode), shown inside the Settings child-info explanation box.
+     */
+    private fun levelDiffLabel(level: EnglishLevel): String = getString(
         when (level) {
-            EnglishLevel.STARTER -> R.string.level_starter_desc
-            EnglishLevel.BEGINNER -> R.string.level_beginner_desc
-            EnglishLevel.INTERMEDIATE -> R.string.level_intermediate_desc
+            EnglishLevel.STARTER -> R.string.level_diff_starter
+            EnglishLevel.BEGINNER -> R.string.level_diff_beginner
+            EnglishLevel.INTERMEDIATE -> R.string.level_diff_intermediate
         }
     )
 
@@ -2625,7 +2620,7 @@ class MainActivity : AppCompatActivity() {
                 refreshKidPill()
             }
         })
-        buildProfileChips()
+        buildProfilePickers()
 
         s.rgProvider.setOnCheckedChangeListener { _: RadioGroup, _: Int ->
             if (updatingSettings) return@setOnCheckedChangeListener
@@ -3142,9 +3137,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.2"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.3"
     } catch (e: Exception) {
-        "1.2.2"
+        "1.2.3"
     }
 
     // ---------------------------------------------------------------------

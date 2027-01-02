@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.chip.Chip
@@ -375,8 +376,8 @@ class HomeTopicSelectorTest {
 
         val settingsOrder = preOrder(activity.findViewById(R.id.screenSettings))
         val nameIdx = settingsOrder.indexOfFirst { it.id == R.id.etChildName }
-        val ageIdx = settingsOrder.indexOfFirst { it.id == R.id.chipGroupAges }
-        val levelIdx = settingsOrder.indexOfFirst { it.id == R.id.chipGroupLevels }
+        val ageIdx = settingsOrder.indexOfFirst { it.id == R.id.spAgePicker }
+        val levelIdx = settingsOrder.indexOfFirst { it.id == R.id.spLevelPicker }
         val reminderIdx = settingsOrder.indexOfFirst { it.id == R.id.cardReminder }
         assertTrue(nameIdx >= 0 && ageIdx >= 0 && levelIdx >= 0)
         assertTrue("name/age/level card is above the reminder card", nameIdx < reminderIdx && ageIdx < reminderIdx && levelIdx < reminderIdx)
@@ -385,15 +386,16 @@ class HomeTopicSelectorTest {
         idle()
         assertEquals("은성", AppPrefs(activity).childName)
 
-        val ages = activity.findViewById<ChipGroup>(R.id.chipGroupAges)
-        assertEquals(4, ages.childCount)
-        (ages.getChildAt(1) as Chip).performClick() // 8~9세
+        // v1.2.3: age and level are dropdown boxes (Spinners) instead of multi-line chips.
+        val ages = activity.findViewById<Spinner>(R.id.spAgePicker)
+        assertEquals(4, ages.adapter.count)
+        ages.setSelection(1) // 8~9세
         idle()
         assertEquals(AgeGroup.AGE_8_9, SettingsRepository(activity).selectedAgeGroup())
 
-        val levels = activity.findViewById<ChipGroup>(R.id.chipGroupLevels)
-        assertEquals(3, levels.childCount)
-        (levels.getChildAt(2) as Chip).performClick() // Intermediate
+        val levels = activity.findViewById<Spinner>(R.id.spLevelPicker)
+        assertEquals(3, levels.adapter.count)
+        levels.setSelection(2) // Intermediate
         idle()
         assertEquals(EnglishLevel.INTERMEDIATE, SettingsRepository(activity).selectedLevel())
 

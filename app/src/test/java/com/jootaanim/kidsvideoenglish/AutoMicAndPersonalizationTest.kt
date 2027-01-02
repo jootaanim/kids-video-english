@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.button.MaterialButton
@@ -255,14 +256,15 @@ class AutoMicAndPersonalizationTest {
         val settings = activity.findViewById<View>(R.id.screenSettings)
         // v1.2.0: name, age and level were moved from Home to the top of Settings.
         assertNull("Name input must not be on Home", findById(home, R.id.etChildName))
-        assertNull("Age chips must not be on Home", findById(home, R.id.chipGroupAges))
-        assertNull("Level chips must not be on Home", findById(home, R.id.chipGroupLevels))
-        assertNull("Profile summary must not be on Home", findById(home, R.id.tvProfileSummary))
+        assertNull("Age dropdown must not be on Home", findById(home, R.id.spAgePicker))
+        assertNull("Level dropdown must not be on Home", findById(home, R.id.spLevelPicker))
+        assertNull("Level explanation must not be on Home", findById(home, R.id.tvLevelMeaning))
         assertNotNull(findById(settings, R.id.etChildName))
-        assertNotNull(findById(settings, R.id.chipGroupAges))
-        assertNotNull(findById(settings, R.id.chipGroupLevels))
-        assertEquals(4, activity.findViewById<ChipGroup>(R.id.chipGroupAges).childCount)
-        assertEquals(3, activity.findViewById<ChipGroup>(R.id.chipGroupLevels).childCount)
+        assertNotNull(findById(settings, R.id.spAgePicker))
+        assertNotNull(findById(settings, R.id.spLevelPicker))
+        // v1.2.3: the multi-line chip rows and the repeated summary line are gone for good.
+        assertEquals(4, activity.findViewById<Spinner>(R.id.spAgePicker).adapter.count)
+        assertEquals(3, activity.findViewById<Spinner>(R.id.spLevelPicker).adapter.count)
     }
 
     private fun findById(root: View, id: Int): View? {
