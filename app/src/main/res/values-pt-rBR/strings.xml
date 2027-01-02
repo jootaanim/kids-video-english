@@ -22,10 +22,8 @@
     <string name="topic_travel">Viagens</string>
     <string name="topic_free_talk">Conversa livre</string>
     <string name="home_start">Começar a conversar!</string>
-    <string name="home_engine_builtin">Agora conversando no modo gratuito</string>
+    <string name="home_engine_builtin">Agora conversando no modo de conversa básico</string>
     <string name="home_engine_ai">%1$s conectado · %2$s</string>
-    <string name="home_recent_title">Última revisão</string>
-    <string name="home_recent_empty">Nenhuma revisão ainda. Vamos começar a primeira aula?</string>
     <string name="home_recent_open">Revisar</string>
     <string name="call_status_live">Inglês em vídeo em andamento</string>
     <string name="call_end">Encerrar</string>
@@ -47,7 +45,7 @@
     <string name="call_replay">Ouvir de novo</string>
     <string name="call_correction_close">Fechar</string>
     <string name="call_saved">Salvo na sua revisão</string>
-    <string name="call_ai_fallback">A IA não respondeu; seguindo no modo gratuito</string>
+    <string name="call_ai_fallback">Não foi possível conectar a IA; seguindo no modo de conversa básico</string>
     <string name="call_perm_needed">É preciso permitir o microfone. Você também pode digitar.</string>
     <string name="call_listen_error">Não entendi. Tente de novo ou digite.</string>
     <string name="call_tts_unavailable">Nenhum mecanismo de voz encontrado</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">Se ativado, a tradução em coreano aparece com as falas do professor durante a chamada. Desativado por padrão (somente inglês); as notas de revisão sempre mantêm o significado.</string>
     <string name="settings_auto_mic_title">Ligar microfone automaticamente</string>
     <string name="settings_auto_mic_desc">Se ativado, o microfone liga sozinho sempre que o professor termina de falar. Basta tocar em Enviar ao terminar.</string>
-    <string name="settings_engine_desc">O modo gratuito funciona sem internet nem chave de API. Adicione uma chave da OpenAI ou do Gemini para conversar livremente e receber correções mais detalhadas.</string>
-    <string name="settings_provider_builtin">Modo gratuito</string>
+    <string name="settings_engine_desc">O modo de conversa básico funciona sem internet nem chave de API. Conecte um motor de IA (OpenAI ou Gemini) para conversar livremente e receber correções mais detalhadas.</string>
+    <string name="settings_provider_builtin">Modo de conversa básico</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">Nome do modelo</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">Digite uma chave de API primeiro</string>
     <string name="settings_test_need_model">Digite um nome de modelo</string>
     <string name="settings_model_invalid">O nome do modelo aceita apenas letras, números, . - _</string>
-    <string name="settings_builtin_selected">Modo gratuito ativo</string>
+    <string name="settings_builtin_selected">Modo de conversa básico ativo</string>
     <string name="settings_save">Salvar</string>
     <string name="settings_saved">Configurações salvas</string>
     <string name="settings_about_section">Informações</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · Conecte a IA para traduzir qualquer tema</string>
     <string name="settings_profile_section">Dados do meu filho/a</string>
     <string name="settings_profile_desc">Defina aqui o nome, a idade e o nível de inglês.</string>
+    <string name="home_friend_picker_cta">Escolha o amigo de hoje</string>
+    <string name="home_friend_picker_hint">Ao tocar, os 8 amigos aparecem em uma tela só</string>
+    <string name="home_friend_picker_value">Amigo de hoje · %1$s</string>
+    <string name="home_topic_picker_cta">Escolha o tema de hoje</string>
+    <string name="home_topic_picker_hint">Ao tocar, todos os temas aparecem em uma tela só</string>
+    <string name="home_topic_picker_value">Tema de hoje · %1$s</string>
+    <string name="home_topic_picker_none">Nenhum tema escolhido ainda</string>
+    <string name="call_retry_prompt">Não entendi. Pode falar de novo?</string>
+    <string name="call_mic_retry">Falar de novo</string>
+    <string name="call_child_label">Eu</string>
+    <string name="call_no_answer">Estou ouvindo. Fale em inglês!</string>
+    <string name="picker_close">Fechar</string>
 </resources>

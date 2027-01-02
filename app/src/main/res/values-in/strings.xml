@@ -22,10 +22,8 @@
     <string name="topic_travel">Liburan</string>
     <string name="topic_free_talk">Obrolan bebas</string>
     <string name="home_start">Mulai ngobrol!</string>
-    <string name="home_engine_builtin">Saat ini memakai mode gratis</string>
+    <string name="home_engine_builtin">Saat ini memakai mode obrolan dasar</string>
     <string name="home_engine_ai">%1$s terhubung · %2$s</string>
-    <string name="home_recent_title">Catatan ulasan terbaru</string>
-    <string name="home_recent_empty">Belum ada catatan ulasan. Mulai pelajaran pertama?</string>
     <string name="home_recent_open">Ulas</string>
     <string name="call_status_live">Video bahasa Inggris berlangsung</string>
     <string name="call_end">Selesai</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">Dengar lagi</string>
     <string name="call_correction_close">Tutup</string>
     <string name="call_saved">Tersimpan di catatan ulasan</string>
-    <string name="call_ai_fallback">AI tidak tersedia, lanjut mode gratis</string>
+    <string name="call_ai_fallback">AI tidak terhubung, lanjut mode obrolan dasar</string>
     <string name="call_perm_needed">Izin mikrofon diperlukan. Kamu juga bisa mengetik.</string>
-    <string name="call_listen_error">Belum terdengar. Coba lagi atau ketik.</string>
+    <string name="call_listen_error">Aku belum jelas. Coba lagi atau tulis saja.</string>
     <string name="call_tts_unavailable">Mesin suara tidak ditemukan</string>
     <string name="call_nav_locked">Selesaikan panggilan untuk pindah tab</string>
     <string name="review_title">Catatan ulasan</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">Jika aktif, terjemahan Korea tampil bersama ucapan guru selama panggilan. Nonaktif secara bawaan (hanya Inggris); catatan ulasan tetap menyimpan artinya.</string>
     <string name="settings_auto_mic_title">Nyalakan mikrofon otomatis</string>
     <string name="settings_auto_mic_desc">Jika aktif, mikrofon menyala sendiri setiap kali guru selesai berbicara. Cukup tekan Kirim setelah anak selesai bicara.</string>
-    <string name="settings_engine_desc">Mode gratis langsung jalan tanpa internet atau kunci API. Tambahkan kunci OpenAI atau Gemini untuk obrolan bebas dan koreksi lebih rinci.</string>
-    <string name="settings_provider_builtin">Mode gratis</string>
+    <string name="settings_engine_desc">Mode obrolan dasar langsung jalan tanpa internet atau kunci API. Hubungkan mesin AI (OpenAI atau Gemini) untuk obrolan bebas dan koreksi lebih rinci.</string>
+    <string name="settings_provider_builtin">Mode obrolan dasar</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">Nama model</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">Masukkan kunci API dulu</string>
     <string name="settings_test_need_model">Masukkan nama model</string>
     <string name="settings_model_invalid">Nama model hanya boleh huruf, angka, . - _</string>
-    <string name="settings_builtin_selected">Mode gratis aktif</string>
+    <string name="settings_builtin_selected">Mode obrolan dasar aktif</string>
     <string name="settings_save">Simpan</string>
     <string name="settings_saved">Pengaturan disimpan</string>
     <string name="settings_about_section">Tentang</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · Hubungkan AI untuk menerjemahkan topik apa pun</string>
     <string name="settings_profile_section">Info anakku</string>
     <string name="settings_profile_desc">Atur nama, usia, dan level bahasa Inggris di sini.</string>
+    <string name="home_friend_picker_cta">Pilih teman hari ini</string>
+    <string name="home_friend_picker_hint">Ketuk dan 8 teman muncul di satu layar</string>
+    <string name="home_friend_picker_value">Teman hari ini · %1$s</string>
+    <string name="home_topic_picker_cta">Pilih topik hari ini</string>
+    <string name="home_topic_picker_hint">Ketuk dan semua topik muncul di satu layar</string>
+    <string name="home_topic_picker_value">Topik hari ini · %1$s</string>
+    <string name="home_topic_picker_none">Belum pilih topik</string>
+    <string name="call_retry_prompt">Aku belum dengar jelas. Bisa ulangi?</string>
+    <string name="call_mic_retry">Ulangi</string>
+    <string name="call_child_label">Aku</string>
+    <string name="call_no_answer">Aku mendengar. Coba bicara bahasa Inggris!</string>
+    <string name="picker_close">Tutup</string>
 </resources>

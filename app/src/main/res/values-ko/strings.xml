@@ -22,10 +22,8 @@
     <string name="topic_travel">여행</string>
     <string name="topic_free_talk">자유 대화</string>
     <string name="home_start">대화 시작하기!</string>
-    <string name="home_engine_builtin">지금은 기본 무료 모드로 대화해요</string>
+    <string name="home_engine_builtin">지금은 기본 대화 모드로 대화해요</string>
     <string name="home_engine_ai">%1$s 연결됨 · %2$s</string>
-    <string name="home_recent_title">최근 복습 노트</string>
-    <string name="home_recent_empty">아직 복습 노트가 없어요. 첫 화상영어를 시작해 볼까요?</string>
     <string name="home_recent_open">복습하기</string>
     <string name="call_status_live">화상영어 진행 중</string>
     <string name="call_end">종료</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">다시 듣기</string>
     <string name="call_correction_close">닫기</string>
     <string name="call_saved">복습 노트에 저장했어요</string>
-    <string name="call_ai_fallback">AI 연결이 안 돼서 기본 모드로 이어 갈게요</string>
+    <string name="call_ai_fallback">AI에 연결하지 못해 기본 대화 모드로 이어 갈게요</string>
     <string name="call_perm_needed">마이크 권한이 필요해요. 직접 입력으로도 대화할 수 있어요.</string>
-    <string name="call_listen_error">잘 듣지 못했어요. 다시 말하거나 직접 입력해 주세요.</string>
+    <string name="call_listen_error">잘 안 들렸어요. 다시 말하거나 직접 입력해 주세요.</string>
     <string name="call_tts_unavailable">이 기기의 음성 엔진을 찾을 수 없어요</string>
     <string name="call_nav_locked">화상영어를 끝내면 이동할 수 있어요</string>
     <string name="review_title">복습 노트</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">켜면 통화 화면에 선생님 말의 한글 해석이 함께 보여요. 기본은 꺼짐(영어만)이고, 복습 노트에는 뜻이 그대로 남아요.</string>
     <string name="settings_auto_mic_title">시작 시 마이크 자동 켜기</string>
     <string name="settings_auto_mic_desc">켜면 선생님이 말을 마칠 때마다 마이크가 저절로 켜져요. 아이가 말을 마치면 보내기만 누르면 돼요.</string>
-    <string name="settings_engine_desc">기본 무료 모드는 인터넷 연결이나 API 키 없이 바로 대화해요. OpenAI 또는 Gemini API 키를 넣으면 자유로운 대화와 더 섬세한 첨삭을 받아 볼 수 있어요.</string>
-    <string name="settings_provider_builtin">기본 무료 모드</string>
+    <string name="settings_engine_desc">기본 대화 모드는 인터넷 연결이나 API 키 없이 바로 대화해요. AI 엔진(OpenAI·Gemini)을 연결하면 자유로운 대화와 더 섬세한 첨삭을 받아 볼 수 있어요.</string>
+    <string name="settings_provider_builtin">기본 대화 모드</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">모델 이름</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">API 키를 먼저 입력해 주세요</string>
     <string name="settings_test_need_model">모델 이름을 입력해 주세요</string>
     <string name="settings_model_invalid">모델 이름은 영문, 숫자, ., -, _ 만 쓸 수 있어요</string>
-    <string name="settings_builtin_selected">기본 무료 모드를 사용해요</string>
+    <string name="settings_builtin_selected">기본 대화 모드로 대화해요</string>
     <string name="settings_save">저장</string>
     <string name="settings_saved">설정을 저장했어요</string>
     <string name="settings_about_section">안내</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · AI를 연결하면 어떤 주제든 자연스럽게 번역해요</string>
     <string name="settings_profile_section">아이 정보</string>
     <string name="settings_profile_desc">이름, 나이, 영어 레벨을 여기서 정해요.</string>
+    <string name="home_friend_picker_cta">오늘의 친구를 선택해 보세요</string>
+    <string name="home_friend_picker_hint">누르면 친구 8명이 한 화면에 보여요</string>
+    <string name="home_friend_picker_value">지금 친구 · %1$s</string>
+    <string name="home_topic_picker_cta">오늘의 주제를 선택해 보세요</string>
+    <string name="home_topic_picker_hint">누르면 주제가 한 화면에 보여요</string>
+    <string name="home_topic_picker_value">지금 주제 · %1$s</string>
+    <string name="home_topic_picker_none">아직 주제를 고르지 않았어요</string>
+    <string name="call_retry_prompt">잘 안 들렸어요. 다시 말해 볼래요?</string>
+    <string name="call_mic_retry">다시 말하기</string>
+    <string name="call_child_label">나</string>
+    <string name="call_no_answer">듣고 있어요. 영어로 말해 볼까요?</string>
+    <string name="picker_close">닫기</string>
 </resources>

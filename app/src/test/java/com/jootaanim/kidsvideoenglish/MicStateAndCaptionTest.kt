@@ -68,7 +68,7 @@ class MicStateAndCaptionTest {
         assertEquals(activity.getString(R.string.call_mic_stop), btnMic.text.toString())
         assertTrue(btnMic.isEnabled)
         assertEquals(color(activity, R.color.mic_listening), btnMic.backgroundTintList?.defaultColor)
-        assertEquals(0xFFEF4444.toInt(), color(activity, R.color.mic_listening))
+        assertEquals(0xFFE4796B.toInt(), color(activity, R.color.mic_listening))
         assertEquals(View.VISIBLE, pulse.visibility)
         assertEquals(View.VISIBLE, levelRow.visibility)
         assertTrue(activity.isMicPulseAnimating)
@@ -89,7 +89,7 @@ class MicStateAndCaptionTest {
         assertFalse(btnMic.isEnabled)
         assertEquals(View.INVISIBLE, pulse.visibility)
         assertEquals(activity.getString(R.string.call_mic_thinking_badge), badge.text.toString())
-        assertEquals(color(activity, R.color.warning_soft), btnMic.backgroundTintList?.defaultColor)
+        assertEquals(color(activity, R.color.pastel_lilac), btnMic.backgroundTintList?.defaultColor)
         assertFalse(activity.isMicPulseAnimating)
 
         activity.applyMicStateForTest(MicState.SPEAKING)

@@ -22,10 +22,8 @@
     <string name="topic_travel">旅行</string>
     <string name="topic_free_talk">自由聊天</string>
     <string name="home_start">開始聊天！</string>
-    <string name="home_engine_builtin">目前使用免費模式對話</string>
+    <string name="home_engine_builtin">目前使用基本對話模式對話</string>
     <string name="home_engine_ai">已連接 %1$s · %2$s</string>
-    <string name="home_recent_title">最近的複習筆記</string>
-    <string name="home_recent_empty">還沒有複習筆記，要開始第一次視訊英語嗎？</string>
     <string name="home_recent_open">去複習</string>
     <string name="call_status_live">視訊英語進行中</string>
     <string name="call_end">結束</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">再聽一次</string>
     <string name="call_correction_close">關閉</string>
     <string name="call_saved">已存到複習筆記</string>
-    <string name="call_ai_fallback">AI 連線失敗，改用免費模式繼續</string>
+    <string name="call_ai_fallback">無法連線 AI，改用基本對話模式繼續</string>
     <string name="call_perm_needed">需要麥克風權限，也可以用打字對話。</string>
-    <string name="call_listen_error">沒聽清楚，請再說一次或打字。</string>
+    <string name="call_listen_error">我沒聽清楚，請再說一次或直接輸入。</string>
     <string name="call_tts_unavailable">此裝置找不到語音引擎</string>
     <string name="call_nav_locked">結束通話後才能切換頁面</string>
     <string name="review_title">複習筆記</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">開啟後通話畫面會顯示老師台詞的韓文翻譯。預設關閉（僅英文）。複習筆記仍會保留意思。</string>
     <string name="settings_auto_mic_title">開始時自動開啟麥克風</string>
     <string name="settings_auto_mic_desc">開啟後，老師每說完話麥克風就會自動開啟。孩子說完後只要按傳送即可。</string>
-    <string name="settings_engine_desc">免費模式不需網路或 API 金鑰就能立刻對話。加入 OpenAI 或 Gemini API 金鑰，就能自由聊天並獲得更細緻的修正。</string>
-    <string name="settings_provider_builtin">免費模式</string>
+    <string name="settings_engine_desc">基本對話模式不需網路或 API 金鑰就能立刻對話。連接 AI 引擎（OpenAI、Gemini）就能自由聊天並獲得更細緻的修正。</string>
+    <string name="settings_provider_builtin">基本對話模式</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">模型名稱</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">請先輸入 API 金鑰</string>
     <string name="settings_test_need_model">請輸入模型名稱</string>
     <string name="settings_model_invalid">模型名稱只能使用英數字與 . - _</string>
-    <string name="settings_builtin_selected">目前使用免費模式</string>
+    <string name="settings_builtin_selected">目前使用基本對話模式</string>
     <string name="settings_save">儲存</string>
     <string name="settings_saved">已儲存設定</string>
     <string name="settings_about_section">關於</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · 連接 AI 就能自然翻譯任何主題</string>
     <string name="settings_profile_section">孩子的資訊</string>
     <string name="settings_profile_desc">在這裡設定孩子的名字、年齡與英語程度。</string>
+    <string name="home_friend_picker_cta">選擇今天的朋友</string>
+    <string name="home_friend_picker_hint">按下後 8 位朋友會顯示在同一畫面</string>
+    <string name="home_friend_picker_value">今天的朋友 · %1$s</string>
+    <string name="home_topic_picker_cta">選擇今天的主題</string>
+    <string name="home_topic_picker_hint">按下後主題會顯示在同一畫面</string>
+    <string name="home_topic_picker_value">今天的主題 · %1$s</string>
+    <string name="home_topic_picker_none">還沒選主題</string>
+    <string name="call_retry_prompt">我沒聽清楚，可以再說一次嗎？</string>
+    <string name="call_mic_retry">再說一次</string>
+    <string name="call_child_label">我</string>
+    <string name="call_no_answer">我在聽，用英文說說看吧！</string>
+    <string name="picker_close">關閉</string>
 </resources>

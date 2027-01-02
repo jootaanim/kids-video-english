@@ -121,6 +121,66 @@ class ConversationOrchestratorTest {
     }
 
     @Test
+    fun aiSkippingACorrectionIsCaughtByTheOfflineSecondCheck() = runTest {
+        // The model answers politely but reports nothing to fix for a sentence with a clear mistake.
+        val ai = FakeAi(
+            turn = AiTurnResult(
+                reply = "Nice! What else do you like?",
+                koreanMeaning = "좋아! 또 뭐를 좋아해?",
+                needsCorrection = false,
+                original = "I have dog",
+                corrected = "I have dog",
+                tipKo = "",
+                correctedMeaningKo = ""
+            )
+        )
+        val outcome = ConversationOrchestrator(ai = ai).respond("I have dog", ctx, emptyList(), 0)
+        assertEquals("openai", outcome.engine)
+        assertTrue("the offline corrector still catches it", outcome.needsCorrection)
+        assertEquals("I have a dog.", outcome.corrected)
+        assertTrue(outcome.tipKo.isNotBlank())
+        assertTrue(outcome.meaningKo.isNotBlank())
+    }
+
+    @Test
+    fun aiCorrectedSentenceWithoutTheFlagStillShowsACorrection() = runTest {
+        val ai = FakeAi(
+            turn = AiTurnResult(
+                reply = "Great!",
+                koreanMeaning = "좋아!",
+                needsCorrection = false,
+                original = "She have a cat",
+                corrected = "She has a cat.",
+                tipKo = "",
+                correctedMeaningKo = "그녀는 고양이가 있어요."
+            )
+        )
+        val outcome = ConversationOrchestrator(ai = ai).respond("She have a cat", ctx, emptyList(), 0)
+        assertTrue(outcome.needsCorrection)
+        assertEquals("She has a cat.", outcome.corrected)
+        assertEquals("그녀는 고양이가 있어요.", outcome.meaningKo)
+    }
+
+    @Test
+    fun aiCorrectionWithATipIsKeptAsIs() = runTest {
+        val ai = FakeAi(
+            turn = AiTurnResult(
+                reply = "Good try!",
+                koreanMeaning = "좋아!",
+                needsCorrection = true,
+                original = "I want play",
+                corrected = "I want to play.",
+                tipKo = "want 뒤에는 to를 넣어요.",
+                correctedMeaningKo = "나는 놀고 싶어요."
+            )
+        )
+        val outcome = ConversationOrchestrator(ai = ai).respond("I want play", ctx, emptyList(), 0)
+        assertTrue(outcome.needsCorrection)
+        assertEquals("I want to play.", outcome.corrected)
+        assertEquals("want 뒤에는 to를 넣어요.", outcome.tipKo)
+    }
+
+    @Test
     fun aiExceptionFallsBackToOfflineEngineWithNotice() = runTest {
         val ai = FakeAi(throws = IllegalStateException("network down"))
         val outcome = ConversationOrchestrator(ai = ai).respond("I have dog", ctx, emptyList(), 0)

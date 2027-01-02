@@ -22,10 +22,8 @@
     <string name="topic_travel">旅行</string>
     <string name="topic_free_talk">フリートーク</string>
     <string name="home_start">おしゃべりを始める！</string>
-    <string name="home_engine_builtin">今は無料モードで話しています</string>
+    <string name="home_engine_builtin">今はベーシック会話モードで話しています</string>
     <string name="home_engine_ai">%1$s 接続中・%2$s</string>
-    <string name="home_recent_title">最新の復習ノート</string>
-    <string name="home_recent_empty">まだ復習ノートがありません。最初のビデオ英会話をはじめようか？</string>
     <string name="home_recent_open">復習する</string>
     <string name="call_status_live">ビデオ英会話中</string>
     <string name="call_end">終了</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">もう一度聞く</string>
     <string name="call_correction_close">閉じる</string>
     <string name="call_saved">復習ノートに保存しました</string>
-    <string name="call_ai_fallback">AIに接続できないため無料モードで続けます</string>
+    <string name="call_ai_fallback">AIにつながらないためベーシック会話モードで続けます</string>
     <string name="call_perm_needed">マイクの許可が必要です。入力でも話せます。</string>
-    <string name="call_listen_error">よく聞こえませんでした。もう一度話すか入力してね。</string>
+    <string name="call_listen_error">よく聞こえなかったよ。もう一度話すか、入力してみてね。</string>
     <string name="call_tts_unavailable">この端末に音声エンジンがありません</string>
     <string name="call_nav_locked">通話を終えると移動できます</string>
     <string name="review_title">復習ノート</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">オンにすると通話画面に先生の台詞の韓国語訳も表示されます。既定はオフ（英語のみ）。復習ノートにはそのまま残ります。</string>
     <string name="settings_auto_mic_title">開始時にマイクを自動でオン</string>
     <string name="settings_auto_mic_desc">オンにすると先生が話し終えるたびにマイクが自動でオンになります。話し終わったら送信を押すだけです。</string>
-    <string name="settings_engine_desc">無料モードはネット接続もAPIキーも不要ですぐ使えます。OpenAIまたはGeminiのAPIキーを入れると、自由な会話とより細かな添削ができます。</string>
-    <string name="settings_provider_builtin">無料モード</string>
+    <string name="settings_engine_desc">ベーシック会話モードはネット接続もAPIキーも不要ですぐ使えます。AIエンジン（OpenAI・Gemini）をつなぐと、自由な会話とより細かな添削ができます。</string>
+    <string name="settings_provider_builtin">ベーシック会話モード</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">モデル名</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">先にAPIキーを入力してください</string>
     <string name="settings_test_need_model">モデル名を入力してください</string>
     <string name="settings_model_invalid">モデル名は英数字と . - _ のみ使えます</string>
-    <string name="settings_builtin_selected">無料モードを使用中</string>
+    <string name="settings_builtin_selected">ベーシック会話モードを使用中</string>
     <string name="settings_save">保存</string>
     <string name="settings_saved">設定を保存しました</string>
     <string name="settings_about_section">情報</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s・AIにつなぐとどんなテーマも自然に翻訳します</string>
     <string name="settings_profile_section">子どもの情報</string>
     <string name="settings_profile_desc">名前・年齢・英語レベルはここで設定します。</string>
+    <string name="home_friend_picker_cta">今日の友だちを選んでみましょう</string>
+    <string name="home_friend_picker_hint">押すと8人の友だちが1画面に表示されます</string>
+    <string name="home_friend_picker_value">今日の友だち・%1$s</string>
+    <string name="home_topic_picker_cta">今日のテーマを選んでみましょう</string>
+    <string name="home_topic_picker_hint">押すとテーマが1画面に表示されます</string>
+    <string name="home_topic_picker_value">今日のテーマ・%1$s</string>
+    <string name="home_topic_picker_none">まだテーマを選んでいません</string>
+    <string name="call_retry_prompt">よく聞こえなかったよ。もう一度言ってみる？</string>
+    <string name="call_mic_retry">もう一度話す</string>
+    <string name="call_child_label">わたし</string>
+    <string name="call_no_answer">聞いているよ。英語で話してみよう！</string>
+    <string name="picker_close">閉じる</string>
 </resources>

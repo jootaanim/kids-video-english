@@ -180,20 +180,22 @@ class RepeatCompletionContinuationTest {
         AppPrefs(ApplicationProvider.getApplicationContext()).showEnglishText = false
         val activity = launch()
         startCall(activity)
-        val tutorLine = activity.findViewById<TextView>(R.id.tvTutorLine)
         val hint = activity.getString(R.string.call_listen_only_hint)
+        // v1.2.1: every tutor line is its own bubble, so the newest one is looked up each time.
+        fun newestTutorLine(): String =
+            activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
 
         send(activity, "I go to school yesterday")
         assertTrue("correction guidance stays English", activity.lastTutorLineForceEnglishForTest)
-        assertTrue(tutorLine.text.toString() != hint)
+        assertTrue(newestTutorLine() != hint)
 
         send(activity, "I went to school yesterday.")
         assertTrue("first repeat feedback stays English", activity.lastTutorLineForceEnglishForTest)
-        assertTrue(tutorLine.text.toString() != hint)
+        assertTrue(newestTutorLine() != hint)
 
         send(activity, "I went to school yesterday.")
         assertFalse("after practice the normal English-text toggle applies", activity.lastTutorLineForceEnglishForTest)
-        assertEquals(hint, tutorLine.text.toString())
+        assertEquals(hint, newestTutorLine())
         assertTrue("next question is still spoken/stored", activity.lastTutorEnglishForTest.contains(offlineQuestion(activity, 0)))
         activity.finish()
     }

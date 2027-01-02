@@ -1,37 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- v1.2.0 pastel card theme (2안): warm ivory canvas, deep navy titles, soft pastel cards -->
-    <color name="primary">#111111</color>
+    <!-- v1.2.1 pastel palette for every screen: warm ivory canvas, navy ink, soft pastel cards.
+         The lime and deep orange accents of v1.1.x are gone. -->
+    <color name="primary">#1F2D4D</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_soft">#C4FA0B</color>
-    <color name="primary_soft_text">#111111</color>
-    <color name="accent_lime">#C4FA0B</color>
-    <color name="accent_orange">#FF5A16</color>
-    <color name="ink">#111111</color>
+    <color name="primary_soft">#DCEBF9</color>
+    <color name="primary_soft_text">#1F2D4D</color>
+    <color name="accent_lime">#E4F4C8</color>
+    <color name="accent_orange">#C9764D</color>
+    <color name="ink">#1F2D4D</color>
     <color name="background">#FAF8F3</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_variant">#F6F2EA</color>
     <color name="text_primary">#1F2430</color>
     <color name="text_secondary">#7B7568</color>
     <color name="outline">#ECE4D6</color>
-    <color name="success">#12B76A</color>
-    <color name="success_soft">#E7F8F0</color>
-    <color name="warning">#E38B00</color>
-    <color name="warning_soft">#FFF1D6</color>
-    <color name="danger">#F04438</color>
-    <color name="danger_soft">#FEECEB</color>
+    <color name="success">#2E9E74</color>
+    <color name="success_soft">#E7F5EE</color>
+    <color name="warning">#B77B2B</color>
+    <color name="warning_soft">#FBF0DC</color>
+    <color name="danger">#D6645C</color>
+    <color name="danger_soft">#FBEAE7</color>
     <color name="bubble_tutor">#EEF6FE</color>
-    <color name="ring_inner">#339FD8F5</color>
-    <color name="ring_outer">#009FD8F5</color>
-    <color name="mic_listening">#EF4444</color>
-    <color name="mic_listening_soft">#FEECEC</color>
-    <color name="mic_listening_text">#D92D20</color>
-    <color name="live_caption_bg">#EAF4FD</color>
-    <color name="live_caption_stroke">#9FC8EC</color>
-    <color name="live_caption_label">#1F2D4D</color>
-    <color name="ic_launcher_background">#C4FA0B</color>
+    <color name="ring_inner">#66BBDCF5</color>
+    <color name="ring_outer">#00BBDCF5</color>
+    <color name="mic_listening">#E4796B</color>
+    <color name="mic_listening_soft">#FBEAE7</color>
+    <color name="mic_listening_text">#C1524A</color>
+    <color name="live_caption_bg">#EDF5FC</color>
+    <color name="live_caption_stroke">#C7DEF4</color>
+    <color name="live_caption_label">#46608A</color>
+    <color name="ic_launcher_background">#DCEBF9</color>
 
-    <!-- v1.2.0 pastel palette -->
+    <!-- v1.2.0 pastel palette (kept, now used by every screen) -->
     <color name="navy">#1F2D4D</color>
     <color name="hero_text">#46608A</color>
     <color name="pastel_sky">#DCEBF9</color>
@@ -48,7 +49,13 @@
     <color name="input_stroke">#E6DCC8</color>
     <color name="kid_pill_bg">#FFF6DC</color>
     <color name="kid_pill_stroke">#F2C14E</color>
-    <color name="cta_warm">#F7A928</color>
-    <color name="on_cta">#FFFFFF</color>
-    <color name="chip_selected_stroke">#F09A1A</color>
+    <color name="cta_warm">#F6C57A</color>
+    <color name="on_cta">#1F2D4D</color>
+    <color name="chip_selected_stroke">#E0A458</color>
+    <!-- v1.2.1 correction card: soft peach surface, muted terracotta accent -->
+    <color name="correction_bg">#FDF3E7</color>
+    <color name="correction_stroke">#F3CFAA</color>
+    <color name="correction_text">#A9603C</color>
+    <color name="switch_thumb_off">#C9C1B2</color>
+    <color name="chip_pastel_check">#DCEBF9</color>
 </resources>

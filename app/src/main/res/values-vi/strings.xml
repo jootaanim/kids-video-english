@@ -22,10 +22,8 @@
     <string name="topic_travel">Du lịch</string>
     <string name="topic_free_talk">Nói chuyện tự do</string>
     <string name="home_start">Bắt đầu trò chuyện!</string>
-    <string name="home_engine_builtin">Đang ở chế độ miễn phí</string>
+    <string name="home_engine_builtin">Đang ở chế độ trò chuyện cơ bản</string>
     <string name="home_engine_ai">Đã kết nối %1$s · %2$s</string>
-    <string name="home_recent_title">Ghi chú ôn tập gần đây</string>
-    <string name="home_recent_empty">Chưa có ghi chú ôn tập. Bắt đầu buổi học đầu tiên nhé?</string>
     <string name="home_recent_open">Ôn tập</string>
     <string name="call_status_live">Đang học tiếng Anh qua video</string>
     <string name="call_end">Kết thúc</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">Nghe lại</string>
     <string name="call_correction_close">Đóng</string>
     <string name="call_saved">Đã lưu vào ghi chú ôn tập</string>
-    <string name="call_ai_fallback">Không kết nối được AI, tiếp tục chế độ miễn phí</string>
+    <string name="call_ai_fallback">Không kết nối được AI, tiếp tục chế độ trò chuyện cơ bản</string>
     <string name="call_perm_needed">Cần quyền mic. Bé cũng có thể gõ chữ.</string>
-    <string name="call_listen_error">Chưa nghe rõ. Bé nói lại hoặc gõ nhé.</string>
+    <string name="call_listen_error">Mình chưa nghe rõ. Bé nói lại hoặc gõ nhé.</string>
     <string name="call_tts_unavailable">Không tìm thấy giọng đọc trên máy</string>
     <string name="call_nav_locked">Kết thúc cuộc gọi để chuyển tab</string>
     <string name="review_title">Ghi chú ôn tập</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">Khi bật, bản dịch tiếng Hàn xuất hiện cùng lời giáo viên trong cuộc gọi. Mặc định tắt (chỉ tiếng Anh); ghi chú ôn tập vẫn giữ nghĩa.</string>
     <string name="settings_auto_mic_title">Tự bật mic khi bắt đầu</string>
     <string name="settings_auto_mic_desc">Khi bật, mic sẽ tự bật mỗi khi giáo viên nói xong. Bé chỉ cần nhấn Gửi khi nói xong.</string>
-    <string name="settings_engine_desc">Chế độ miễn phí dùng ngay không cần mạng hay khóa API. Thêm khóa OpenAI hoặc Gemini để trò chuyện tự do và được sửa kỹ hơn.</string>
-    <string name="settings_provider_builtin">Chế độ miễn phí</string>
+    <string name="settings_engine_desc">Chế độ trò chuyện cơ bản dùng ngay không cần mạng hay khóa API. Kết nối AI (OpenAI hoặc Gemini) để trò chuyện tự do và được sửa kỹ hơn.</string>
+    <string name="settings_provider_builtin">Chế độ trò chuyện cơ bản</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">Tên mô hình</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">Hãy nhập khóa API trước</string>
     <string name="settings_test_need_model">Hãy nhập tên mô hình</string>
     <string name="settings_model_invalid">Tên mô hình chỉ dùng chữ, số, . - _</string>
-    <string name="settings_builtin_selected">Đang dùng chế độ miễn phí</string>
+    <string name="settings_builtin_selected">Đang dùng chế độ trò chuyện cơ bản</string>
     <string name="settings_save">Lưu</string>
     <string name="settings_saved">Đã lưu cài đặt</string>
     <string name="settings_about_section">Giới thiệu</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · Kết nối AI để dịch mọi chủ đề</string>
     <string name="settings_profile_section">Thông tin của bé</string>
     <string name="settings_profile_desc">Đặt tên, tuổi và trình độ tiếng Anh của bé tại đây.</string>
+    <string name="home_friend_picker_cta">Chọn người bạn hôm nay</string>
+    <string name="home_friend_picker_hint">Nhấn để xem 8 người bạn trên một màn hình</string>
+    <string name="home_friend_picker_value">Bạn hôm nay · %1$s</string>
+    <string name="home_topic_picker_cta">Chọn chủ đề hôm nay</string>
+    <string name="home_topic_picker_hint">Nhấn để xem tất cả chủ đề trên một màn hình</string>
+    <string name="home_topic_picker_value">Chủ đề hôm nay · %1$s</string>
+    <string name="home_topic_picker_none">Chưa chọn chủ đề</string>
+    <string name="call_retry_prompt">Mình chưa nghe rõ. Bé nói lại nhé?</string>
+    <string name="call_mic_retry">Nói lại</string>
+    <string name="call_child_label">Bé</string>
+    <string name="call_no_answer">Mình đang nghe. Bé nói tiếng Anh nhé!</string>
+    <string name="picker_close">Đóng</string>
 </resources>

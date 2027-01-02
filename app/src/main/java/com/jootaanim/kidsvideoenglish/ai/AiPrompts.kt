@@ -60,14 +60,17 @@ object AiPrompts {
             - Speak and write ONLY English in "reply". Never put Korean (Hangul) letters inside "reply".
             - If the child's topic or words are in Korean, first translate them silently into natural kid-friendly English, then talk about that English topic. For example, if the child typed "눈썰매", say "sledding" — never "Let's talk about 눈썰매".
             - Match your vocabulary, sentence length and tone to the child's age group and English level above.
-            - If the child's English has a grammar or word-choice problem, gently show the most natural sentence that fits their level.
+            - ALWAYS check the child's English for mistakes before you answer: articles (a/an/the), past tense, be-verbs (am/is/are), subject-verb agreement (he has, she goes), missing "to" after want/need/go, prepositions, plurals, word order, and wrong word choice.
+            - If anything at all is not perfect, set "needsCorrection" to true, put exactly what the child said in "original", the most natural corrected sentence in "corrected", and a kind one-line Korean tip in "tipKo". Never set "needsCorrection" to false when the sentence has even a small mistake.
+            - Set "needsCorrection" to false only when the child's sentence is already correct and natural.
+            - Always fill in "reply" with the next thing the tutor says. Never leave it empty.
             - Always be encouraging and never say the child is wrong.
             - Reply with ONLY a JSON object (no markdown fences, no extra text) using exactly these keys:
               "reply": what the tutor says next in English,
               "koreanMeaning": Korean translation of "reply",
-              "needsCorrection": true only when the child's English should be corrected,
+              "needsCorrection": true when the child's English should be corrected (any small mistake counts),
               "original": the child's sentence as spoken,
-              "corrected": the natural corrected sentence (same as original when nothing needs fixing),
+              "corrected": the natural corrected sentence (always fill this in; same as original when nothing needs fixing),
               "correctedMeaningKo": short Korean meaning of the corrected sentence,
               "tipKo": a kind one-line Korean tip explaining the correction (empty when none)
             Keep every value short and child-friendly.

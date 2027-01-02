@@ -130,4 +130,51 @@ class CorrectionEngineTest {
         assertFalse(r.changed)
         assertEquals("", r.corrected)
     }
+
+    /**
+     * v1.2.1: the representative kid mistakes from the user report must all be corrected with a
+     * kind tip, so the correction card always has something to show.
+     */
+    @Test
+    fun fixesRepresentativeKidMistakes() {
+        val cases = listOf(
+            "I go school yesterday" to "I went to school yesterday.",
+            "I go to school yesterday" to "I went to school yesterday.",
+            "I am like apple" to "I like apples.",
+            "She have a cat" to "She has a cat.",
+            "I want play" to "I want to play.",
+            "Me happy" to "I am happy.",
+            "Me like apples" to "I like apples.",
+            "I no like vegetables" to "I don't like vegetables.",
+            "I not go to school" to "I don't go to school.",
+            "I have 10 years old" to "I am 10 years old.",
+            "I playing soccer" to "I am playing soccer.",
+            "He play soccer" to "He plays soccer.",
+            "I have dog" to "I have a dog."
+        )
+        for ((said, expected) in cases) {
+            val r = engine.correct(said)
+            assertTrue("should be corrected: $said -> ${r.corrected}", r.changed)
+            assertEquals("correction for \"$said\"", expected, r.corrected)
+            assertTrue("tip for \"$said\"", r.tipKo.isNotBlank())
+            assertTrue("rule id for \"$said\"", r.ruleId != "ok")
+        }
+    }
+
+    @Test
+    fun naturalKidAnswersAreNotCorrected() {
+        val cases = listOf(
+            "I like apples.",
+            "Yes, I do.",
+            "She has a cat.",
+            "I want to play.",
+            "I am happy.",
+            "I went to school yesterday.",
+            "My name is Mina."
+        )
+        for (sentence in cases) {
+            val r = engine.correct(sentence)
+            assertFalse("Should not flag: $sentence", r.changed)
+        }
+    }
 }

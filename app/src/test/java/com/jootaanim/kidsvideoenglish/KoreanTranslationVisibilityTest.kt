@@ -80,10 +80,12 @@ class KoreanTranslationVisibilityTest {
         activity.findViewById<View>(R.id.btnStart).performClick()
         idle()
 
-        val tutorLine = activity.findViewById<TextView>(R.id.tvTutorLine)
-        val tutorLineKo = activity.findViewById<TextView>(R.id.tvTutorLineKo)
-        assertTrue("Tutor speaks English", tutorLine.text.toString().isNotBlank())
-        assertEquals(View.GONE, tutorLineKo.visibility)
+        // v1.2.1: each tutor line is its own bubble; the newest one carries the ids.
+        assertTrue(
+            "Tutor speaks English",
+            activity.findViewById<TextView>(R.id.tvTutorLine).text.toString().isNotBlank()
+        )
+        assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvTutorLineKo).visibility)
 
         // A corrected sentence hides the Korean tip as well; only English is shown.
         activity.findViewById<EditText>(R.id.etInput).setText("I go to school yesterday")
@@ -91,7 +93,7 @@ class KoreanTranslationVisibilityTest {
         settle()
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.cardCorrection).visibility)
         assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvTip).visibility)
-        assertEquals(View.GONE, tutorLineKo.visibility)
+        assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvTutorLineKo).visibility)
     }
 
     @Test
@@ -101,14 +103,13 @@ class KoreanTranslationVisibilityTest {
         activity.findViewById<View>(R.id.btnStart).performClick()
         idle()
 
-        val tutorLineKo = activity.findViewById<TextView>(R.id.tvTutorLineKo)
-        assertEquals(View.VISIBLE, tutorLineKo.visibility)
-        assertTrue(tutorLineKo.text.toString().isNotBlank())
+        assertEquals(View.VISIBLE, activity.findViewById<TextView>(R.id.tvTutorLineKo).visibility)
+        assertTrue(activity.findViewById<TextView>(R.id.tvTutorLineKo).text.toString().isNotBlank())
 
         activity.findViewById<EditText>(R.id.etInput).setText("I go to school yesterday")
         activity.findViewById<MaterialButton>(R.id.btnSend).performClick()
         settle()
         assertEquals(View.VISIBLE, activity.findViewById<TextView>(R.id.tvTip).visibility)
-        assertEquals(View.VISIBLE, tutorLineKo.visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<TextView>(R.id.tvTutorLineKo).visibility)
     }
 }

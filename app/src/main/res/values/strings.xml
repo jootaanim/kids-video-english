@@ -22,10 +22,8 @@
     <string name="topic_travel">Travel</string>
     <string name="topic_free_talk">Free talk</string>
     <string name="home_start">Start talking!</string>
-    <string name="home_engine_builtin">Talking in free mode right now</string>
+    <string name="home_engine_builtin">Talking in the basic talk mode right now</string>
     <string name="home_engine_ai">%1$s connected · %2$s</string>
-    <string name="home_recent_title">Latest review note</string>
-    <string name="home_recent_empty">No review notes yet. Shall we start your first video English?</string>
     <string name="home_recent_open">Review</string>
     <string name="call_status_live">Video English in progress</string>
     <string name="call_end">End</string>
@@ -47,7 +45,7 @@
     <string name="call_replay">Play again</string>
     <string name="call_correction_close">Close</string>
     <string name="call_saved">Saved to your review note</string>
-    <string name="call_ai_fallback">AI is unavailable, continuing in free mode</string>
+    <string name="call_ai_fallback">AI could not be reached, continuing in the basic talk mode</string>
     <string name="call_perm_needed">Mic permission is needed. You can also type instead.</string>
     <string name="call_listen_error">I didn\'t catch that. Try again or type it.</string>
     <string name="call_tts_unavailable">No speech engine found on this device</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">When on, Korean meanings appear with the tutor\'s lines during a call. Off by default (English only); review notes always keep the meanings.</string>
     <string name="settings_auto_mic_title">Turn mic on automatically</string>
     <string name="settings_auto_mic_desc">When on, the mic turns on by itself after the tutor finishes speaking. Just tap Send when your child is done talking.</string>
-    <string name="settings_engine_desc">Free mode works right away with no internet or API key. Add an OpenAI or Gemini API key for open-ended talk and finer corrections.</string>
-    <string name="settings_provider_builtin">Free mode</string>
+    <string name="settings_engine_desc">The basic talk mode works right away with no internet or API key. Add an OpenAI or Gemini API key for open-ended talk and finer corrections.</string>
+    <string name="settings_provider_builtin">Basic talk mode</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">Model name</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">Enter an API key first</string>
     <string name="settings_test_need_model">Enter a model name</string>
     <string name="settings_model_invalid">Model names may use letters, numbers, dot, dash, underscore only</string>
-    <string name="settings_builtin_selected">Free mode is active</string>
+    <string name="settings_builtin_selected">The basic talk mode is on</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Settings saved</string>
     <string name="settings_about_section">About</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · Connect AI to translate any topic</string>
     <string name="settings_profile_section">My child\'s info</string>
     <string name="settings_profile_desc">Set your child\'s name, age and English level here.</string>
+    <string name="home_friend_picker_cta">Choose today\'s friend</string>
+    <string name="home_friend_picker_hint">Tap and all 8 friends appear on one screen</string>
+    <string name="home_friend_picker_value">Today\'s friend · %1$s</string>
+    <string name="home_topic_picker_cta">Choose today\'s topic</string>
+    <string name="home_topic_picker_hint">Tap and every topic appears on one screen</string>
+    <string name="home_topic_picker_value">Today\'s topic · %1$s</string>
+    <string name="home_topic_picker_none">No topic picked yet</string>
+    <string name="call_retry_prompt">I didn\'t catch that. Can you say it again?</string>
+    <string name="call_mic_retry">Say again</string>
+    <string name="call_child_label">Me</string>
+    <string name="call_no_answer">I\'m listening. Say anything in English!</string>
+    <string name="picker_close">Close</string>
 </resources>

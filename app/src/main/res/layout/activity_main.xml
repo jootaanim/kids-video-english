@@ -51,6 +51,12 @@
         android:layout_height="wrap_content"
         android:background="@color/surface" />
 
+    <View
+        android:id="@+id/navDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline" />
+
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"

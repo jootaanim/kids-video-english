@@ -144,19 +144,41 @@ class ConversationOrchestrator(
     }
 
     private fun fromAi(result: AiTurnResult, childText: String, engineKey: String): TurnOutcome {
-        val original = result.original.ifBlank { childText }
-        val corrected = result.corrected.ifBlank { original }
-        val needs = result.needsCorrection && corrected.trim() != original.trim()
-        val correctedForReview = if (result.needsCorrection) corrected else corrected
-        val meaning = result.correctedMeaningKo.ifBlank { Phrasebook.meaning(correctedForReview) }
+        val original = result.original.ifBlank { childText }.trim()
+        var corrected = result.corrected.ifBlank { original }.trim()
+        var needs = result.needsCorrection
+        var tipKo = result.tipKo.trim()
+        var meaning = result.correctedMeaningKo.trim()
+
+        // v1.2.1 fix for "trying never gets corrected": a model that hands back a different, more
+        // natural sentence while leaving needsCorrection false (or omitting it) is still a
+        // correction. Only case/punctuation differences are ignored.
+        if (!needs && corrected.isNotBlank() &&
+            CorrectionEngine.normalizeKey(corrected) != CorrectionEngine.normalizeKey(original)
+        ) {
+            needs = true
+        }
+        // v1.2.1 fix (second pair of eyes): when the model reports nothing to fix, the offline rule
+        // engine checks the child's sentence once more, so a clear mistake is never skipped.
+        if (!needs) {
+            val offline = corrector.correct(original)
+            if (offline.changed) {
+                corrected = offline.corrected
+                needs = true
+                if (tipKo.isBlank()) tipKo = offline.tipKo
+                if (meaning.isBlank()) meaning = offline.meaningKo
+            }
+        }
+        val sentenceForReview = if (needs) corrected.ifBlank { original } else original
+        val meaningForReview = meaning.ifBlank { Phrasebook.meaning(sentenceForReview) }
         return TurnOutcome(
             tutorReply = result.reply.trim(),
             tutorReplyKo = result.koreanMeaning.trim(),
             original = original,
-            corrected = correctedForReview,
+            corrected = sentenceForReview,
             needsCorrection = needs,
-            meaningKo = meaning,
-            tipKo = result.tipKo.trim(),
+            meaningKo = meaningForReview,
+            tipKo = if (needs) tipKo else "",
             tipEn = "",
             engine = engineKey,
             fallbackNotice = false

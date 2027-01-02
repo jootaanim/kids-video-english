@@ -149,8 +149,10 @@ class TutorRosterTest {
     @Test
     fun homeShowsEightCardsAndSelectingEachUpdatesCallAvatarAndPrefs() {
         val activity = launch()
-        val row = activity.findViewById<LinearLayout>(R.id.tutorRow)
-        assertEquals(8, row.childCount)
+        // v1.2.1: the 8 friends live in the one-screen popup (2 columns × 4 rows).
+        val grid = activity.tutorGridForTest()
+        assertNotNull("friend grid", grid)
+        assertEquals("4 grid rows of 2 friends", 4, grid!!.childCount)
         for (tutor in TutorId.entries) {
             assertNotNull("Missing card for $tutor", activity.tutorCardForTest(tutor))
         }

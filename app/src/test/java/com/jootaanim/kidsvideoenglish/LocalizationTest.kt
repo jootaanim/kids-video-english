@@ -53,6 +53,33 @@ class LocalizationTest {
     }
 
     @Test
+    fun v121WordingHasNoPaidUpgradeFeeling() {
+        // Korean: the built-in engine is the "기본 대화 모드", never the "무료 모드".
+        val ko = stringsOf("values-ko")
+        assertEquals("지금은 기본 대화 모드로 대화해요", ko.getValue("home_engine_builtin"))
+        assertEquals("기본 대화 모드", ko.getValue("settings_provider_builtin"))
+        for (key in listOf("home_engine_builtin", "settings_provider_builtin", "settings_engine_desc", "settings_builtin_selected", "call_ai_fallback")) {
+            assertTrue("${key} must not say 무료: ${ko.getValue(key)}", !ko.getValue(key).contains("무료"))
+        }
+        for (locale in locales) {
+            val strings = stringsOf(locale)
+            for (key in listOf("home_engine_builtin", "settings_provider_builtin", "settings_builtin_selected")) {
+                assertTrue("$locale $key must not say free: ${strings.getValue(key)}",
+                    !strings.getValue(key).contains("free", ignoreCase = true) &&
+                        !strings.getValue(key).contains("gratuit", ignoreCase = true) &&
+                        !strings.getValue(key).contains("kostenlos", ignoreCase = true) &&
+                        !strings.getValue(key).contains("gratis", ignoreCase = true) &&
+                        !strings.getValue(key).contains("無料") &&
+                        !strings.getValue(key).contains("免費") &&
+                        !strings.getValue(key).contains("miễn phí", ignoreCase = true)
+                )
+            }
+        }
+        // The factual Gemini free-tier note keeps the word "free" on purpose.
+        assertTrue(stringsOf("values").getValue("api_guide_gemini_body").contains("Free tier"))
+    }
+
+    @Test
     fun all24TopicTitlesExistInEveryLocale() {
         val topicKeys = com.jootaanim.kidsvideoenglish.engine.TopicId.entries.map { "topic_${it.key}" }
         // TopicId keys match string resource suffixes except the enum key is already snake_case.
@@ -105,7 +132,12 @@ class LocalizationTest {
             "privacy_policy", "settings_version", "contact_page", "toast_open_failed", "toast_cant_open_browser",
             // v1.2.0: pastel home (kid pill, hero card, custom topic preview) + settings profile card
             "home_kid_pill_default", "home_today_friend", "home_hero_subtitle", "home_topic_preview",
-            "home_topic_preview_fallback", "settings_profile_section", "settings_profile_desc"
+            "home_topic_preview_fallback", "settings_profile_section", "settings_profile_desc",
+            // v1.2.1: one-screen friend / topic pickers + speech retry wording
+            "home_friend_picker_cta", "home_friend_picker_hint", "home_friend_picker_value",
+            "home_topic_picker_cta", "home_topic_picker_hint", "home_topic_picker_value",
+            "home_topic_picker_none", "call_retry_prompt", "call_mic_retry", "call_child_label",
+            "call_no_answer", "picker_close"
         )
         for (locale in locales) {
             val strings = stringsOf(locale)

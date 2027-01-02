@@ -109,9 +109,6 @@ class MicStateController(
         val onPrimary = color(R.color.on_primary)
         val primarySoft = color(R.color.primary_soft)
         val primarySoftText = color(R.color.primary_soft_text)
-        val warning = color(R.color.warning)
-        val warningSoft = color(R.color.warning_soft)
-        val warningText = darkenForText(warning)
         val red = color(R.color.mic_listening)
         val redSoft = color(R.color.mic_listening_soft)
         val redText = color(R.color.mic_listening_text)
@@ -144,11 +141,11 @@ class MicStateController(
                 buttonLabel = R.string.call_mic_stop
             }
             MicState.THINKING -> {
-                buttonBg = warningSoft
-                buttonFg = warningText
-                badgeBg = warningSoft
-                badgeFg = warningText
-                dotColor = warning
+                buttonBg = color(R.color.pastel_lilac)
+                buttonFg = color(R.color.navy)
+                badgeBg = color(R.color.pastel_lilac)
+                badgeFg = color(R.color.navy)
+                dotColor = color(R.color.hero_text)
                 iconRes = R.drawable.ic_mic
                 buttonLabel = R.string.call_mic
             }
@@ -239,14 +236,6 @@ class MicStateController(
     }
 
     private fun color(res: Int): Int = ContextCompat.getColor(context, res)
-
-    /** Warning amber is too bright on the soft amber background; darken slightly for text. */
-    private fun darkenForText(color: Int): Int {
-        val r = ((android.graphics.Color.red(color)) * 0.78f).roundToInt().coerceIn(0, 255)
-        val g = ((android.graphics.Color.green(color)) * 0.62f).roundToInt().coerceIn(0, 255)
-        val b = ((android.graphics.Color.blue(color)) * 0.25f).roundToInt().coerceIn(0, 255)
-        return android.graphics.Color.rgb(r, g, b)
-    }
 
     companion object {
         const val BAR_COUNT = 13

@@ -204,11 +204,11 @@ class SpeechSpeedAndEnglishTextTest {
         AppPrefs(ApplicationProvider.getApplicationContext()).showEnglishText = false
         val activity = launch()
         startCall(activity)
-        val tutorLine = activity.findViewById<TextView>(R.id.tvTutorLine)
+        // v1.2.1: the newest tutor bubble is looked up fresh after each turn.
         val hint = activity.getString(R.string.call_listen_only_hint)
 
         // Ordinary opening line is hidden behind the listen hint.
-        assertEquals(hint, tutorLine.text.toString())
+        assertEquals(hint, activity.findViewById<TextView>(R.id.tvTutorLine).text.toString())
         assertTrue("Hidden line should still be stored for replay", activity.lastTutorEnglishForTest.isNotBlank())
 
         // Correction turn: the correction card and the tutor guidance must show English.
@@ -224,7 +224,7 @@ class SpeechSpeedAndEnglishTextTest {
         assertTrue("Original English must be visible", original.text.toString().contains("go"))
 
         // The tutor bubble carries the Repeat After Me correction guide in English, not the hint.
-        val bubble = tutorLine.text.toString()
+        val bubble = activity.findViewById<TextView>(R.id.tvTutorLine).text.toString()
         assertNotEquals(hint, bubble)
         assertTrue("Correction guidance must stay English: $bubble", bubble.contains("Almost") || bubble.contains("went"))
         assertTrue("Correction line must be forced on", activity.lastTutorLineForceEnglishForTest)
@@ -235,7 +235,6 @@ class SpeechSpeedAndEnglishTextTest {
         AppPrefs(ApplicationProvider.getApplicationContext()).showEnglishText = false
         val activity = launch()
         startCall(activity)
-        val tutorLine = activity.findViewById<TextView>(R.id.tvTutorLine)
         val hint = activity.getString(R.string.call_listen_only_hint)
 
         activity.findViewById<EditText>(R.id.etInput).setText("I go to school yesterday")
@@ -249,7 +248,7 @@ class SpeechSpeedAndEnglishTextTest {
         activity.findViewById<EditText>(R.id.etInput).setText("I like apples")
         activity.findViewById<MaterialButton>(R.id.btnSend).performClick()
         settle()
-        assertEquals(hint, tutorLine.text.toString())
+        assertEquals(hint, activity.findViewById<TextView>(R.id.tvTutorLine).text.toString())
         assertFalse(activity.lastTutorLineForceEnglishForTest)
     }
 }

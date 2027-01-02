@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v1.2.1: ids reused by the newest tutor line inside the call history, so
+         findViewById(R.id.tvTutorLine) always returns the line that was said last. -->
+    <item name="tvTutorLine" type="id" />
+    <item name="tvTutorLineKo" type="id" />
+</resources>

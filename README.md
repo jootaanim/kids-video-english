@@ -1,6 +1,8 @@
 # 키즈영어친구 (Kids Video English)
 
-Android app project · package `com.jootaanim.kidsvideoenglish` · v1.2.0 (versionCode 6) · 앱 이름 `키즈영어친구`
+Android app project · package `com.jootaanim.kidsvideoenglish` · v1.2.1 (versionCode 7) · 앱 이름 `키즈영어친구`
+
+> **v1.2.1 업데이트 (파스텔 통일 · 친구/주제 한 화면 팝업 · 대화 누적 · 교정 강화)**: ① **홈·복습·설정·통화 네 화면 파스텔 통일** — v1.2.0 첫 페이지의 팔레트(웜 아이보리 `#FAF8F3`, 네이비 `#1F2D4D`, 파스텔 카드, 둥근 카드·알약 버튼)를 모든 화면에 적용하고 라임 `#C4FA0B`·진한 오렌지 `#FF5A16` 잔재(설정·통화 화면의 라임 칩, 복습 요약 카드, 교정 카드 테두리, 스위치 트랙 등)를 전부 제거했습니다. 교정 카드는 연한 피치(`correction_bg`)·테라코타 포인트로, 선택 칩은 파스텔 하늘색 + 앰버 테두리로 바뀌었습니다. ② **오늘의 친구·오늘의 주제 = 한 화면 팝업** — 홈의 가로 스크롤 행을 없애고 `오늘의 친구를 선택해 보세요` / `오늘의 주제를 선택해 보세요` 카드를 눌러 다이얼로그를 엽니다. 친구 팝업은 8명(사람 4 + 동물 4)이 2열×4행 그리드로, 주제 팝업은 8개 카테고리 칩이 여러 줄로 감싸이고 그 아래 선택 카테고리의 4개 상황 칩이 한 화면에 모두 보입니다(가로 스크롤 0개, 선택하면 팝업이 닫히고 홈 카드에 `지금 주제 · 🍕 음식 · 피자·떡볶이`처럼 표시). ③ **문구 정리** — `기본 무료 모드` → **`기본 대화 모드`**(10개 언어 동일), `지금은 기본 대화 모드로 대화해요` 위에 **`대화 엔진`** 제목 추가, 홈의 `최근 복습 노트` 카드 삭제(복습 탭·저장 기능은 유지). ④ **대화 버그 수정(핵심)** — (a) 인식 실패/무음/빈 결과에서 턴이 넘어가던 흐름을 막고 같은 턴에 머물며 `잘 안 들렸어요. 다시 말해 볼래요?` 안내를 대화 기록에 남기고 마이크 버튼을 `다시 말하기`로 바꾸며 마이크를 최대 2회 스스로 다시 켭니다. (b) AI가 `needsCorrection`을 false로 주거나 아예 빠뜨린 경우, 문장이 원문과 다르면 교정으로 인정하고 **오프라인 교정기가 한 번 더 확인**해 명백한 실수(관사·시제·be동사·3인칭·to 누락·대명사 등)를 놓치지 않습니다. `Me happy`, `I no like …`, `I go school yesterday` 같은 대표 오답 규칙을 추가하고 AI 시스템 프롬프트에 "작은 실수도 반드시 교정으로 돌려달라"고 명시했습니다. (c) 엔진이 빈 답을 주면 오프라인 스크립트의 다음 질문으로 대화를 반드시 이어 갑니다. ⑤ **대화 내용 누적** — 통화 화면의 큰 3D 초상화를 상단 46dp 아바타로 줄이고, 아래에 스크롤되는 대화 기록(선생님 말풍선·아이 말풍선·교정 카드·안내)을 시간순으로 계속 쌓습니다. 교정 카드는 따라 말하기가 끝나거나 건너뛰면 기록에 그대로 남고, 새 말풍선이 추가되면 자동으로 맨 아래로 스크롤됩니다.
 
 > **v1.2.0 업데이트 (2안 파스텔 카드 + 두 단계 주제/상황 + 한글 주제 번역)**: ① **홈 화면 파스텔 리디자인(2안)** — 웜 아이보리 배경 `#FAF8F3`, 네이비 제목 `키즈영어친구` + 우상단 작은 아이 이름 알약(은성), 하늘색 파스텔 히어로 카드(`오늘의 친구 · Leo` + 한 줄 소개 + 3D 친구), 8명 3D 친구의 둥근 정사각 파스텔 아바타 카드 가로 스크롤, 따뜻한 노랑-주황 알약 CTA `대화 시작하기!`, 3탭 하단바(홈·복습·설정, 헤더 문의 아이콘 없음). ② **이름·나이·레벨 선택을 설정 탭 맨 위로 이동** — 설정 최상단 `아이 정보` 카드(이름 입력, 나이 4그룹, 레벨 3단, 요약 줄)로 옮기고 홈에서는 제거, 입력한 이름은 홈 우상단 이름 알약에 바로 반영. ③ **두 단계 주제 선택기** — 홈 주제 영역 맨 위에 `직접 입력` 칸(한글 입력 시 아래에 `→ sledding` 같은 영어 변환 미리보기 배지), 그 아래 8개 파스텔 카테고리 탭(놀이·음식·운동·동물·학교·여행·계절·날씨·상상·게임), 탭을 고르면 바로 아래에 4개씩 세부 상황 칩(총 32개: 눈썰매 타기·레고 만들기·피자·떡볶이·축구 경기·강아지 산책·단짝 친구·제주도 여행·눈 오는 날·마법 학교 등)이 갱신되고, 상황을 고르면 통화 주제가 그 상황의 영어 표현으로 채워집니다. 직접 입력과 상황 선택은 서로 깔끔하게 덮어씁니다. ④ **한글 주제 버그 수정(`TopicTranslator`)** — `눈썰매`가 `Let's talk about 눈썰매`로 읽히던 문제를 없애고, 230여 개 초등 주제 한글→영어 오프라인 사전(눈썰매→sledding, 스키장→a ski resort, 제주도→Jeju Island, 포켓몬→Pokémon 등)으로 번역합니다. 사전에 없는 한글은 `something fun`으로 자연스럽게 대체하며, AI 모드에는 프롬프트에서 한글 주제를 자연스러운 영어로 먼저 번역해 영어만 말하라고 지시하고, 모든 선생님 말풍선·TTS 문장은 `ensureEnglishOnly`로 한글 주제가 새지 않도록 보호합니다(아이 이름만 유지).
 >
@@ -16,7 +18,7 @@ Android app project · package `com.jootaanim.kidsvideoenglish` · v1.2.0 (versi
 
 - **8명의 3D 친구 선택(가로 스크롤 카드)**: 여자 선생님 Emma, 남자 선생님 Leo, 여자아이 Mia, 남자아이 Max, 강아지 Coco, 곰돌이 Bori, 토끼 Ruby, 고양이 Momo. 각 친구마다 이름·한 줄 소개·3D 아바타·개성 피치(Emma 1.05, Leo 0.96, Mia 1.12, Max 1.10, v1.1.2 동물 4명은 모두 밝은 여성 보이스 + 어리고 귀여운 아이 톤: Coco 1.38/1.04, Bori 1.24/0.98, Ruby 1.46/1.05, Momo 1.34/1.02)가 있고, 선택은 저장되어 통화 아바타와 목소리에 바로 반영됩니다. v1.1.1부터 `VoiceSelector`가 기기에 설치된 영어 TTS 보이스 중 여성/남성 보이스를 실제로 골라 적용합니다(Google TTS `tpd`·`iom`·`iog`·`gbd`·`rjs`·`aub`·`aud`, Samsung `SMTm`/`SMTf`, `gender=male|female` feature 등). 남성 보이스를 찾지 못하면 Emma와 다른 보이스를 고르고 피치를 낮춰 구분합니다.
 - **아이 나이 · 영어 레벨 선택**: 나이 4그룹(6~7세·8~9세·10~11세·12~13세, 기본 10~11세) × 영어 레벨 3단(Starter·Beginner·Intermediate, 기본 Beginner). v1.2.0부터 홈이 아니라 **설정 탭 맨 위 `아이 정보` 카드**에서 고르며 SharedPreferences에 자동 저장됩니다.
-- **주제 24가지(+ v1.2.0 홈 두 단계 주제 선택기)**: 홈에서는 `직접 입력` → 8개 카테고리 탭 → 32개 세부 상황 칩으로 주제를 고르고(각 상황은 자연스러운 영어 주제 구절로 통화·AI 프롬프트에 전달), 24개 주제 스크립트는 오프라인 대화 스크립트·세션 메타데이터로 그대로 유지됩니다. 자기소개, 색깔·숫자, 동물 친구, 장난감·놀이, 날씨·계절, 기분·감정, 우리 집, 좋아하는 것, 가족, 생일·파티, 학교 생활, 친구 관계, 음식, 취미, 주말 계획, 여행, 꿈·장래희망, 책·영화 이야기, 게임·코딩, 환경·지구, 세계 문화, 우주·과학, 의견 말하기(미니 토론), 자유 대화.
+- **주제 24가지(+ v1.2.1 한 화면 주제 팝업)**: 홈에서는 `직접 입력` 칸과 `오늘의 주제를 선택해 보세요` 팝업(8개 카테고리 + 32개 세부 상황이 한 화면)으로 주제를 고르고(각 상황은 자연스러운 영어 주제 구절로 통화·AI 프롬프트에 전달), 24개 주제 스크립트는 오프라인 대화 스크립트·세션 메타데이터로 그대로 유지됩니다. 자기소개, 색깔·숫자, 동물 친구, 장난감·놀이, 날씨·계절, 기분·감정, 우리 집, 좋아하는 것, 가족, 생일·파티, 학교 생활, 친구 관계, 음식, 취미, 주말 계획, 여행, 꿈·장래희망, 책·영화 이야기, 게임·코딩, 환경·지구, 세계 문화, 우주·과학, 의견 말하기(미니 토론), 자유 대화.
   - 주제마다 `minAge/maxAge`·`minLevel/maxLevel` 추천 태그가 있어 현재 나이·레벨에 맞는 **추천 주제가 상단에 우선 표시**되고, `전체 24개 ▾` 토글로 모든 주제를 고를 수 있습니다.
 - **화상영어 화면**: 3D 친구 초상화(호흡/말하기 애니메이션, 링 펄스, 이퀄라이저, 자막 말풍선), Android `SpeechRecognizer`(STT) + `TextToSpeech`(TTS), 직접 입력 대체 경로.
 - **수동 `보내기` 전송(v1.1.1)**: 인식 결과(`onResults`)는 자동 전송하지 않고 누적 버퍼에 공백으로 이어 붙이며, 실시간 자막 카드에 `누적 문장 + 현재 partial`을 표시합니다. 아이가 다 말하고 **`보내기`**를 눌렀을 때만(또는 직접 입력 후 `보내기`) 한 번 전송되고 버퍼가 비워집니다. **`지우기`** 버튼, 일시정지 후 **`이어 말하기`**, 무음 타임아웃에도 버퍼 유지.
@@ -32,7 +34,7 @@ Android app project · package `com.jootaanim.kidsvideoenglish` · v1.2.0 (versi
   - 선택 AI 모드: 설정에서 OpenAI 또는 Gemini API 키를 입력하면 자유 대화·섬세한 첨삭·AI 복습 요약 사용. 대화·요약 프롬프트에 현재 나이 그룹과 영어 레벨을 명시해 아이 눈높이에 맞춥니다. 실패/오프라인 시 무료 엔진으로 자동 폴백.
 - **세션 종료 복습 노트**: 문장별 원문/교정문/뜻/꿀팁/선생님 마지막 말, 다시 듣기, 지난 세션 목록·삭제, 세션별 요약. 세션 메타에 나이·레벨 라벨을 함께 저장·표시하며 v1.0.0 세션 JSON과 하위 호환됩니다.
 - **수업 시간 알림**: 설정 탭 카드에서 ON/OFF, 시간 선택(기본 오후 7:00), 요일 칩(기본 월~금)을 고르면 다음 수업 시각을 `AlarmManager`로 예약합니다. Android 13+ `POST_NOTIFICATIONS` 권한 요청(거부 시 안내), 알림 채널·`PendingIntent.FLAG_IMMUTABLE`, 정확 알람 권한이 없으면 `setAndAllowWhileIdle`로 안전 폴백(`USE_EXACT_ALARM` 미사용), 알림 후 다음 요일 자동 재예약, `BootReceiver`로 재부팅 시 재등록.
-- **설정**: 맨 위 `아이 정보` 카드(이름·나이·레벨 — v1.2.0), 제공자 선택(기본 무료 모드/OpenAI/Gemini), 모델 한 줄 드롭다운 — Gemini는 `gemini-3.5-flash-lite (추천, 기본값)`·`gemini-3.8-flash`·`gemini-3.6-flash`, OpenAI는 `gpt-4o-mini (추천, 기본값)`·`gpt-4.1-mini`·`gpt-4o` + `직접 입력`(고를 때만 텍스트 입력칸 표시). 이전 `gemini-2.0-flash`는 자동 마이그레이션·안내, API 키(암호화 저장, Gemini 신규 `AQ.` 키 호환), 연결 테스트, 키 삭제, 부모님용 보안 안내, **공유 · 더 알아보기**(앱 공유하기 · 개발자의 다른 앱 보기), **안내**(문의하기 · 앱 정보 다이얼로그: 운영자 psdus, psdus0331@gmail.com 메일 보내기/복사, 문의 페이지·개인정보처리방침 링크, 버전 v1.1.3). 상단 헤더에는 문의 버튼을 두지 않습니다.
+- **설정**: 맨 위 `아이 정보` 카드(이름·나이·레벨 — v1.2.0), 제공자 선택(기본 대화 모드/OpenAI/Gemini), 모델 한 줄 드롭다운 — Gemini는 `gemini-3.5-flash-lite (추천, 기본값)`·`gemini-3.8-flash`·`gemini-3.6-flash`, OpenAI는 `gpt-4o-mini (추천, 기본값)`·`gpt-4.1-mini`·`gpt-4o` + `직접 입력`(고를 때만 텍스트 입력칸 표시). 이전 `gemini-2.0-flash`는 자동 마이그레이션·안내, API 키(암호화 저장, Gemini 신규 `AQ.` 키 호환), 연결 테스트, 키 삭제, 부모님용 보안 안내, **공유 · 더 알아보기**(앱 공유하기 · 개발자의 다른 앱 보기), **안내**(문의하기 · 앱 정보 다이얼로그: 운영자 psdus, psdus0331@gmail.com 메일 보내기/복사, 문의 페이지·개인정보처리방침 링크, 버전 v1.1.3). 상단 헤더에는 문의 버튼을 두지 않습니다.
 - **Gemini 빠른 응답**: `flash-lite`는 기본 MINIMAL thinking을 그대로 쓰고, `gemini-3.8-flash`·`gemini-3.6-flash`는 `generationConfig.thinkingConfig.thinkingLevel = "LOW"`로 응답 지연을 줄입니다(`thinkingBudget`은 함께 보내지 않음, `gemini-2.x` 이하 레거시는 미적용).
 - **수익화**: 무료 + Google AdMob 배너 전용. 인앱 결제·유료 앱·광고 제거 상품 없음. **아동 보호 광고 설정**: `MobileAds.initialize` 직전에 `Ads.applyChildSafeAdConfig()`로 전역 `RequestConfiguration`에 아동 대상(`TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE`), 만 13세 미만 동의(`TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE`), 전체이용가(`MAX_AD_CONTENT_RATING_G`)를 강제해 성인 광고가 나오지 않습니다.
 - **다국어 10종**: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, in, vi.
@@ -106,11 +108,24 @@ python3 tools/scan_apk.py app/build/outputs/apk/debug/app-debug.apk
 - `ManualSendTest` (Robolectric) — `onResults` 연속 2회 누적(공백 연결)·자동 전송 없음, `보내기` 클릭 시 1회 전송·버퍼 초기화, 무음 타임아웃 버퍼 유지, `지우기`, 직접 입력 전송
 - `AdsChildSafetyTest` (Robolectric) — 아동 대상·만 13세 미만 동의·전체이용가(G) `RequestConfiguration` 적용 확인
 - `RepeatCompletionContinuationTest` (5, Robolectric) — 따라 말하기 2회 완료 후 오프라인 모드 칭찬+다음 질문·추가 전송 없음, AI 모드에서 다음 턴 1회만 요청(중복 없음)·요청 프롬프트와 아이 문장 확인, AI 실패 시 오프라인 질문 폴백, 자동 마이크 ON/OFF, 영어 지문 토글(교정 중 영어 유지 · 이어 가는 질문은 토글 적용)
-- `SettingsShareAboutTest` (6, Robolectric) — 홈·복습·설정 헤더에 문의 버튼 없음, 설정의 앱 공유하기/개발자의 다른 앱 보기/문의하기·앱 정보 섹션과 버전 v1.1.3, 공유 시트(`ACTION_CHOOSER` → `ACTION_SEND` `text/plain`), `ACTION_VIEW`(개발자 페이지·개인정보처리방침), 문의 다이얼로그(운영자·이메일·`mailto:`·클립보드 복사·문의 페이지·개인정보처리방침 링크), 10개 언어 공유 문구 번역
+- `SettingsShareAboutTest` (6, Robolectric) — 홈·복습·설정 헤더에 문의 버튼 없음, 설정의 앱 공유하기/개발자의 다른 앱 보기/문의하기·앱 정보 섹션과 버전 v1.2.1, 공유 시트(`ACTION_CHOOSER` → `ACTION_SEND` `text/plain`), `ACTION_VIEW`(개발자 페이지·개인정보처리방침), 문의 다이얼로그(운영자·이메일·`mailto:`·클립보드 복사·문의 페이지·개인정보처리방침 링크), 10개 언어 공유 문구 번역
 - `ConversationOrchestratorTest`·`AiPromptLevelTest` 추가 — `continueAfterRepeat` 오프라인/AI/실패 폴백/취소 재전파, `repeatContinuationRule` 문구 검증
 - `TopicTranslatorTest` (13, 순수 단위) — 한글→영어 사전 120+ 항목, 눈썰매→sledding 등 핵심 주제, 조사/공백이 붙은 구도 번역, 영어 통과, 모르는 한글은 `something fun` 폴백(한글 미노출), 미리보기 배지, `ensureEnglishOnly`(한글 치환·제거, 아이 이름 유지), 32개 상황-영어 일치, AI 프롬프트의 한글 주제 번역 지시와 한글 섞인 AI 응답 살균/오프라인 폴백
 - `HomeTopicSelectorTest` (11, Robolectric) — 홈 주제 영역 순서(직접 입력 → 카테고리 탭 → 세부 상황), 8개 카테고리·4개 상황 갱신, 상황 선택 강조·영어 주제로 통화 시작, 한글 `눈썰매` 입력 시 `→ sledding` 배지와 `Today let's talk about sledding!`(한글 미노출), 상황 선택 시 직접 입력 초기화, 모르는 한글도 한글 미노출, 설정 상단 이름·나이·레벨과 홈 이름 알약 연동, 히어로 카드·CTA·3탭
-- `AutoMicAndPersonalizationTest`·`SettingsShareAboutTest` — v1.2.0 홈/설정 변경에 맞춰 갱신(이름·나이·레벨은 설정에만 존재, 홈 헤더는 제목 + 이름 알약 2개, 버전 v1.2.0)
+- `AutoMicAndPersonalizationTest`·`SettingsShareAboutTest` — v1.2.0 홈/설정 변경에 맞춰 갱신(이름·나이·레벨은 설정에만 존재, 홈 헤더는 제목 + 이름 알약 2개, 버전 v1.2.1)
+- `HomeTopicSelectorTest` (14, Robolectric) — v1.2.1: 홈에 `HorizontalScrollView` 0개(가로 스크롤 없음), 직접 입력 → 주제 선택 카드 순서, 친구 팝업 8명 2열×4행·선택 시 닫힘, 주제 팝업 8개 카테고리(여러 줄 감싸기)·4개 상황 한 화면·상황 선택 후 홈 카드 표시, 한글 미리보기 배지·통화 주제 영어 변환
+- `HomeCopyAndPaletteTest` (4, Robolectric) — `대화 엔진` 제목과 `지금은 기본 대화 모드로 대화해요`, 홈·설정에 `무료/유료` 결제 느낌 문구 없음, 홈에 최근 복습 노트 없음, 라임·진한 오렌지 색상값이 리소스에 남아 있지 않음
+- `ConversationHistoryAndRetryTest` (6, Robolectric) — v1.2.1: 선생님·아이 말풍선이 순서대로 누적되고 최신 말풍선이 `tvTutorLine`을 가짐, 교정 카드가 대화를 이어 가도 기록에 남음, 무음 인식 시 턴이 넘어가지 않고 `잘 안 들렸어요…` 안내·`다시 말하기` 버튼·마이크 자동 재시작(1회), 대표 오답 6종이 항상 교정 카드+따라 말하기로 이어짐, 올바른 문장은 교정 카드 없음
+- `CorrectionEngineTest`(대표 오답 13종·자연스러운 문장 7종 추가)·`ConversationOrchestratorTest`(AI가 교정을 빠뜨리거나 플래그 없이 고친 문장을 줄 때 오프라인 2차 확인)
+
+## 검증 결과 (2027-01-02, v1.2.1)
+
+- 단위·Robolectric·스크린샷 테스트 **264개 전부 통과 (0 failures / 0 errors / 0 skipped)** — 세 배치로 나눠 실행(로컬 300초 실행 제한, `forkEvery=2`·`TEST_MAX_HEAP=768m`)
+- `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk` (12,841,052 bytes, versionCode 7 / versionName 1.2.1)
+- `python3 tools/scan_apk.py` → debug 1006 엔트리 **PASS: 0 forbidden hits**
+- 완성 debug APK 복사본: `/workspace/downloads/kids-video-english-v1.2.1-debug.apk` (12,841,052 bytes, SHA-256 `7d782f76f8bff1a6df7723d30b804371e7f0f9e0a3673f504643f0e4e58da36a`)
+- 검증 스크린샷(`app/build/screenshots/`): `v121_01_home.png`(파스텔 홈·친구/주제 선택 카드), `v121_02_home_engine_section.png`(`대화 엔진` 제목), `v121_03_friend_popup.png`(친구 8명 한 화면), `v121_04_topic_popup.png`(카테고리 8 + 상황 4 한 화면), `v121_05_call_history_correction.png`(대화 누적 + 교정 카드), `v121_06_review_detail.png`, `v121_07_review_list.png`, `v121_08_settings.png`(파스텔 설정), `v121_09_home_en.png`, `v121_10_settings_en.png`
+- local git 커밋 (푸시 안 함)
 
 ## 검증 결과 (2027-01-02, v1.2.0)
 

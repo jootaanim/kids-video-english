@@ -22,10 +22,8 @@
     <string name="topic_travel">Reisen</string>
     <string name="topic_free_talk">Freies Sprechen</string>
     <string name="home_start">Losreden starten!</string>
-    <string name="home_engine_builtin">Du sprichst im kostenlosen Modus</string>
+    <string name="home_engine_builtin">Du sprichst im Basis-Gesprächsmodus</string>
     <string name="home_engine_ai">%1$s verbunden · %2$s</string>
-    <string name="home_recent_title">Letzte Wiederholung</string>
-    <string name="home_recent_empty">Noch keine Wiederholung. Starten wir die erste Stunde?</string>
     <string name="home_recent_open">Wiederholen</string>
     <string name="call_status_live">Video-Englisch läuft</string>
     <string name="call_end">Beenden</string>
@@ -47,9 +45,9 @@
     <string name="call_replay">Nochmal hören</string>
     <string name="call_correction_close">Schließen</string>
     <string name="call_saved">In der Wiederholung gespeichert</string>
-    <string name="call_ai_fallback">KI nicht erreichbar, weiter im kostenlosen Modus</string>
+    <string name="call_ai_fallback">KI nicht erreichbar, weiter im Basis-Gesprächsmodus</string>
     <string name="call_perm_needed">Mikrofon-Berechtigung nötig. Du kannst auch tippen.</string>
-    <string name="call_listen_error">Das habe ich nicht verstanden. Versuch es nochmal oder tippe es.</string>
+    <string name="call_listen_error">Das habe ich nicht verstanden. Noch einmal sprechen oder tippen.</string>
     <string name="call_tts_unavailable">Keine Sprachausgabe gefunden</string>
     <string name="call_nav_locked">Beende den Anruf, um den Tab zu wechseln</string>
     <string name="review_title">Wiederholungsnotizen</string>
@@ -71,8 +69,8 @@
     <string name="settings_korean_translation_desc">Wenn aktiv, erscheint während des Anrufs die koreanische Übersetzung zu den Sätzen des Lehrers. Standardmäßig aus (nur Englisch); die Wiederholungsnotizen behalten die Bedeutung.</string>
     <string name="settings_auto_mic_title">Mikrofon automatisch einschalten</string>
     <string name="settings_auto_mic_desc">Wenn aktiv, schaltet sich das Mikrofon nach jeder Antwort des Lehrers von selbst ein. Danach nur noch auf Senden tippen.</string>
-    <string name="settings_engine_desc">Der kostenlose Modus funktioniert ohne Internet und API-Schlüssel. Mit einem OpenAI- oder Gemini-Schlüssel gibt es freie Gespräche und feinere Korrekturen.</string>
-    <string name="settings_provider_builtin">Kostenloser Modus</string>
+    <string name="settings_engine_desc">Der Basis-Gesprächsmodus funktioniert ohne Internet und API-Schlüssel. Mit einer KI (OpenAI oder Gemini) gibt es freie Gespräche und feinere Korrekturen.</string>
+    <string name="settings_provider_builtin">Basis-Gesprächsmodus</string>
     <string name="settings_provider_openai">OpenAI</string>
     <string name="settings_provider_gemini">Gemini</string>
     <string name="settings_model_label">Modellname</string>
@@ -97,7 +95,7 @@
     <string name="settings_test_need_key">Gib zuerst einen API-Schlüssel ein</string>
     <string name="settings_test_need_model">Gib einen Modellnamen ein</string>
     <string name="settings_model_invalid">Modellnamen dürfen nur Buchstaben, Zahlen, . - _ enthalten</string>
-    <string name="settings_builtin_selected">Kostenloser Modus aktiv</string>
+    <string name="settings_builtin_selected">Basis-Gesprächsmodus aktiv</string>
     <string name="settings_save">Speichern</string>
     <string name="settings_saved">Einstellungen gespeichert</string>
     <string name="settings_about_section">Info</string>
@@ -240,4 +238,16 @@
     <string name="home_topic_preview_fallback">→ %1$s · Mit KI wird jedes Thema übersetzt</string>
     <string name="settings_profile_section">Angaben zu meinem Kind</string>
     <string name="settings_profile_desc">Lege hier Name, Alter und Englischniveau fest.</string>
+    <string name="home_friend_picker_cta">Wähle den heutigen Freund</string>
+    <string name="home_friend_picker_hint">Tippen zeigt alle 8 Freunde auf einem Bildschirm</string>
+    <string name="home_friend_picker_value">Heutiger Freund · %1$s</string>
+    <string name="home_topic_picker_cta">Wähle das heutige Thema</string>
+    <string name="home_topic_picker_hint">Tippen zeigt alle Themen auf einem Bildschirm</string>
+    <string name="home_topic_picker_value">Heutiges Thema · %1$s</string>
+    <string name="home_topic_picker_none">Noch kein Thema gewählt</string>
+    <string name="call_retry_prompt">Das habe ich nicht verstanden. Sagst du es noch einmal?</string>
+    <string name="call_mic_retry">Noch einmal sagen</string>
+    <string name="call_child_label">Ich</string>
+    <string name="call_no_answer">Ich höre zu. Sag etwas auf Englisch!</string>
+    <string name="picker_close">Schließen</string>
 </resources>

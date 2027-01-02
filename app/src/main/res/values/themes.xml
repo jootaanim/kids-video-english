@@ -11,19 +11,35 @@
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/outline</item>
         <item name="android:colorBackground">@color/background</item>
-        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="chipStyle">@style/Widget.Kids.Chip.Pastel</item>
+    </style>
+
+    <!-- Pastel chips: the fill comes only from chipBackgroundColor, so a chip is white or pastel,
+         never the grey surface overlay. -->
+    <style name="Widget.Kids.Chip.Pastel" parent="Widget.Material3.Chip.Filter">
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="android:textColor">@color/navy</item>
     </style>
 
     <style name="TextSectionTitle">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/navy</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextPageTitle">
+        <item name="android:textColor">@color/navy</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
 
     <style name="TextBody">
@@ -47,7 +63,7 @@
         <item name="android:textColor">@color/on_primary</item>
     </style>
 
-    <!-- v1.2.0 pastel home CTA: warm yellow-orange rounded pill -->
+    <!-- v1.2.1 pastel CTA: soft apricot pill with navy lettering -->
     <style name="Widget.Kids.Button.Cta" parent="Widget.Material3.Button">
         <item name="android:minHeight">56dp</item>
         <item name="cornerRadius">28dp</item>
@@ -57,6 +73,7 @@
         <item name="android:textColor">@color/on_cta</item>
     </style>
 
+    <!-- Soft pastel-tonal button used everywhere a secondary action appears. -->
     <style name="Widget.Kids.Button.Soft" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minHeight">44dp</item>
         <item name="cornerRadius">16dp</item>
@@ -71,5 +88,23 @@
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="strokeColor">@color/outline</item>
         <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Round pastel card used for pickers and list rows. -->
+    <style name="Widget.Kids.Card.Pastel" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">@color/pastel_sky_soft</item>
+        <item name="strokeColor">@color/pastel_card_stroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Pastel dialog surface: white body, white action area, navy buttons. -->
+    <style name="ThemeOverlay.Kids.PastelDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/pastel_sky_soft</item>
+        <item name="colorOnSurface">@color/navy</item>
+        <item name="colorPrimary">@color/navy</item>
     </style>
 </resources>

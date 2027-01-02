@@ -106,6 +106,30 @@ class CorrectionEngine {
             tipEn = "Say 'really like' instead of 'very like'."
         ) { m, _ -> "I really ${m.groupValues[1].lowercase()}" },
         Rule(
+            id = "me_plus_adjective",
+            pattern = Regex("""\bme (happy|sad|tired|hungry|angry|scared|bored|excited|fine|good|thirsty|sleepy|hot|cold|ok|okay|busy|full)\b""", RegexOption.IGNORE_CASE),
+            tipKo = "주어는 I로 말하고 be동사를 넣어요. (Me happy → I am happy)",
+            tipEn = "Say 'I am ...' instead of 'Me ...'."
+        ) { m, _ -> "I am ${m.groupValues[1].lowercase()}" },
+        Rule(
+            id = "me_as_subject",
+            pattern = Regex("""\bme (like|love|want|have|go|went|play|eat|think|need|see|make|got|know|am|is)\b""", RegexOption.IGNORE_CASE),
+            tipKo = "주어로는 I를 써요. (Me like → I like)",
+            tipEn = "Use 'I' as the subject: 'I like'."
+        ) { m, _ -> "I ${m.groupValues[1].lowercase()}" },
+        Rule(
+            id = "negative_without_do",
+            pattern = Regex("""\bi (no|not) (like|love|want|have|go|know|eat|play|see|think|understand)\b""", RegexOption.IGNORE_CASE),
+            tipKo = "부정은 'don't + 동사'로 말해요. (I don't like)",
+            tipEn = "Use 'don't' to say no: 'I don't like'."
+        ) { m, _ -> "I don't ${m.groupValues[2].lowercase()}" },
+        Rule(
+            id = "go_place_missing_to",
+            pattern = Regex("""\b(go|goes|going|went) (school|bed|class|work)\b""", RegexOption.IGNORE_CASE),
+            tipKo = "장소 앞에는 to를 넣어요. (go to school)",
+            tipEn = "Put 'to' before the place: 'go to school'."
+        ) { m, _ -> "${m.groupValues[1].lowercase()} to ${m.groupValues[2].lowercase()}" },
+        Rule(
             id = "want_to",
             pattern = Regex("""\b(want|need|hope|plan|try) (go|play|eat|see|study|read|watch|have|swim|buy)\b""", RegexOption.IGNORE_CASE),
             tipKo = "'want' 뒤에는 to를 넣어요. (want to go)",

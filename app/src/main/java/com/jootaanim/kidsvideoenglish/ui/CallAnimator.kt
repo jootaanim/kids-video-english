@@ -36,11 +36,11 @@ class CallAnimator(
                 alpha = 0.35f
             }
             val params = LinearLayout.LayoutParams(
-                (5 * density).toInt(),
-                (28 * density).toInt()
+                (3 * density).toInt(),
+                (12 * density).toInt()
             ).apply {
-                marginStart = (2 * density).toInt()
-                marginEnd = (2 * density).toInt()
+                marginStart = (1.6f * density).toInt()
+                marginEnd = (1.6f * density).toInt()
                 gravity = Gravity.BOTTOM
             }
             bar.layoutParams = params
@@ -48,7 +48,7 @@ class CallAnimator(
             barViews += bar
         }
 
-        breatheScale = ObjectAnimator.ofFloat(tutorView, View.SCALE_X, 1f, 1.025f, 1f).apply {
+        breatheScale = ObjectAnimator.ofFloat(tutorView, View.SCALE_X, 1f, 1.04f, 1f).apply {
             duration = 2600L
             repeatCount = ValueAnimator.INFINITE
         }
